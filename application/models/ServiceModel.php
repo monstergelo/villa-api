@@ -10,7 +10,6 @@ class ServiceModel extends MY_Model {
     "content",
     "dir_thumbnail",
     "status",
-    "pic",
   ];
 }
 
