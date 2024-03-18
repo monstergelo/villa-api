@@ -52,8 +52,8 @@ class MY_Model extends CI_Model{
     return $query;
   }
   //=========================================================================================
-  public function getOne($id) {
-    $query = $this->db->where('id', $id)->limit(1)->get($this->tablename)->row(); 
+  public function getOne($filter = []) {
+    $query = $this->db->where($filter)->limit(1)->get($this->tablename)->row(); 
     return $query;
   }
     //=========================================================================================

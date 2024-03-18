@@ -149,7 +149,10 @@ class MY_Controller extends CI_Controller {
 	//=============================================================================
 	public function _detail($postData)
 	{
-    $data = $this->model->getOne($postData["id"]);
+    $model_field = array_to_associative($this->model->field);
+    $filter = $postData ?? [];
+    $filter = filter_null($filter);
+    $data = $this->model->getOne($filter);
 
     return $data;
 	}
