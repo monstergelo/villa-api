@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class VillaSpecification extends MY_Model {
+class VillaSpecificationModel extends MY_Model {
   public $tablename = 'villa_specification';
   public $field = [
     "id",

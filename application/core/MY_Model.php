@@ -5,40 +5,90 @@ class MY_Model extends CI_Model{
   private $sql;
   private $bind_marker;
 
+  public $tablename;
+  public $field;
+
   public function __construct() {
-      $CI =& get_instance();
-      $this->db = $CI->db;
-      $this->bind_marker = $this->db->bind_marker;
-      parent::__construct();
+    $CI =& get_instance();
+    $this->db = $CI->db;
+    $this->bind_marker = $this->db->bind_marker;
+    parent::__construct();
+
+    $this->load->helper('function_helper');
   }
 
   final protected function query($sql, $bind=false, $return_object = true){
-      $this->sql = $sql;
-      if(is_array($bind) and count($bind)>0){
-          $bind = $this->process_bind($bind);
-      }
-      $query = $this->db->query($this->sql, $bind, $return_object);
-      return $query;
+    $this->sql = $sql;
+    if(is_array($bind) and count($bind)>0){
+      $bind = $this->process_bind($bind);
+    }
+    $query = $this->db->query($this->sql, $bind, $return_object);
+    return $query;
   }
 
   private function process_bind($bind){
-      $bindOrder = null;
-      $bindList = null;
+    $bindOrder = null;
+    $bindList = null;
 
-      $pattern = "/[^']:[A-Za-z0-9_]+[^']/";
-      $preg = preg_match_all($pattern, $this->sql, $matches, PREG_OFFSET_CAPTURE);
-      if($preg !== 0 and $preg !== false){
-          foreach($matches[0] as $key=>$val){
-              $bindOrder[$key] = trim($val[0]);
-          }
-          foreach($bindOrder as $field){
-              $this->sql = str_replace($field, $this->bind_marker, $this->sql);
-              $bindList[] = $bind[$field];
-          }
-      }else{
-          $bindList = $bind;
+    $pattern = "/[^']:[A-Za-z0-9_]+[^']/";
+    $preg = preg_match_all($pattern, $this->sql, $matches, PREG_OFFSET_CAPTURE);
+    if($preg !== 0 and $preg !== false){
+      foreach($matches[0] as $key=>$val){
+        $bindOrder[$key] = trim($val[0]);
       }
+      foreach($bindOrder as $field){
+        $this->sql = str_replace($field, $this->bind_marker, $this->sql);
+        $bindList[] = $bind[$field];
+      }
+    }else{
+      $bindList = $bind;
+    }
 
-      return $bindList;
+    return $bindList;
+  }
+  //=========================================================================================
+  public function getAll($filter = []) {
+    $query = $this->db->where($filter)->get($this->tablename)->result_array(); 
+    return $query;
+  }
+  //=========================================================================================
+  public function getOne($id) {
+    $query = $this->db->where('id', $id)->limit(1)->get($this->tablename)->row(); 
+    return $query;
+  }
+    //=========================================================================================
+  public function insert($data) {
+    $query = $this->db->insert($this->tablename , $data);
+    return $query;
+  }
+  //=========================================================================================
+  public function insert_batch($data) {
+    $query = $this->db->insert_batch($this->tablename, $data, "id");
+    return $query;
+  }
+  //=========================================================================================
+  public function update($data, $id) {
+    $this->db->where('id', $id);
+    $query = $this->db->update($this->tablename , $data);
+    return $query;
+  }
+  //=========================================================================================
+  public function update_batch($data) {
+    $query = $this->db->update_batch($this->tablename, $data, "id");
+    return $query;
+  }
+  //=========================================================================================
+  public function delete($id) {
+    $this->db->where('id', $id);
+    $query = $this->db->delete($this->tablename);
+
+    return $this->db->affected_rows() >= 1;
+  }
+  //=========================================================================================
+  public function delete_batch($ids) {
+    $this->db->where_in('id', $ids);
+    $query = $this->db->delete($this->tablename);
+
+    return $this->db->affected_rows();    
   }
 }

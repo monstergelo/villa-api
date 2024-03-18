@@ -187,4 +187,26 @@
       }
     }
   }
+
+  if ( ! function_exists('getData')) {
+    function getData($postData, $field) {
+      $data = array_map(function($key) use($field, $postData) {
+        return !empty($field[$key]) 
+          ? $field[$key]
+          : (isset($postData[$key])
+            ? $postData[$key]
+            : null
+          );
+      }, array_keys($field));
+      $data = array_combine(array_keys($field), $data);
+
+      return $data;
+    }
+  }
+
+  if ( ! function_exists('array_to_associative')) {
+    function array_to_associative($keys) {
+      return array_combine($keys, array_map(function() { return null;}, $keys));
+    }
+  }
 ?>
