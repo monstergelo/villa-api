@@ -10,7 +10,6 @@ class Service extends MY_Controller {
     $this->load->model('ServiceModel');
     $this->load->model('ServiceDescriptionModel');
     $this->model = $this->ServiceModel;
-
     $this->model_field = array_to_associative($this->model->field);
 
     $this->relation = [

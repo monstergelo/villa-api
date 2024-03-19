@@ -228,18 +228,16 @@ class MY_Controller extends CI_Controller {
     // check nested relation
     $data = [];
     foreach ($list as $value) {
-      $pushData = $value;
+      $pushData = getData($value, $relation["model"]->field);
 
       if(!empty($relation["relation"])) {
         foreach ($relation["relation"] as $key => $another_relation) {
           $pushData[$another_relation["name"]] = _relation_list($another_relation, $value);
         }
       }
-
-      $data[] = $pushData;
     }
 
-    return $data;
+    return $list;
   }
 	public function _list($postData)
 	{
@@ -307,7 +305,7 @@ class MY_Controller extends CI_Controller {
 	public function _update($postData)
 	{
     $model_field = array_to_associative($this->model->field);
-    $data = getData($postData, $this->params["update"] ?? $model_field);
+    $data = $postData; //getData($postData, $this->params["update"] ?? $model_field);
     $data = filter_null($data); 
     $transactionId = $this->model->update($data, $data["id"]);
 
@@ -333,6 +331,10 @@ class MY_Controller extends CI_Controller {
 	//=============================================================================
   public function _relation_delete($relation, $entityData) 
   {
+    if($relation["type"] !== "many") {
+      return true;
+    }
+    
     $filter = [
       $relation["from"] => [$entityData[$relation["to"]]],
     ];
