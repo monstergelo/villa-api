@@ -54,17 +54,19 @@ class MY_Model extends CI_Model{
   //=========================================================================================
   public function getOne($filter = []) {
     $query = $this->db->where($filter)->limit(1)->get($this->tablename)->row(); 
-    return $query;
+    return (array) $query;
   }
     //=========================================================================================
   public function insert($data) {
     $query = $this->db->insert($this->tablename , $data);
-    return $query;
+    return $this->db->insert_id();
   }
   //=========================================================================================
   public function insert_batch($data) {
     $query = $this->db->insert_batch($this->tablename, $data, "id");
-    return $query;
+
+    $lastId = $this->db->insert_id();
+    return range($lastId-count($data) , $lastId);
   }
   //=========================================================================================
   public function update($data, $id) {
@@ -78,8 +80,14 @@ class MY_Model extends CI_Model{
     return $query;
   }
   //=========================================================================================
-  public function delete($id) {
-    $this->db->where('id', $id);
+  public function delete($filter) {
+    if(empty($filter)) {
+      return false;
+    }
+
+    foreach ($filter as $key => $value) {
+      $this->db->where_in($key, $value);
+    }
     $query = $this->db->delete($this->tablename);
 
     return $this->db->affected_rows() >= 1;

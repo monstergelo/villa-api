@@ -191,7 +191,7 @@
   if ( ! function_exists('getData')) {
     function getData($postData, $field) {
       $data = array_map(function($key) use($field, $postData) {
-        return !empty($field[$key]) 
+        return isset($field[$key]) 
           ? $field[$key]
           : (isset($postData[$key])
             ? $postData[$key]
@@ -207,6 +207,14 @@
   if ( ! function_exists('array_to_associative')) {
     function array_to_associative($keys) {
       return array_combine($keys, array_map(function() { return null;}, $keys));
+    }
+  }
+  
+  if ( ! function_exists('filter_array')) {
+    function filter_array($array) {
+      return array_filter($array, function($val) {
+        return !is_array($val);
+      });
     }
   }
 ?>

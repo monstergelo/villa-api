@@ -106,8 +106,68 @@ class MY_Controller extends CI_Controller {
 		}
   }
   //=============================================================================
+  public function _relation_create($relation, $postData, $entityData) 
+  {
+    $model_field = array_to_associative($relation["model"]->field);
+
+    // check required fields 
+    // $fields = $this->params["create"][$relation["name"]] ?? $model_field;
+    // foreach ($fields as $key => $value) {
+    //   if (empty($postData[$key])) {
+    //     $errors[$key] = "Please Input $key!";
+    //   }
+    // }
+
+    // if (!empty($errors)) {
+    //   $e = new Exception('Validation error');
+    //   $e->errors = $errors;
+    //   throw $e;
+    // }
+
+    if($relation["type"] === "many") {
+      $insert_data = [];
+      $update_data = [];
+      foreach ($postData as $key => $value) {
+        $pushData = $value; //getData($value, $this->params["create"][$relation["name"]] ?? $model_field);
+        if(isset($pushData["id"])) {
+          $update_data[] = $pushData;
+        } else {
+          $pushData[$relation["from"]] = $entityData[$relation["to"]]; 
+          $insert_data[] = $pushData;
+        }
+      }
+      $insertId = !empty($insert_data) ? $relation["model"]->insert_batch($insert_data) : null;
+      $updateId = !empty($update_data) ? $relation["model"]->update_batch($update_data) : null;
+    } else {
+      $data = getData($postData, $this->params["create"][$relation["name"]] ?? $model_field);
+      if(isset($data["id"])){
+        $updateId = $relation["model"]->update($data);
+      } else {
+        $data[$relation["from"]] = $entityData[$relation["to"]]; 
+        $insertId = $relation["model"]->insert($data);
+      }
+    }
+
+    // check nested relation
+    // $data = [];
+    // foreach ($list as $value) {
+    //   $pushData = $value;
+
+    //   if(!empty($relation["relation"])) {
+    //     foreach ($relation["relation"] as $key => $another_relation) {
+    //       $pushData[$another_relation["name"]] = _relation_list($another_relation, $value);
+    //     }
+    //   }
+
+    //   $data[] = $pushData;
+    // }
+
+    return $insertId ?? $updateId;
+  }
 	public function _create($postData)
 	{
+    $model_field = array_to_associative($this->model->field);
+
     // check required fields 
     $fields = $this->params["create"] ?? $model_field;
     foreach ($fields as $key => $value) {
@@ -123,12 +183,21 @@ class MY_Controller extends CI_Controller {
     }
 
     // insert data
-    $model_field = array_to_associative($this->model->field);
     $data = getData($postData, $this->params["create"] ?? $model_field);
+    $data = filter_array($data);
     $insertId = $this->model->insert($data);
 
     if(empty($insertId)) {
       throw new Exception("Insert failed");
+    }
+
+    // relation
+    if(!empty($this->relation)) {
+      foreach ($this->relation as $key => $relation) {
+        if(!empty($postData[$relation["name"]])) {
+          $this->_relation_create($relation, $postData[$relation["name"]], ["id" => $insertId]);
+        }
+      }
     }
 
     return $insertId;
@@ -142,6 +211,36 @@ class MY_Controller extends CI_Controller {
     return $result;
   }
 	//=============================================================================
+  public function _relation_list($relation, $entity) 
+  {
+    // Join On
+    $list;
+    if($relation["type"] === "many") {
+      $list = $relation["model"]->getAll([
+        $relation["from"] => $entity[$relation["to"]]
+      ]);
+    } else {
+      $list = $relation["model"]->getOne([
+        $relation["from"] => $entity[$relation["to"]]
+      ]);
+    }
+
+    // check nested relation
+    $data = [];
+    foreach ($list as $value) {
+      $pushData = $value;
+
+      if(!empty($relation["relation"])) {
+        foreach ($relation["relation"] as $key => $another_relation) {
+          $pushData[$another_relation["name"]] = _relation_list($another_relation, $value);
+        }
+      }
+
+      $data[] = $pushData;
+    }
+
+    return $data;
+  }
 	public function _list($postData)
 	{
     $model_field = array_to_associative($this->model->field);
@@ -155,7 +254,14 @@ class MY_Controller extends CI_Controller {
     }
 
     foreach ($list as $value) {
-      $data[] = getData($value, $this->params["list"] ?? $model_field);
+      if(!empty($this->relation)) {
+        foreach ($this->relation as $key => $relation) {
+          $value[$relation["name"]] = $this->_relation_list($relation, $value);
+        }
+      }
+
+      $pushData = getData($value, $this->params["list"] ?? $model_field);
+      $data[] = $pushData;
     }
 
     return $data;
@@ -180,7 +286,14 @@ class MY_Controller extends CI_Controller {
       throw new Exception("data not found");
     }
 
-    return $data;
+    if(!empty($this->relation)) {
+      foreach ($this->relation as $key => $relation) {
+        $data[$relation["name"]] = $this->_relation_list($relation, $data);
+      }
+    }
+
+    $pushData = getData($data, $this->params["detail"] ?? $model_field);
+    return $pushData;
 	}
   public function detail(){
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
@@ -194,12 +307,17 @@ class MY_Controller extends CI_Controller {
 	public function _update($postData)
 	{
     $model_field = array_to_associative($this->model->field);
-    $data = getData($postData, $model_field);
-    $data = filter_null($data);
+    $data = getData($postData, $this->params["update"] ?? $model_field);
+    $data = filter_null($data); 
     $transactionId = $this->model->update($data, $data["id"]);
 
-    if($this->db->affected_rows() <= 0) {
-      throw new Exception("Update Failed");
+    // relation
+    if(!empty($this->relation)) {
+      foreach ($this->relation as $key => $relation) {
+        if(!empty($postData[$relation["name"]])) {
+          $this->_relation_create($relation, $postData[$relation["name"]], ["id" => $data["id"]]);
+        }
+      }
     }
 
     return $transactionId;
@@ -213,13 +331,44 @@ class MY_Controller extends CI_Controller {
     return $result;
   }
 	//=============================================================================
+  public function _relation_delete($relation, $entityData) 
+  {
+    $filter = [
+      $relation["from"] => [$entityData[$relation["to"]]],
+    ];
+    $delete = $relation["model"]->delete($filter);
+
+
+    // check nested relation
+    // $data = [];
+    // foreach ($list as $value) {
+    //   $pushData = $value;
+
+    //   if(!empty($relation["relation"])) {
+    //     foreach ($relation["relation"] as $key => $another_relation) {
+    //       $pushData[$another_relation["name"]] = _relation_list($another_relation, $value);
+    //     }
+    //   }
+
+    //   $data[] = $pushData;
+    // }
+
+    return $delete;
+  }
 	public function _delete($postData)
 	{
-    $data = $postData;
-    $transactionId = $this->model->delete($data["id"]);
+    $id = is_array($postData["id"]) ? $postData["id"] : [$postData["id"]];
+    $transactionId = $this->model->delete(["id" => $id]);
 
     if(empty($transactionId)) {
       throw new Exception("Delete Failed");
+    }
+
+    // relation
+    if(!empty($this->relation)) {
+      foreach ($this->relation as $key => $relation) {
+        $this->_relation_delete($relation, $postData);
+      }
     }
 
     return $transactionId;

@@ -4,7 +4,6 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class VillaAmenitiesModel extends MY_Model {
   public $tablename = 'villa_amenities';
   public $field = [
-    "id",
     "villa_id",
     "category",
     "name",
