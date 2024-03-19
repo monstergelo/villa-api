@@ -94,7 +94,8 @@ class MY_Controller extends CI_Controller {
 				log_message('error', $e->getMessage());
 				return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
 					"status" => 0,
-					"message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+					"message" => $e->getMessage(),
+          "errors" => $e->errors ?? ""
 				)));
 			}
 		} else {
@@ -107,9 +108,28 @@ class MY_Controller extends CI_Controller {
   //=============================================================================
 	public function _create($postData)
 	{
+    // check required fields 
+    $fields = $this->params["create"] ?? $model_field;
+    foreach ($fields as $key => $value) {
+      if (empty($postData[$key])) {
+        $errors[$key] = "Please Input $key!";
+      }
+    }
+
+    if (!empty($errors)) {
+      $e = new Exception('Validation error');
+      $e->errors = $errors;
+      throw $e;
+    }
+
+    // insert data
     $model_field = array_to_associative($this->model->field);
     $data = getData($postData, $this->params["create"] ?? $model_field);
     $insertId = $this->model->insert($data);
+
+    if(empty($insertId)) {
+      throw new Exception("Insert failed");
+    }
 
     return $insertId;
 	}
@@ -130,10 +150,12 @@ class MY_Controller extends CI_Controller {
     $list = $this->model->getAll($filter);
 
     $data = [];
-    if (!empty($list)) {
-      foreach ($list as $value) {
-        $data[] = getData($value, $this->params["list"] ?? $model_field);
-      }
+    if (empty($list)) {
+      throw new Exception("data not found");
+    }
+
+    foreach ($list as $value) {
+      $data[] = getData($value, $this->params["list"] ?? $model_field);
     }
 
     return $data;
@@ -154,6 +176,10 @@ class MY_Controller extends CI_Controller {
     $filter = filter_null($filter);
     $data = $this->model->getOne($filter);
 
+    if(empty($data)) {
+      throw new Exception("data not found");
+    }
+
     return $data;
 	}
   public function detail(){
@@ -172,6 +198,10 @@ class MY_Controller extends CI_Controller {
     $data = filter_null($data);
     $transactionId = $this->model->update($data, $data["id"]);
 
+    if($this->db->affected_rows() <= 0) {
+      throw new Exception("Update Failed");
+    }
+
     return $transactionId;
 	}
   public function update(){
@@ -187,6 +217,10 @@ class MY_Controller extends CI_Controller {
 	{
     $data = $postData;
     $transactionId = $this->model->delete($data["id"]);
+
+    if(empty($transactionId)) {
+      throw new Exception("Delete Failed");
+    }
 
     return $transactionId;
 	}
