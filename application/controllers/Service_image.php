@@ -22,6 +22,7 @@ class Service_image extends MY_Controller {
         "from"  => "id", // punya model ini
         "to"    => "service_id", // punya model yang dituju
         "relation" => [],
+        "cascade_delete" => false,
       ]
     ];
 

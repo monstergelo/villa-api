@@ -429,10 +429,12 @@ class MY_Controller extends CI_Controller {
       throw new Exception("Delete Failed");
     }
 
-    // relation
+    // cascade-delete
     if(!empty($this->relation)) {
       foreach ($this->relation as $key => $relation) {
-        $this->_relation_delete($relation, $postData);
+        if(!empty($relation["cascade_delete"])) {
+          $this->_relation_delete($relation, $postData);
+        }
       }
     }
 

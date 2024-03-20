@@ -21,6 +21,7 @@ class Service extends MY_Controller {
         "from"  => "service_id",
         "to"    => "id",
         "relation" => [],
+        "cascade_delete" => true,
       ],
       [
         "name"  => "service_image",
@@ -29,6 +30,7 @@ class Service extends MY_Controller {
         "from"  => "service_id",
         "to"    => "id",
         "relation" => [],
+        "cascade_delete" => true,
       ],
     ];
 

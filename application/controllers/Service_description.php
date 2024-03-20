@@ -20,6 +20,7 @@ class Service_description
         "from"  => "id",
         "to"    => "service_id",
         "relation" => [],
+        "cascade_delete" => false,
       ]
     ];
 
