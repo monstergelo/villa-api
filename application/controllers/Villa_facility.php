@@ -8,11 +8,86 @@ class Villa_facility extends MY_Controller {
 
     $this->load->model('VillaFacilityModel');
     $this->model = $this->VillaFacilityModel ;
-	}
 
-  protected $params = [
-  
-  ];
+    $this->relation = [
+
+    ];
+
+    $this->file = [
+
+    ];
+
+    $this->params = [
+      
+    ];
+	}
 }
+
+//======================================================================
+// CONTOH
+//======================================================================
+// $this->relation = [
+//   [
+//     "name"  => "service_description",
+//     "model" => $this->ServiceDescriptionModel,
+//     "type"  => "many",
+//     "from"  => "service_id",
+//     "to"    => "id",
+//     "relation" => [],
+//     "cascade_delete" => true,
+//   ],
+//   [
+//     "name"  => "service_image",
+//     "model" => $this->ServiceImageModel,
+//     "type"  => "many",
+//     "from"  => "service_id",
+//     "to"    => "id",
+//     "relation" => [],
+//     "cascade_delete" => true,
+//   ],
+// ];
+
+// $this->params = [
+//   "list" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ],
+//   "create" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ],
+//   "update" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ],
+//   "detail" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ]
+// ];
+
+// $this->file = [
+//   "dir_image" => null
+// ];
 
 /* End of file Villa.php */
