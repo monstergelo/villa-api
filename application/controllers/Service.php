@@ -9,6 +9,7 @@ class Service extends MY_Controller {
     $this->load->helper('function_helper');
     $this->load->model('ServiceModel');
     $this->load->model('ServiceDescriptionModel');
+    $this->load->model('ServiceImageModel');
     $this->model = $this->ServiceModel;
     $this->model_field = array_to_associative($this->model->field);
 
@@ -20,21 +21,27 @@ class Service extends MY_Controller {
         "from"  => "service_id",
         "to"    => "id",
         "relation" => [],
-      ]
+      ],
+      [
+        "name"  => "service_image",
+        "model" => $this->ServiceImageModel,
+        "type"  => "many",
+        "from"  => "service_id",
+        "to"    => "id",
+        "relation" => [],
+      ],
     ];
 
     $this->params = [
-      "create" => array_merge($this->model_field, []),
-      "update" => array_merge($this->model_field, [
-        "id" => null,
-      ]),
-      "list" => array_merge($this->model_field, [
-        "id" => null,
-      ]),
-      "detail" => array_merge($this->model_field, [
-        "id" => null,
+      "detail" => [
+        "code" => null,
+        "name" => null,
+        "content" => null,
+        "dir_thumbnail" => null,
+        "status" => null,
         "service_description" => null,
-      ]),
+        "service_image" => null,
+      ]
     ];
 	}
 }

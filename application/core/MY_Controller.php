@@ -74,6 +74,42 @@ class MY_Controller extends CI_Controller {
     // }
   }
 
+  function uploadimage($dir , $upload) {
+    if(!is_dir("upload")) {
+      mkdir("upload", 0777, true);
+    }
+
+    if(!is_dir("upload/$dir")) {
+      mkdir("upload/$dir", 0777, true);
+    }
+    $image_path = realpath('./upload/'.$dir);
+    
+
+    $config['upload_path']          = $image_path;
+    $config['allowed_types']        = 'jpg|jpeg|png|mp4|avi|csv|svg';
+    
+    $config['encrypt_name'] 		= TRUE;
+    $config['max_size']             = 100000; // 100MB
+    $config['max_width']            = 4480;
+    $config['max_height']           = 4480;
+    $config['overwrite']            = TRUE;
+
+    $this->load->library('upload', $config);
+
+    if ($this->upload->do_upload($upload)) {
+      $data = $this->upload->data();
+      return [
+        'status' => 1,
+        'err' => $data,
+      ];
+    }else {
+      return [
+        'status' => 0,
+        'err' => $this->upload->display_errors(),
+      ];
+    }
+  }
+
   protected function FunctionWrapper($callback, $props) {
     if ($this->input->method() == 'post') {
 			try {
@@ -128,7 +164,7 @@ class MY_Controller extends CI_Controller {
       $insert_data = [];
       $update_data = [];
       foreach ($postData as $key => $value) {
-        $pushData = $value; //getData($value, $this->params["create"][$relation["name"]] ?? $model_field);
+        $pushData = $value; //fill_array_keys($value, $this->params["create"][$relation["name"]] ?? $model_field);
         if(isset($pushData["id"])) {
           $update_data[] = $pushData;
         } else {
@@ -139,7 +175,7 @@ class MY_Controller extends CI_Controller {
       $insertId = !empty($insert_data) ? $relation["model"]->insert_batch($insert_data) : null;
       $updateId = !empty($update_data) ? $relation["model"]->update_batch($update_data) : null;
     } else {
-      $data = getData($postData, $this->params["create"][$relation["name"]] ?? $model_field);
+      $data = fill_array_keys($postData, $this->params["create"][$relation["name"]] ?? $model_field);
       if(isset($data["id"])){
         $updateId = $relation["model"]->update($data);
       } else {
@@ -183,7 +219,7 @@ class MY_Controller extends CI_Controller {
     }
 
     // insert data
-    $data = getData($postData, $this->params["create"] ?? $model_field);
+    $data = fill_array_keys($postData, $this->params["create"] ?? $model_field);
     $data = filter_array($data);
     $insertId = $this->model->insert($data);
 
@@ -204,6 +240,14 @@ class MY_Controller extends CI_Controller {
 	}
   public function create(){
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+    //upload and fill route to postData
+    $upload = [];
+    foreach ($this->file as $filename => $value) {
+      $uploaded = $this->uploadimage($this->name , $filename);
+      $postData[$filename] = "upload/"."$this->name/".$uploaded["err"]["file_name"];
+    }
+    
     $result = $this->FunctionWrapper(array($this, "_create"), [
       "postData" => $postData
     ]);
@@ -214,21 +258,29 @@ class MY_Controller extends CI_Controller {
   public function _relation_list($relation, $entity) 
   {
     // Join On
+    $model_field = array_to_associative($relation["model"]->field);
     $list;
     if($relation["type"] === "many") {
       $list = $relation["model"]->getAll([
         $relation["from"] => $entity[$relation["to"]]
       ]);
+      
+      $tempList = [];
+      foreach ($list as $key => $value) {
+        $tempList[] = fill_array_keys($value, $model_field, true);
+      }
+      $list = $tempList;
     } else {
       $list = $relation["model"]->getOne([
         $relation["from"] => $entity[$relation["to"]]
       ]);
+      $list = fill_array_keys($list, $model_field, true);
     }
 
     // check nested relation
     $data = [];
     foreach ($list as $value) {
-      $pushData = getData($value, $relation["model"]->field);
+      $pushData = fill_array_keys($value, $model_field);
 
       if(!empty($relation["relation"])) {
         foreach ($relation["relation"] as $key => $another_relation) {
@@ -258,7 +310,7 @@ class MY_Controller extends CI_Controller {
         }
       }
 
-      $pushData = getData($value, $this->params["list"] ?? $model_field);
+      $pushData = fill_array_keys($value, $this->params["list"] ?? $model_field, true);
       $data[] = $pushData;
     }
 
@@ -290,7 +342,7 @@ class MY_Controller extends CI_Controller {
       }
     }
 
-    $pushData = getData($data, $this->params["detail"] ?? $model_field);
+    $pushData = fill_array_keys($data, $this->params["detail"] ?? $model_field);
     return $pushData;
 	}
   public function detail(){
@@ -305,8 +357,9 @@ class MY_Controller extends CI_Controller {
 	public function _update($postData)
 	{
     $model_field = array_to_associative($this->model->field);
-    $data = $postData; //getData($postData, $this->params["update"] ?? $model_field);
-    $data = filter_null($data); 
+    $data = fill_array_keys($postData, $this->params["create"] ?? $model_field, true); 
+    $data = filter_array($data); 
+    $data = filter_null($data);  
     $transactionId = $this->model->update($data, $data["id"]);
 
     // relation
@@ -322,6 +375,16 @@ class MY_Controller extends CI_Controller {
 	}
   public function update(){
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+      
+    //upload and fill route to postData
+    $upload = [];
+    foreach ($this->file as $filename => $value) {
+      if(isset($_FILES[$filename])) {
+        $uploaded = $this->uploadimage($this->name , $filename);
+        $postData[$filename] = "upload/"."$this->name/".$uploaded["err"]["file_name"];
+      }
+    }
+
     $result = $this->FunctionWrapper(array($this, "_update"), [
       "postData" => $postData
     ]);

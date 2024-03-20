@@ -150,57 +150,21 @@
     }
   }
 
-  if ( ! function_exists('uploadimage')) {
-    function uploadimage($dir , $upload) {
-      if(!is_dir("upload")) {
-        mkdir("upload", 0777, true);
+  if ( ! function_exists('array_with_keys')) {
+    function fill_array_keys($data, $keys, $is_add_id = false) {
+      if(!isset($data)) {
+        return $keys;
       }
-  
-      if(!is_dir("upload/$dir")) {
-        mkdir("upload/$dir", 0777, true);
-      }
-      $image_path = realpath('./../api-lunaola/upload/'.$dir);
-      
-  
-      $config['upload_path']          = $image_path;
-      $config['allowed_types']        = 'jpg|jpeg|png|mp4|avi|csv|svg';
-      
-      $config['encrypt_name'] 		= TRUE;
-      $config['max_size']             = 100000; // 100MB
-      $config['max_width']            = 4480;
-      $config['max_height']           = 4480;
-      $config['overwrite']            = TRUE;
-  
-      $this->load->library('upload', $config);
-  
-      if ($this->upload->do_upload($upload)) {
-        $data = $this->upload->data();
-        return [
-          'status' => 1,
-          'err' => $data,
-        ];
-      }else {
-        return [
-          'status' => 0,
-          'err' => $this->upload->display_errors(),
-        ];
-      }
-    }
-  }
 
-  if ( ! function_exists('getData')) {
-    function getData($postData, $field) {
-      $data = array_map(function($key) use($field, $postData) {
-        return isset($field[$key]) 
-          ? $field[$key]
-          : (isset($postData[$key])
-            ? $postData[$key]
-            : null
-          );
-      }, array_keys($field));
-      $data = array_combine(array_keys($field), $data);
+      if($is_add_id) {
+        $keys = array('id' => null) + $keys;
+      }
+      $values = [];
+      foreach ($keys as $key => $value) {
+        $values[] = $value ?? $data[$key] ?? null;
+      }
 
-      return $data;
+      return array_combine(array_keys($keys), $values);
     }
   }
 
