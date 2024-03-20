@@ -7,10 +7,29 @@ class Transaction_booking extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('TransactionBookingModel');
+    $this->load->model('TransactionBookingServiceModel');
+    $this->load->model('ServiceModel');
     $this->model = $this->TransactionBookingModel;
 
     $this->relation = [
-
+      [
+        "name"  => "transaction_booking_service",
+        "model" => $this->TransactionBookingServiceModel,
+        "type"  => "many",
+        "from"  => "transaction_id",
+        "to"    => "id",
+        "relation" => [
+          [
+            "name"  => "service",
+            "model" => $this->ServiceModel,
+            "type"  => "single",
+            "from"  => "code",
+            "to"    => "service_code",
+            "cascade_delete" => false,
+          ],
+        ],
+        "cascade_delete" => true,
+      ],
     ];
 
     $this->file = [
@@ -18,7 +37,18 @@ class Transaction_booking extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "transaction_date" => null,
+        "transaction_no" => null,
+        "guest_email" => null,
+        "guest_name" => null,
+        "villa_code" => null,
+        "villa_name" => null,
+        "room_no" => null,
+        "status" => null,
+        "notes" => null,
+        "transaction_booking_service" => null,
+      ]
     ];
 	}
 }

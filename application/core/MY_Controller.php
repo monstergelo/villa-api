@@ -259,7 +259,7 @@ class MY_Controller extends CI_Controller {
   {
     // Join On
     $model_field = array_to_associative($relation["model"]->field);
-    $list;
+    $list = null;
     if($relation["type"] === "many") {
       $list = $relation["model"]->getAll([
         $relation["from"] => $entity[$relation["to"]]
@@ -278,13 +278,10 @@ class MY_Controller extends CI_Controller {
     }
 
     // check nested relation
-    $data = [];
-    foreach ($list as $value) {
-      $pushData = fill_array_keys($value, $model_field);
-
+    foreach ($list as $index => $value) {
       if(!empty($relation["relation"])) {
         foreach ($relation["relation"] as $key => $another_relation) {
-          $pushData[$another_relation["name"]] = _relation_list($another_relation, $value);
+          $list[$index][$another_relation["name"]] = $this->_relation_list($another_relation, $value);
         }
       }
     }

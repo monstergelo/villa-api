@@ -13,6 +13,10 @@ class Service extends MY_Controller {
     $this->model = $this->ServiceModel;
     $this->model_field = array_to_associative($this->model->field);
 
+    $this->file = [
+      "dir_thumbnail" => null
+    ];
+
     $this->relation = [
       [
         "name"  => "service_description",
