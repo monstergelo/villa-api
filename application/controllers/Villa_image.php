@@ -19,7 +19,7 @@ class Villa_image extends MY_Controller {
         "from"  => "id",
         "to"    => "parent_id",
         "relation" => [],
-        "cascade_delete" => true,
+        "cascade_delete" => false,
       ],
     ];
 
@@ -51,7 +51,7 @@ class Villa_image extends MY_Controller {
 //     "from"  => "service_id",
 //     "to"    => "id",
 //     "relation" => [],
-//     "cascade_delete" => true,
+//     "cascade_delete" => false,
 //   ],
 //   [
 //     "name"  => "service_image",
@@ -60,7 +60,7 @@ class Villa_image extends MY_Controller {
 //     "from"  => "service_id",
 //     "to"    => "id",
 //     "relation" => [],
-//     "cascade_delete" => true,
+//     "cascade_delete" => false,
 //   ],
 // ];
 

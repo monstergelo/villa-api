@@ -28,7 +28,7 @@ class Transaction_booking extends MY_Controller {
             "cascade_delete" => false,
           ],
         ],
-        "cascade_delete" => true,
+        "cascade_delete" => false,
       ],
     ];
 
@@ -71,7 +71,7 @@ class Transaction_booking extends MY_Controller {
 //     "from"  => "service_id",
 //     "to"    => "id",
 //     "relation" => [],
-//     "cascade_delete" => true,
+//     "cascade_delete" => false,
 //   ],
 //   [
 //     "name"  => "service_image",
@@ -80,7 +80,7 @@ class Transaction_booking extends MY_Controller {
 //     "from"  => "service_id",
 //     "to"    => "id",
 //     "relation" => [],
-//     "cascade_delete" => true,
+//     "cascade_delete" => false,
 //   ],
 // ];
 

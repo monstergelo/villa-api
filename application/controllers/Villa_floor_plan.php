@@ -19,7 +19,7 @@ class Villa_floor_plan extends MY_Controller {
         "from"  => "id",
         "to"    => "villa_id",
         "relation" => [],
-        "cascade_delete" => true,
+        "cascade_delete" => false,
       ],
       [
         "name"  => "villa_floor_plan_room",
@@ -28,7 +28,7 @@ class Villa_floor_plan extends MY_Controller {
         "from"  => "floor_plan_id",
         "to"    => "id",
         "relation" => [],
-        "cascade_delete" => true,
+        "cascade_delete" => false,
       ],
     ];
 
@@ -61,7 +61,7 @@ class Villa_floor_plan extends MY_Controller {
 //     "from"  => "service_id",
 //     "to"    => "id",
 //     "relation" => [],
-//     "cascade_delete" => true,
+//     "cascade_delete" => false,
 //   ],
 //   [
 //     "name"  => "service_image",
@@ -70,7 +70,7 @@ class Villa_floor_plan extends MY_Controller {
 //     "from"  => "service_id",
 //     "to"    => "id",
 //     "relation" => [],
-//     "cascade_delete" => true,
+//     "cascade_delete" => false,
 //   ],
 // ];
 
