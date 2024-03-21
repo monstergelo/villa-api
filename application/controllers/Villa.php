@@ -19,20 +19,7 @@ class Villa extends MY_Controller {
     ];
 
     $this->params = [
-      "create" => [
-        "code"              => null, 
-        "name"              => null, 
-        "title"             => null, 
-        "short_description" => null, 
-        "description"       => null, 
-        "province"          => null, 
-        "district"          => null, 
-        "geolocation_name"  => null, 
-        "geolocation"       => null, 
-        "price"             => null, 
-        "status"            => 1, 
-        "ref_ota_id"        => null
-      ]
+
     ];
 	}
 

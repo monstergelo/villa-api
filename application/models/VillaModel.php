@@ -16,6 +16,7 @@ class VillaModel extends MY_Model {
     "price",
     "status",
     "ref_ota_id",
+    "is_featured",
   ];
 }
 
