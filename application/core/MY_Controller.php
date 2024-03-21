@@ -259,7 +259,7 @@ class MY_Controller extends CI_Controller {
     // check required fields 
     $fields = $this->params["create"] ?? $model_field;
     foreach ($fields as $key => $value) {
-      if (empty($postData[$key])) {
+      if (!isset($postData[$key]) OR $postData[$key] == '') {
         $errors[$key] = "Please Input $key!";
       }
     }

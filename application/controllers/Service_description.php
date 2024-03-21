@@ -12,6 +12,10 @@ class Service_description
     $this->model = $this->ServiceDescriptionModel;
     $this->model_field = array_to_associative($this->model->field);
 
+    $this->file = [
+
+    ];
+
     $this->relation = [
       [
         "name"  => "service",
