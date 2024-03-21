@@ -7,10 +7,29 @@ class Villa_service extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('VillaServiceModel');
+    $this->load->model('VillaModel');
+    $this->load->model('ServiceModel');
     $this->model = $this->VillaServiceModel ;
 
     $this->relation = [
-
+      [
+        "name"  => "villa",
+        "model" => $this->VillaModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "parent_id",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
+      [
+        "name"  => "service",
+        "model" => $this->ServiceModel,
+        "type"  => "single",
+        "from"  => "code",
+        "to"    => "service_code",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
     ];
 
     $this->file = [
@@ -18,7 +37,16 @@ class Villa_service extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "parent_id" => null,
+        "service_code" => null,
+        "price" => null,
+        "unit" => null,
+        "content" => null,
+        "status" => null,
+        "villa" => null,
+        "service" => null
+      ]
     ];
 	}
 }

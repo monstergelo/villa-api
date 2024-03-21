@@ -18,7 +18,7 @@ class Villa extends MY_Controller {
 
     ];
 
-    $this->$params = [
+    $this->params = [
       "create" => [
         "code"              => null, 
         "name"              => null, 

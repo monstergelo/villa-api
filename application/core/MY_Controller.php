@@ -245,6 +245,13 @@ class MY_Controller extends CI_Controller {
     $upload = [];
     foreach ($this->file as $filename => $value) {
       $uploaded = $this->uploadimage($this->name , $filename);
+      if(!isset($uploaded["err"]["file_name"])) {
+        return $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
+          "status" => 0,
+          "message" => "upload failed"
+        )));
+      }
+
       $postData[$filename] = "upload/"."$this->name/".$uploaded["err"]["file_name"];
     }
     
@@ -377,7 +384,14 @@ class MY_Controller extends CI_Controller {
     $upload = [];
     foreach ($this->file as $filename => $value) {
       if(isset($_FILES[$filename])) {
-        $uploaded = $this->uploadimage($this->name , $filename);
+        $uploaded = $this->uploadimage($this->name , $filename);    
+        if(!isset($uploaded["err"]["file_name"])) {
+          return $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
+            "status" => 0,
+            "message" => "upload failed"
+          )));
+        }
+        
         $postData[$filename] = "upload/"."$this->name/".$uploaded["err"]["file_name"];
       }
     }

@@ -7,18 +7,34 @@ class Villa_amenities extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('VillaAmenitiesModel');
+    $this->load->model('VillaModel');
     $this->model = $this->VillaAmenitiesModel;
 
     $this->relation = [
-
+      [
+        "name"  => "villa",
+        "model" => $this->VillaModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "villa_id",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
     ];
 
     $this->file = [
-
+      "dir_image" => null
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "villa_id"  => null,
+        "category"  => null,
+        "name"      => null,
+        "dir_image" => null,
+        "status"    => null,
+        "villa"     => null,
+      ]
     ];
 	}
 }

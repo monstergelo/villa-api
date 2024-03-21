@@ -7,18 +7,35 @@ class Villa_image extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('VillaImageModel');
+    $this->load->model('VillaFloorPlanModel');
+    $this->load->model('VillaModel');
     $this->model = $this->VillaImageModel ;
 
     $this->relation = [
-
+      [
+        "name"  => "villa",
+        "model" => $this->VillaModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "parent_id",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
     ];
 
     $this->file = [
-
+      "dir_image" => null
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "parent_id" => null,
+        "floor_plan_room" => null,
+        "type" => null,
+        "dir_image" => null,
+        "status" => null,
+        "villa" => null
+      ]
     ];
 	}
 }

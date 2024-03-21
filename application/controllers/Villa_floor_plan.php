@@ -7,18 +7,45 @@ class Villa_floor_plan extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('VillaFloorPlanModel');
+    $this->load->model('VillaFloorPlanRoomModel');
+    $this->load->model('VillaModel');
     $this->model = $this->VillaFloorPlanModel ;
 
     $this->relation = [
-
+      [
+        "name"  => "villa",
+        "model" => $this->VillaModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "villa_id",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
+      [
+        "name"  => "villa_floor_plan_room",
+        "model" => $this->VillaFloorPlanRoomModel,
+        "type"  => "many",
+        "from"  => "floor_plan_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
     ];
 
     $this->file = [
-
+      "dir_image" => null
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "villa_id" => null,
+        "position" => null,
+        "name" => null,
+        "dir_image" => null,
+        "status" => null,
+        "villa" => null,
+        "villa_floor_plan_room" => null
+      ]
     ];
 	}
 }

@@ -7,10 +7,29 @@ class Villa_floor_plan_room extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('VillaFloorPlanRoomModel');
+    $this->load->model('VillaFloorPlanModel');
+    $this->load->model('VillaModel');
     $this->model = $this->VillaFloorPlanRoomModel ;
 
     $this->relation = [
-
+      [
+        "name"  => "villa",
+        "model" => $this->VillaModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "villa_id",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
+      [
+        "name"  => "villa_floor_plan",
+        "model" => $this->VillaFloorPlanModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "floor_plan_id",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
     ];
 
     $this->file = [
@@ -18,7 +37,13 @@ class Villa_floor_plan_room extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "villa_id" => null,
+        "floor_plan_id" => null,
+        "room_name" => null,
+        "pos_x" => null,
+        "pos_y" => null,
+      ]
     ];
 	}
 }

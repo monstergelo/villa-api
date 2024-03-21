@@ -7,18 +7,34 @@ class Villa_banner extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('VillaBannerModel');
+    $this->load->model('VillaModel');
     $this->model = $this->VillaBannerModel ;
 
     $this->relation = [
-
+      [
+        "name"  => "villa",
+        "model" => $this->VillaModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "parent_id",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
     ];
 
     $this->file = [
-
+      "dir_file" => null
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "parent_id" => null,
+        "type" => null,
+        "position" => null,
+        "dir_file" => null,
+        "status" => null,
+        "villa" => null
+      ]
     ];
 	}
 }

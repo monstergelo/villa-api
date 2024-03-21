@@ -7,10 +7,19 @@ class Villa_review extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('VillaReviewModel');
+    $this->load->model('VillaModel');
     $this->model = $this->VillaReviewModel ;
 
     $this->relation = [
-
+      [
+        "name"  => "villa",
+        "model" => $this->VillaModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "parent_id",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
     ];
 
     $this->file = [
@@ -18,7 +27,16 @@ class Villa_review extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "parent_id" => null,
+        "review_date" => null,
+        "guest_name" => null,
+        "city" => null,
+        "country" => null,
+        "comment" => null,
+        "status" => null,
+        "villa" => null,
+      ]
     ];
 	}
 }

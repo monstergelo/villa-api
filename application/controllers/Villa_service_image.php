@@ -7,18 +7,45 @@ class Villa_service_image extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('VillaServiceImageModel');
+    $this->load->model('ServiceModel');
+    $this->load->model('VillaModel');
     $this->model = $this->VillaServiceImageModel ;
 
     $this->relation = [
-
+      [
+        "name"  => "service",
+        "model" => $this->ServiceModel,
+        "type"  => "single",
+        "from"  => "code",
+        "to"    => "service_code",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
+      [
+        "name"  => "villa",
+        "model" => $this->VillaModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "villa_id",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
     ];
 
     $this->file = [
-
+      "dir_image" => null
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "villa_id" => null,
+        "service_code" => null,
+        "position" => null,
+        "title" => null,
+        "dir_image" => null,
+        "villa" => null,
+        "service" => null,
+      ]
     ];
 	}
 }

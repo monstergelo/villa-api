@@ -7,10 +7,19 @@ class Villa_specification extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('VillaSpecificationModel');
+    $this->load->model('VillaModel');
     $this->model = $this->VillaSpecificationModel ;
 
     $this->relation = [
-
+      [
+        "name"  => "villa",
+        "model" => $this->VillaModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "parent_id",
+        "relation" => [],
+        "cascade_delete" => true,
+      ],
     ];
 
     $this->file = [
@@ -18,7 +27,12 @@ class Villa_specification extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "detail" =>[
+        "parent_id" => null,
+        "parameter" => null,
+        "description" => null,
+        "villa" => null,
+      ]
     ];
 	}
 }
