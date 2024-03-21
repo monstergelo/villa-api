@@ -158,7 +158,6 @@ class MY_Controller extends CI_Controller {
     if ($this->input->method() == 'post') {
 			try {
 				if ($this->authorize() and $this->checkPrivilege("booking", "WRITE")) {
-          $props["postData"]['pic'] = $this->get_username();
           $result = call_user_func($callback, $props["postData"]);
 
           $res = [
@@ -215,6 +214,7 @@ class MY_Controller extends CI_Controller {
       $update_data = [];
       foreach ($postData as $key => $value) {
         $pushData = $value; //fill_array_keys($value, $this->params["create"][$relation["name"]] ?? $model_field);
+        $pushData['pic'] = $this->get_username();
         if(isset($pushData["id"])) {
           $update_data[] = $pushData;
         } else {
@@ -226,6 +226,7 @@ class MY_Controller extends CI_Controller {
       $updateId = !empty($update_data) ? $relation["model"]->update_batch($update_data) : null;
     } else {
       $data = fill_array_keys($postData, $this->params["create"][$relation["name"]] ?? $model_field);
+      $data['pic'] = $this->get_username();
       if(isset($data["id"])){
         $updateId = $relation["model"]->update($data);
       } else {
@@ -252,6 +253,7 @@ class MY_Controller extends CI_Controller {
   }
 	public function _create($postData)
 	{
+    $postData['pic'] = $this->get_username();
     $model_field = array_to_associative($this->model->field);
 
     // check required fields 
@@ -410,6 +412,7 @@ class MY_Controller extends CI_Controller {
 	//=============================================================================
 	public function _update($postData)
 	{
+    $postData['pic'] = $this->get_username();
     $model_field = array_to_associative($this->model->field);
     $data = fill_array_keys($postData, $this->params["create"] ?? $model_field, true); 
     $data = filter_array($data); 
@@ -483,8 +486,14 @@ class MY_Controller extends CI_Controller {
   }
 	public function _delete($postData)
 	{
-    $id = is_array($postData["id"]) ? $postData["id"] : [$postData["id"]];
-    $transactionId = $this->model->delete(["id" => $id]);
+    $filter = [];
+    foreach ($postData as $key => $value) {
+      $filter = is_array($value) 
+        ? $filter + [$key => $value] 
+        : $filter + [$key => [$value]]; 
+    }
+    
+    $transactionId = $this->model->delete($filter);
 
     if(empty($transactionId)) {
       throw new Exception("Delete Failed");
