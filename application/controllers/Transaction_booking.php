@@ -51,6 +51,13 @@ class Transaction_booking extends MY_Controller {
       ]
     ];
 	}
+
+  public function _create($postData) {
+    $code = $this->_generate_code("tb", "transaction_no");
+    $postData["transaction_no"] = $code;
+
+    return parent::_create($postData);
+  }
 }
 
 //======================================================================

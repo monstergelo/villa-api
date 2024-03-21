@@ -35,6 +35,13 @@ class Villa extends MY_Controller {
       ]
     ];
 	}
+
+  public function _create($postData) {
+    $code = $this->_generate_code("v", "code");
+    $postData["code"] = $code;
+
+    return parent::_create($postData);
+  }
 }
 
 //======================================================================

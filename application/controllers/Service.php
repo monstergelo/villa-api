@@ -50,6 +50,13 @@ class Service extends MY_Controller {
       ]
     ];
 	}
+
+  public function _create($postData) {
+    $code = $this->_generate_code("s", "code");
+    $postData["code"] = $code;
+
+    return parent::_create($postData);
+  }
 }
 
 //======================================================================

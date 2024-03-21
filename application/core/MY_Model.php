@@ -56,7 +56,12 @@ class MY_Model extends CI_Model{
     $query = $this->db->where($filter)->limit(1)->get($this->tablename)->row(); 
     return (array) $query;
   }
-    //=========================================================================================
+  //=========================================================================================
+  public function getLatest($filter = []) {
+    $query = $this->db->where($filter)->limit(1)->order_by("date_inserted desc")->get($this->tablename)->row(); 
+    return (array) $query;
+  }
+  //=========================================================================================
   public function insert($data) {
     $query = $this->db->insert($this->tablename , $data);
     return $this->db->insert_id();

@@ -38,7 +38,7 @@ class MY_Controller extends CI_Controller {
       return false;
     }
   }
-
+//-----------------------------------------------------------------------
   protected function get_username() {
     try {
       $bearer = $this->input->get_request_header('Authorization');
@@ -62,7 +62,7 @@ class MY_Controller extends CI_Controller {
       return "";
     }
   }
-
+//-----------------------------------------------------------------------
   protected function checkPrivilege($category, $action) {
     return true; //add acl-detail to database first
 
@@ -90,7 +90,7 @@ class MY_Controller extends CI_Controller {
     //   return false;
     // }
   }
-
+//-----------------------------------------------------------------------
   function uploadimage($dir , $upload) {
     if(!is_dir("upload")) {
       mkdir("upload", 0777, true);
@@ -126,7 +126,34 @@ class MY_Controller extends CI_Controller {
       ];
     }
   }
+//-----------------------------------------------------------------------
+  public function _generate_code($head, $codeColumn) {
+    $query = $this->model->getLatest();
 
+    $string = $query[$codeColumn];
+    $pattern = "/w*(\d{2})(\d{2})(\d{4})/";
+    preg_match($pattern, $string, $matches);
+
+    $current_year  = (int)substr(date("Y"), -2);
+    $current_month = (int)date("m");
+
+    $prev_year  = (!empty($matches) and isset($matches[1])) ? (int) $matches[1] : $current_year;
+    $prev_month = (!empty($matches) and isset($matches[2])) ? (int) $matches[2] : $current_month;
+    $prev_count = (!empty($matches) and isset($matches[3])) ? (int) $matches[3] : 0;
+
+    $year = sprintf('%02s', $current_year); 
+    $month = sprintf('%02s', $current_month); 
+    $incrementCode = sprintf('%04s', $prev_count + 1);
+
+    if($current_year > $prev_year or $current_month > $prev_month) {
+      $incrementCode = '0000';
+    } 
+
+    $result = $head.$year.$month.$incrementCode;
+
+    return $result;
+  }
+//-----------------------------------------------------------------------
   protected function FunctionWrapper($callback, $props) {
     if ($this->input->method() == 'post') {
 			try {
@@ -267,7 +294,7 @@ class MY_Controller extends CI_Controller {
     //upload and fill route to postData
     $upload = [];
     foreach ($this->file as $filename => $value) {
-      $uploaded = $this->uploadimage($this->name , $filename);
+      $uploaded = $this->uploadimage($this->model->tablename , $filename);
       if(!isset($uploaded["err"]["file_name"])) {
         return $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
           "status" => 0,
@@ -275,7 +302,7 @@ class MY_Controller extends CI_Controller {
         )));
       }
 
-      $postData[$filename] = "upload/"."$this->name/".$uploaded["err"]["file_name"];
+      $postData[$filename] = "upload/".$this->model->tablename."/".$uploaded["err"]["file_name"];
     }
     
     $result = $this->FunctionWrapper(array($this, "_create"), [
@@ -407,7 +434,7 @@ class MY_Controller extends CI_Controller {
     $upload = [];
     foreach ($this->file as $filename => $value) {
       if(isset($_FILES[$filename])) {
-        $uploaded = $this->uploadimage($this->name , $filename);    
+        $uploaded = $this->uploadimage($this->model->tablename , $filename);    
         if(!isset($uploaded["err"]["file_name"])) {
           return $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
             "status" => 0,
@@ -415,7 +442,7 @@ class MY_Controller extends CI_Controller {
           )));
         }
         
-        $postData[$filename] = "upload/"."$this->name/".$uploaded["err"]["file_name"];
+        $postData[$filename] = "upload/".$this->model->tablename."/".$uploaded["err"]["file_name"];
       }
     }
 
