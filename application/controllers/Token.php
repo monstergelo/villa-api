@@ -7,21 +7,20 @@ class Token extends MY_Controller {
   public function __construct() {
     parent::__construct();
     $this->load->helper('function_helper');
+    $this->load->helper('mysql_helper');
+    $this->load->model('ApiToken');
+    $this->load->model('ApiUserAuthentication');
   }
 
   public function index()
   {
-    $this->load->helper('mysql_helper');
-    $this->load->model('ApiUserAuthentication');
+    $username = isset($_SERVER['PHP_AUTH_USER']) ? $_SERVER['PHP_AUTH_USER'] : '';
+    $password = isset($_SERVER['PHP_AUTH_PW']) ? $_SERVER['PHP_AUTH_PW'] : '';
 
-    $postData = count($_POST) > 0 ? $_POST : json_decode(file_get_contents('php://input'), true);
-    $email = $postData["email"];
-    $roomNo = $postData["roomNo"];
-
-    $guest = $this->ApiUserAuthentication->authenticateGuest($email, $roomNo);
-    if (!empty($guest)) {
+    $check = $this->ApiUserAuthentication->authenticate($username, md5($password));
+    if (!empty($check)) {
       if ($this->input->method() == 'post') { 
-        $this->generateGuestToken($guest->room_no); 
+        $this->generateToken($username); 
       }
       else {
         $this->output
@@ -32,87 +31,43 @@ class Token extends MY_Controller {
             "message" => "URL NOT FOUND"
           )));
       }
-    }else{
+    } else {
       $this->output
       ->set_status_header(401)
       ->set_content_type('application/json')
       ->set_output(json_encode(array(
         "status" => 0,
-        "message" => "EMAIL SALAH"
+        "message" => "USERNAME ATAU PASSWORD SALAH"
       )));
     }
   }
 
-  public function get_login()
+  private function generateToken($username) 
   {
-    $this->load->helper('mysql_helper');
-    $this->load->model('ApiUserAuthentication');
+    $employee_code = '';
+    $employee_name = '';
+    $user_role = '';
+    $user_info     = $this->ApiUserAuthentication->selectInfo($username);
 
-    $roomNo = $_GET["roomNo"];
-    $room = $this->ApiUserAuthentication->selectInfoFromRoom($roomNo);
-
-    if (!empty($room)) {
-      if ($this->input->method() == 'get') { 
-        $maskedPass = substr_replace(
-          $room->guest_email, 
-          str_repeat("*", strlen($room->guest_email) - 4 - 4), 
-          4, -3
-        );
-
-        $this->output
-        ->set_status_header(200)
-        ->set_content_type('application/json')
-        ->set_output(json_encode(array(
-          "status" => 1,
-          "data" => [
-            "email_hint" => $maskedPass,
-            "guest_name" => $room->guest_name,
-          ]
-        )));
-      }
-      else {
-        $this->output
-        ->set_status_header(404)
-        ->set_content_type('application/json')
-        ->set_output(json_encode(array(
-          "status" => 0,
-          "message" => "URL NOT FOUND"
-        )));
-      }
-  } else {
-      $this->output
-      ->set_status_header(401)
-      ->set_content_type('application/json')
-      ->set_output(json_encode(array(
-        "status" => 0,
-        "message" => "GUEST TIDAK ADA"
-      )));
+    if (!empty($user_info)) {
+      $user_role = $user_info->position_name;
     }
-  }
 
-  private function generateGuestToken($roomNo) {
-    $this->load->model('ApiToken');
-    $this->load->model('ApiUserAuthentication');
-    
-    $guestInfo = $this->ApiUserAuthentication->selectInfoFromRoom($roomNo);
-
-    if (empty($guestInfo)) {
+    if (empty($user_info)) {
       $this->output
-      ->set_status_header(401)
-      ->set_content_type('application/json')
-      ->set_output(json_encode(array(
-        "status" => 0,
-        "message" => "USERNAME TIDAK TERDAFTAR"
-      )));
+        ->set_status_header(401)
+        ->set_content_type('application/json')
+        ->set_output(json_encode(array(
+            "status" => 0,
+            "message" => "USERNAME TIDAK TERDAFTAR"
+        )));
     } else {
       $token = openssl_random_pseudo_bytes(16);
       $token = bin2hex($token);
-      $username = $guestInfo->guest_name."/".$roomNo;
-      $role = 'GUEST';
 
       $data = array(
-        'apps_name' => 'mobile',
-        'user_type' => $role,
+        'apps_name' => '',
+        'user_type' => $user_role,
         'username' => $username,
         'token' => $token,
         'date_expired' => date('Y-m-d H:i:s', strtotime('+1 month')),
@@ -122,13 +77,13 @@ class Token extends MY_Controller {
       $this->ApiToken->insert_command($data);
 
       $this->output
-      ->set_content_type('application/json')
-      ->set_output(json_encode(array(
-        "status" => 1,
-        "username" => $username,
-        "user_role" => $role,
-        "token" => $token,
-        "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month')))
+        ->set_content_type('application/json')
+        ->set_output(json_encode(array(
+          "status" => 1,
+          "username" => $username,
+          "user_role" => $user_role,
+          "token" => $token,
+          "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month')))
       )));
     }
   }

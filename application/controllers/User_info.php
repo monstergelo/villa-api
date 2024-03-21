@@ -21,6 +21,30 @@ class User_info extends MY_Controller {
       
     ];
 	}
+
+  public function create(){
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $postData["password"] = md5($postData["password"]);
+    
+    $result = $this->FunctionWrapper(array($this, "_create"), [
+      "postData" => $postData
+    ]);
+
+    return $result;
+  }
+
+  public function update(){
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    if(isset($postData["password"])) {
+      $postData["password"] = md5($postData["password"]);
+    }
+
+    $result = $this->FunctionWrapper(array($this, "_update"), [
+      "postData" => $postData
+    ]);
+
+    return $result;
+  }
 }
 
 //======================================================================

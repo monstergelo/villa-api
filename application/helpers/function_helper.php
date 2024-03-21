@@ -156,6 +156,9 @@
         return $keys;
       }
 
+      //add pic
+      $keys = array('pic' => null) + $keys;
+
       if($is_add_id) {
         $keys = array('id' => null) + $keys;
       }

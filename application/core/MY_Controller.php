@@ -10,40 +10,57 @@ class MY_Controller extends CI_Controller {
     parent::__construct(); 
     $this->load->database();
     $this->load->helper('function_helper');
-    // $this->load->model('ApiToken');
-    // $this->load->model('ApiUserAuthentication');
-    // $this->load->model('UserDetail');
+    $this->load->model('ApiToken');
+    $this->load->model('ApiUserAuthentication');
   }
 
   protected function authorize($apps_name = "") {
-    return true;
-    // try {
-    //   $this->load->helper('mysql_helper');
+    // return true;
+    try {
+      $this->load->helper('mysql_helper');
 
-    //   $bearer = $this->input->get_request_header('Authorization');
-    //   $token  = str_replace('Bearer ', '', $bearer);
+      $bearer = $this->input->get_request_header('Authorization');
+      $token  = str_replace('Bearer ', '', $bearer);
 
-    //   $user = $this->ApiToken->authenticate($token, $apps_name);
-    //   return $user;
-    //   if (!empty($user)) {
-    //     return true;
-    //   } else {
-    //     $this->output->set_status_header(401)->set_content_type('application/json')->set_output(json_encode(array(
-    //       "status" => 0,
-    //       "message" => "SESSION TELAH SELESAI, MOHON RELOGIN KEMBALI"
-    //     )));
+      $user = $this->ApiToken->authenticate($token, $apps_name);
+      if (!empty($user)) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (Exception $e) {
+      log_message('error', $e->getMessage());
+      $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+        "status" => 0,
+        "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+      )));
 
-    //     return false;
-    //   }
-    // } catch (Exception $e) {
-    //   log_message('error', $e->getMessage());
-    //   $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
-    //     "status" => 0,
-    //     "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
-    //   )));
+      return false;
+    }
+  }
 
-    //   return false;
-    // }
+  protected function get_username() {
+    try {
+      $bearer = $this->input->get_request_header('Authorization');
+      $token  = str_replace('Bearer ', '', $bearer);
+
+      $this->load->model('ApiToken');
+      $resultAPIToken = $this->ApiToken->authenticate($token);
+      $username = '';
+      if (!empty($resultAPIToken)) {
+        $username = $resultAPIToken->username;
+      }
+
+      return $username;
+    } catch (Exception $e) {
+      log_message('error', $e->getMessage());
+      $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+        "status" => 0,
+        "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+      )));
+
+      return "";
+    }
   }
 
   protected function checkPrivilege($category, $action) {
@@ -114,6 +131,7 @@ class MY_Controller extends CI_Controller {
     if ($this->input->method() == 'post') {
 			try {
 				if ($this->authorize() and $this->checkPrivilege("booking", "WRITE")) {
+          $props["postData"]['pic'] = $this->get_username();
           $result = call_user_func($callback, $props["postData"]);
 
           $res = [
@@ -125,6 +143,11 @@ class MY_Controller extends CI_Controller {
             ->set_status_header(202)
             ->set_content_type('application/json')
             ->set_output(json_encode($res,JSON_UNESCAPED_SLASHES));
+        } else {
+          return $this->output->set_status_header(401)->set_content_type('application/json')->set_output(json_encode(array(
+            "status" => 0,
+            "message" => "SESSION TELAH SELESAI, MOHON RELOGIN KEMBALI"
+          )));
         }
       } catch (Exception $e) {
 				log_message('error', $e->getMessage());
