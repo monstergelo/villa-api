@@ -39,6 +39,14 @@ class Transaction_maintenance extends MY_Controller {
     ];
 
     $this->params = [
+      "list" => [
+        "transaction_date" => null,
+        "transaction_no" => null,
+        "category" => null,
+        "priority" => null,
+        "description" => null,
+        "status" => null,
+      ],
       "detail" => [
         "transaction_date" => null,
         "transaction_no" => null,

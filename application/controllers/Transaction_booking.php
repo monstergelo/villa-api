@@ -37,6 +37,16 @@ class Transaction_booking extends MY_Controller {
     ];
 
     $this->params = [
+      "list" => [
+        "transaction_date" => null,
+        "transaction_no" => null,
+        "guest_email" => null,
+        "guest_name" => null,
+        "room_no" => null,
+        "service_type" => null,
+        "status" => null,
+        "notes" => null,
+      ],
       "detail" => [
         "transaction_date" => null,
         "transaction_no" => null,

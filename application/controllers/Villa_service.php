@@ -37,6 +37,12 @@ class Villa_service extends MY_Controller {
     ];
 
     $this->params = [
+      "list" => [
+        "price" => null,
+        "unit" => null,
+        "status" => null,
+        "service" => null
+      ],
       "detail" => [
         "parent_id" => null,
         "service_code" => null,
