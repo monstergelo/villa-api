@@ -7,10 +7,19 @@ class Acl extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('AclModel');
+    $this->load->model('AclDetailModel');
     $this->model = $this->AclModel;
 
     $this->relation = [
-
+      [
+        "name"  => "acl_detail",
+        "model" => $this->AclDetailModel,
+        "type"  => "many",
+        "from"  => "acl_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->file = [
@@ -18,9 +27,101 @@ class Acl extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "create" => [
+        "name" => null,
+      ],
+      "list" => [
+        "name" => null,
+        "acl_detail" => null,
+      ],
+      "detail" => [
+        "name" => null,
+        "acl_detail" => null,
+      ],
     ];
 	}
+//=================================================================
+  public function _create($postData) {
+    $arr = [];
+    $index = 1;
+    if(!empty($postData["acl_detail"])) {
+      foreach ($postData["acl_detail"] as $key => $value) {
+        $arr[] = [
+          "mod_pos" => $index,
+          "mod_category_name" => $key,
+          "mod_name" => strtolower(trim($key)),
+          "status" => $value
+        ];
+      }
+    }
+
+    $postData["acl_detail"] = $arr;
+    return parent::_create($postData);
+  }
+//=================================================================
+  public function _update($postData) {
+    $arr = [];
+    $index = 1;
+    if(!empty($postData["acl_detail"])) {
+      foreach ($postData["acl_detail"] as $key => $value) {
+        $arr[] = [
+          "acl_id" => $postData["id"],
+          "mod_pos" => $index,
+          "mod_category_name" => $key,
+          "mod_name" => strtolower(trim($key)),
+          "status" => $value
+        ];
+      }
+    }
+
+    $postData["acl_detail"] = $arr;
+    return parent::_update($postData);
+  }
+  public function _relation_create($relation, $postData, $entityData) 
+  {
+    $model_field = array_to_associative($relation["model"]->field);
+
+    $insert_data = [];
+    foreach ($postData as $key => $value) {
+      $pushData = $value; //fill_array_keys($value, $this->params["create"][$relation["name"]] ?? $model_field);
+      $pushData['pic'] = $this->get_username();
+      $pushData['acl_id'] = $entityData["id"];
+      $insert_data[] = $pushData;
+    }
+    $relation["model"]->update_alternate($insert_data);
+
+    return true;
+  }
+//=================================================================
+  public function _list($filter) {
+    $list = parent::_list($filter);
+
+    foreach ($list as $key => $value) {
+      $customProp = [];
+      if(!empty($value["acl_detail"])){
+        foreach ($value["acl_detail"] as $detail) {
+          $customProp = $customProp + [$detail["mod_category_name"] => $detail["status"]];
+        }
+        $list[$key]["acl_detail"] = $customProp;
+      }
+    }
+
+    return $list;
+  }
+//=================================================================
+  public function _detail($filter) {
+    $detail = parent::_detail($filter);
+
+    $customProp = [];
+    if(!empty($detail["acl_detail"])){
+      foreach ($detail["acl_detail"] as $value) {
+        $customProp = $customProp + [$value["mod_category_name"] => $value["status"]];
+      }
+      $detail["acl_detail"] = $customProp;
+    }
+
+    return $detail;
+  }
 }
 
 //======================================================================

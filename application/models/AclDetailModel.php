@@ -10,6 +10,18 @@ class AclDetailModel extends MY_Model {
     "mod_name",
     "status",
   ];
+
+  public function update_alternate($data) {
+    foreach ($data as $datum) {
+      $this->db->where('acl_id', $datum["acl_id"]);
+      $this->db->where('mod_name', $datum["mod_name"]);
+      $query = $this->db->update($this->tablename , $datum);
+
+      if($this->db->affected_rows() < 1) {
+        $query = $this->db->insert($this->tablename , $datum);
+      }
+    }
+  }
 }
 
 /* End of file VillaModel.php */
