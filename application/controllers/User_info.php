@@ -7,10 +7,19 @@ class User_info extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('UserInfoModel');
+    $this->load->model('AclModel');
     $this->model = $this->UserInfoModel;
 
     $this->relation = [
-
+      [
+        "name"  => "acl",
+        "model" => $this->AclModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "acl_id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->file = [
@@ -18,7 +27,16 @@ class User_info extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "list" => [
+        "acl" => null,
+        "company_code" => null,
+        "username" => null,
+        "employee_code" => null,
+        "employee_name" => null,
+        "email" => null,
+        "status" => null,
+        "date_inserted" => null,
+      ]
     ];
 	}
 
