@@ -151,17 +151,18 @@
   }
 
   if ( ! function_exists('array_with_keys')) {
-    function fill_array_keys($data, $keys, $is_add_id = false) {
+    function fill_array_keys($data, $keys, $is_add = false) {
       if(!isset($data)) {
         return $keys;
       }
 
-      //add pic
-      $keys = array('pic' => null) + $keys;
-
-      if($is_add_id) {
-        $keys = array('id' => null) + $keys;
+      //add id, pic, etc
+      if(!empty($is_add)) {
+        foreach ($is_add as $key => $value) {
+          $keys = array($value => null) + $keys;
+        }
       }
+
       $values = [];
       foreach ($keys as $key => $value) {
         $values[] = $value ?? $data[$key] ?? null;

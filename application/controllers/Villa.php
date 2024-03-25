@@ -7,11 +7,70 @@ class Villa extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('VillaModel');
+    $this->load->model('VillaPolicyModel');
+    $this->load->model('VillaAmenitiesModel');
+    $this->load->model('VillaSpecificationModel');
+    $this->load->model('VillaFacilityModel');
+    $this->load->model('VillaBannerModel');
+    $this->load->model('VillaFaqModel');
     $this->name = "villa";
     $this->model = $this->VillaModel;
 
     $this->relation = [
-
+      [
+        "name"  => "villa_policy",
+        "model" => $this->VillaPolicyModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_amenities",
+        "model" => $this->VillaAmenitiesModel,
+        "type"  => "many",
+        "from"  => "villa_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_specification",
+        "model" => $this->VillaSpecificationModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_facility",
+        "model" => $this->VillaFacilityModel,
+        "type"  => "many",
+        "from"  => "villa_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_banner",
+        "model" => $this->VillaBannerModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_faq",
+        "model" => $this->VillaFaqModel,
+        "type"  => "many",
+        "from"  => "villa_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->file = [
@@ -19,7 +78,27 @@ class Villa extends MY_Controller {
     ];
 
     $this->params = [
-
+      "detail" => [
+        "code" => null,
+        "name" => null,
+        "title" => null,
+        "short_description" => null,
+        "description" => null,
+        "province" => null,
+        "district" => null,
+        "geolocation_name" => null,
+        "geolocation" => null,
+        "price" => null,
+        "status" => null,
+        "ref_ota_id" => null,
+        "is_featured" => null,
+        "villa_policy" => null,
+        "villa_amenities" => null,
+        "villa_specification" => null,
+        "villa_facility" => null,
+        "villa_banner" => null,
+        "villa_faq" => null,
+      ]
     ];
 	}
 

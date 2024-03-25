@@ -225,7 +225,7 @@ class MY_Controller extends CI_Controller {
       $insertId = !empty($insert_data) ? $relation["model"]->insert_batch($insert_data) : null;
       $updateId = !empty($update_data) ? $relation["model"]->update_batch($update_data) : null;
     } else {
-      $data = fill_array_keys($postData, $this->params["create"][$relation["name"]] ?? $model_field);
+      $data = fill_array_keys($postData, $this->params["create"][$relation["name"]] ?? $model_field, ["pic"]);
       $data['pic'] = $this->get_username();
       if(isset($data["id"])){
         $updateId = $relation["model"]->update($data);
@@ -271,7 +271,7 @@ class MY_Controller extends CI_Controller {
     }
 
     // insert data
-    $data = fill_array_keys($postData, $this->params["create"] ?? $model_field);
+    $data = fill_array_keys($postData, $this->params["create"] ?? $model_field, ["pic"]);
     $data = filter_array($data);
     $insertId = $this->model->insert($data);
 
@@ -326,14 +326,14 @@ class MY_Controller extends CI_Controller {
       
       $tempList = [];
       foreach ($list as $key => $value) {
-        $tempList[] = fill_array_keys($value, $model_field, true);
+        $tempList[] = fill_array_keys($value, $model_field, ["id"]);
       }
       $list = $tempList;
     } else {
       $list = $relation["model"]->getOne([
         $relation["from"] => $entity[$relation["to"]]
       ]);
-      $list = fill_array_keys($list, $model_field, true);
+      $list = fill_array_keys($list, $model_field, ["id"]);
     }
 
     // check nested relation
@@ -366,7 +366,7 @@ class MY_Controller extends CI_Controller {
         }
       }
 
-      $pushData = fill_array_keys($value, $this->params["list"] ?? $model_field, true);
+      $pushData = fill_array_keys($value, $this->params["list"] ?? $model_field, ["id"]);
       $data[] = $pushData;
     }
 
@@ -398,7 +398,7 @@ class MY_Controller extends CI_Controller {
       }
     }
 
-    $pushData = fill_array_keys($data, $this->params["detail"] ?? $model_field);
+    $pushData = fill_array_keys($data, $this->params["detail"] ?? $model_field, ["id"]);
     return $pushData;
 	}
   public function detail(){
@@ -414,7 +414,7 @@ class MY_Controller extends CI_Controller {
 	{
     $postData['pic'] = $this->get_username();
     $model_field = array_to_associative($this->model->field);
-    $data = fill_array_keys($postData, $this->params["create"] ?? $model_field, true); 
+    $data = fill_array_keys($postData, $this->params["create"] ?? $model_field, ["pic"]); 
     $data = filter_array($data); 
     $data = filter_null($data);  
     $transactionId = $this->model->update($data, $data["id"]);
