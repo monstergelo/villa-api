@@ -1,0 +1,352 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Villa extends MY_Controller {
+	public function __construct()
+	{
+		parent::__construct();
+
+    $this->load->model('VillaModel');
+    $this->load->model('VillaPolicyModel');
+    $this->load->model('VillaAmenitiesModel');
+    $this->load->model('VillaSpecificationModel');
+    $this->load->model('VillaFacilityModel');
+    $this->load->model('VillaBannerModel');
+    $this->load->model('VillaFaqModel');
+    $this->load->model('VillaImageModel');
+    $this->load->model('VillaFloorPlanModel');
+    $this->load->model('VillaServiceModel');
+    $this->load->model('ServiceModel');
+    $this->load->model('VillaLocationModel');
+    $this->load->model('VillaReviewModel');
+    $this->load->model('VillaPolicyModel');
+        
+    $this->name = "villa";
+    $this->model = $this->VillaModel;
+
+    $this->relation = [
+      [
+        "name"  => "villa_policy",
+        "model" => $this->VillaPolicyModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_amenities",
+        "model" => $this->VillaAmenitiesModel,
+        "type"  => "many",
+        "from"  => "villa_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_specification",
+        "model" => $this->VillaSpecificationModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_facility",
+        "model" => $this->VillaFacilityModel,
+        "type"  => "many",
+        "from"  => "villa_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_banner",
+        "model" => $this->VillaBannerModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_faq",
+        "model" => $this->VillaFaqModel,
+        "type"  => "many",
+        "from"  => "villa_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_image",
+        "model" => $this->VillaImageModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_floor_plan",
+        "model" => $this->VillaFloorPlanModel,
+        "type"  => "many",
+        "from"  => "villa_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_service",
+        "model" => $this->VillaServiceModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [
+          [
+            "name"  => "service",
+            "model" => $this->ServiceModel,
+            "type"  => "single",
+            "from"  => "code",
+            "to"    => "service_code",
+            "relation" => [],
+            "cascade_delete" => false,
+          ]
+        ],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_location",
+        "model" => $this->VillaLocationModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_review",
+        "model" => $this->VillaReviewModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_policy",
+        "model" => $this->VillaPolicyModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+    ];
+
+    $this->file = [
+
+    ];
+
+    $this->params = [
+      "list" => [
+        "code" => null,
+        "name" => null,
+        "title" => null,
+        "short_description" => null,
+        "description" => null,
+        "province" => null,
+        "district" => null,
+        "geolocation_name" => null,
+        "geolocation" => null,
+        "price" => null,
+        "status" => null,
+        "ref_ota_id" => null,
+        "is_featured" => null,
+        "villa_policy" => null,
+        "villa_amenities" => null,
+        "villa_specification" => null,
+        "villa_facility" => null,
+        "villa_banner" => null,
+        "villa_faq" => null,
+      ],
+      "detail" => [
+        "code" => null,
+        "name" => null,
+        "title" => null,
+        "short_description" => null,
+        "description" => null,
+        "province" => null,
+        "district" => null,
+        "geolocation_name" => null,
+        "geolocation" => null,
+        "price" => null,
+        "status" => null,
+        "ref_ota_id" => null,
+        "is_featured" => null,
+        "villa_policy" => null,
+        "villa_amenities" => null,
+        "villa_specification" => null,
+        "villa_facility" => null,
+        "villa_banner" => null,
+        "villa_faq" => null,
+        "villa_image" => null,
+        "villa_floor_plan" => null,
+        "villa_service" => null,
+        "villa_location" => null,
+        "villa_review" => null,
+        "villa_policy" => null,
+      ]
+    ];
+	}
+//=========================================================================================================
+  public function _list($postData){
+    $list = parent::_list($postData);
+
+    $data = array_map(function($item) {
+      return [
+        "first_image" => isset($item["villa_image"][0]) ? $item["villa_image"][0]["dir_image"] : null,
+        "geolocation_name" => $item["geolocation_name"],
+        "name" => $item["name"],
+        "specification" => array_map(function($spec) {return [
+          "parameter" => $spec["parameter"],
+          "value" => $spec["description"],
+        ];}, $item["villa_specification"])
+      ];
+    }, $list);
+
+    return $data;
+  }
+//=========================================================================================================
+  public function _detail($postData){
+    $item = parent::_detail($postData);
+
+    $data = [
+      "geolocation_name" => $item["geolocation_name"],
+      "name" => $item["name"],
+      "specification" => array_map(function($spec) {return [
+          "parameter" => $spec["parameter"],
+          "value" => $spec["description"],
+        ];}, $item["villa_specification"]),
+      "amenities" => array_map(function($spec) {return [
+          "category" => $spec["category"],
+          "name" => $spec["name"],
+          "dir_image" => $spec["dir_image"],
+        ];}, $item["villa_amenities"]),
+      "banner" => $item["villa_banner"],
+      "title" => $item["title"],
+      "short_description" => $item["short_description"],
+      "description" => $item["description"],
+      "room_tour" => array_map(function($spec) {return [
+          "dir_image" => $spec["dir_image"],
+          "name" => $spec["name"],
+        ];}, $item["villa_floor_plan"]),
+      "facility" => array_map(function($spec) {return [
+        "dir_image" => $spec["dir_image"],
+        "name" => $spec["name"],
+        "category" => $spec["category"],
+        ];}, $item["villa_facility"]),
+      "experience" => $item["villa_service"],
+      "location" => $item["villa_location"],
+      "review" => $item["villa_review"],
+      "policy" => $item["villa_policy"],
+      "faq" => $item["villa_faq"],
+    ];
+
+    return $data;
+  }
+//=========================================================================================================
+  protected function authorize($apps_name = "") {
+    return true;
+  }
+  public function create(){
+    return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+      "status" => 0,
+      "message" => "USER NOT AUTHORIZED"
+    )));
+  }
+
+  public function update(){
+    return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+      "status" => 0,
+      "message" => "USER NOT AUTHORIZED"
+    )));
+  }
+
+  public function delete(){
+    return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+      "status" => 0,
+      "message" => "USER NOT AUTHORIZED"
+    )));
+  }
+}
+
+//======================================================================
+// CONTOH
+//======================================================================
+// $this->relation = [
+//   [
+//     "name"  => "service_description",
+//     "model" => $this->ServiceDescriptionModel,
+//     "type"  => "many",
+//     "from"  => "service_id",
+//     "to"    => "id",
+//     "relation" => [],
+//     "cascade_delete" => false,
+//   ],
+//   [
+//     "name"  => "service_image",
+//     "model" => $this->ServiceImageModel,
+//     "type"  => "many",
+//     "from"  => "service_id",
+//     "to"    => "id",
+//     "relation" => [],
+//     "cascade_delete" => false,
+//   ],
+// ];
+
+// $this->params = [
+//   "list" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ],
+//   "create" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ],
+//   "update" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ],
+//   "detail" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ]
+// ];
+
+// $this->file = [
+//   "dir_image" => null
+// ];
+
+/* End of file Villa.php */
