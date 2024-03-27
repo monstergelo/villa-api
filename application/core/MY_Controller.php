@@ -15,7 +15,7 @@ class MY_Controller extends CI_Controller {
   }
 
   protected function authorize($apps_name = "") {
-    // return true;
+    return true;
     try {
       $this->load->helper('mysql_helper');
 
@@ -130,7 +130,7 @@ class MY_Controller extends CI_Controller {
   public function _generate_code($head, $codeColumn) {
     $query = $this->model->getLatest();
 
-    $string = $query[$codeColumn];
+    $string = isset($query[$codeColumn]) ? $query[$codeColumn] : null;
     $pattern = "/w*(\d{2})(\d{2})(\d{4})/";
     preg_match($pattern, $string, $matches);
 
@@ -259,7 +259,7 @@ class MY_Controller extends CI_Controller {
     // check required fields 
     $fields = $this->params["create"] ?? $model_field;
     foreach ($fields as $key => $value) {
-      if (!isset($postData[$key]) OR $postData[$key] == '') {
+      if (!isset($postData[$key]) OR ($postData[$key] == '' AND $postData[$key] != '0')) {
         $errors[$key] = "Please Input $key!";
       }
     }

@@ -9,6 +9,8 @@ class Villa_service extends MY_Controller {
     $this->load->model('VillaServiceModel');
     $this->load->model('VillaModel');
     $this->load->model('ServiceModel');
+    $this->load->model('ServiceDescriptionModel');
+    $this->load->model('ServiceImageModel');
     $this->model = $this->VillaServiceModel ;
 
     $this->relation = [
@@ -27,7 +29,26 @@ class Villa_service extends MY_Controller {
         "type"  => "single",
         "from"  => "code",
         "to"    => "service_code",
-        "relation" => [],
+        "relation" => [
+          [
+            "name"  => "service_description",
+            "model" => $this->ServiceDescriptionModel,
+            "type"  => "many",
+            "from"  => "service_id",
+            "to"    => "id",
+            "relation" => [],
+            "cascade_delete" => false,
+          ],
+          [
+            "name"  => "service_image",
+            "model" => $this->ServiceImageModel,
+            "type"  => "many",
+            "from"  => "service_id",
+            "to"    => "id",
+            "relation" => [],
+            "cascade_delete" => false,
+          ]
+        ],
         "cascade_delete" => false,
       ],
     ];
@@ -50,7 +71,6 @@ class Villa_service extends MY_Controller {
         "unit" => null,
         "content" => null,
         "status" => null,
-        "villa" => null,
         "service" => null
       ]
     ];

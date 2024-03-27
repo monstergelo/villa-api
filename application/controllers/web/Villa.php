@@ -225,28 +225,35 @@ class Villa extends MY_Controller {
     $data = [
       "geolocation_name" => $item["geolocation_name"],
       "name" => $item["name"],
+      "price" => $item["price"],
+
       "specification" => array_map(function($spec) {return [
           "parameter" => $spec["parameter"],
           "value" => $spec["description"],
         ];}, $item["villa_specification"]),
+
       "amenities" => array_map(function($spec) {return [
           "category" => $spec["category"],
           "name" => $spec["name"],
           "dir_image" => $spec["dir_image"],
         ];}, $item["villa_amenities"]),
+
       "banner" => $item["villa_banner"],
       "title" => $item["title"],
       "short_description" => $item["short_description"],
       "description" => $item["description"],
+
       "room_tour" => array_map(function($spec) {return [
           "dir_image" => $spec["dir_image"],
           "name" => $spec["name"],
         ];}, $item["villa_floor_plan"]),
+
       "facility" => array_map(function($spec) {return [
         "dir_image" => $spec["dir_image"],
         "name" => $spec["name"],
         "category" => $spec["category"],
         ];}, $item["villa_facility"]),
+
       "experience" => $item["villa_service"],
       "location" => $item["villa_location"],
       "review" => $item["villa_review"],
