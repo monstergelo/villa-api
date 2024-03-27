@@ -337,9 +337,9 @@ class MY_Controller extends CI_Controller {
     }
 
     // check nested relation
-    $safe_list = (!empty($list) AND array_keys($list)[0] === 0) ? $list : [$list]; 
+    $safe_list = (!empty($list) AND array_keys($list)[0] === 0) ? $list : [$list];
     foreach ($safe_list as $index => $value) {
-      if(!empty($relation["relation"])) {
+      if(!empty($relation["relation"]) AND !empty($value)) {
         foreach ($relation["relation"] as $key => $another_relation) {
           if($relation["type"] === "many") {
             $list[$index][$another_relation["name"]] = $this->_relation_list($another_relation, $value);

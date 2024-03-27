@@ -15,6 +15,7 @@ class Villa extends MY_Controller {
     $this->load->model('VillaFaqModel');
     $this->load->model('VillaImageModel');
     $this->load->model('VillaFloorPlanModel');
+    $this->load->model('VillaFloorPlanRoomModel');
     $this->load->model('VillaServiceModel');
     $this->load->model('ServiceModel');
     $this->load->model('VillaLocationModel');
@@ -94,7 +95,17 @@ class Villa extends MY_Controller {
         "type"  => "many",
         "from"  => "villa_id",
         "to"    => "id",
-        "relation" => [],
+        "relation" => [
+          [
+            "name"  => "villa_floor_plan_room",
+            "model" => $this->VillaFloorPlanRoomModel,
+            "type"  => "many",
+            "from"  => "floor_plan_id",
+            "to"    => "id",
+            "relation" => [],
+            "cascade_delete" => false,
+          ]
+        ],
         "cascade_delete" => false,
       ],
       [
@@ -246,6 +257,11 @@ class Villa extends MY_Controller {
       "room_tour" => array_map(function($spec) {return [
           "dir_image" => $spec["dir_image"],
           "name" => $spec["name"],
+          "villa_floor_plan_room" => array_map(function($room) {return [
+            "name" => $room["room_name"],
+            "x" => $room["pos_x"],
+            "y" => $room["pos_y"],
+          ];}, $spec["villa_floor_plan_room"]),
         ];}, $item["villa_floor_plan"]),
 
       "facility" => array_map(function($spec) {return [
