@@ -217,7 +217,7 @@ class Villa extends MY_Controller {
 
     $data = array_map(function($item) {
       return [
-        "first_image" => isset($item["villa_image"][0]) ? $item["villa_image"][0]["dir_image"] : null,
+        "first_image" => isset($item["villa_banner"][0]) ? $item["villa_banner"][0]["dir_file"] : null,
         "geolocation_name" => $item["geolocation_name"],
         "name" => $item["name"],
         "specification" => array_map(function($spec) {return [

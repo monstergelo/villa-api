@@ -14,7 +14,7 @@ class Article extends MY_Controller {
     ];
 
     $this->file = [
-      "dir_thumbnail" => null,
+
     ];
 
     $this->params = [
