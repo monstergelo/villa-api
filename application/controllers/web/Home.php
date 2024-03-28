@@ -9,6 +9,7 @@ class Home extends MY_Controller {
     $this->load->model('BannerModel');
     $this->load->model('ArticleModel');
     $this->load->model('VillaModel');
+    $this->load->model('VillaBannerModel');
     $this->load->model('VillaReviewModel');
     $this->load->model('VillaServiceModel');
     $this->load->model('ServiceModel');
@@ -59,17 +60,67 @@ class Home extends MY_Controller {
 	}
 //=========================================================================================================
   public function _list($postData){
-    $experience = parent::_list($postData);
-    $villa = $this->VillaModel->getAll([
-      "is_featured" => 1
-    ]);
+    $experience = parent::_list($postData, $this);
     $banner = $this->BannerModel->getAll();
     $review = $this->VillaReviewModel->getAll();
     $article = $this->ArticleModel->getAll();
+    $villa =  $this->VillaModel->getAll();
+    foreach ($villa as $index => $value) {
+      $villa_banner = $this->VillaBannerModel->getAll([
+        "parent_id" => $value["id"]
+      ]);
+      $villa[$index]["villa_banner"] = $villa_banner;
+    }
+
+    //---mapping---
+    $banner = array_map(function($val) {
+      return [
+        "position" => $val["position"],
+        "dir_file" => $val["dir_file"],
+        "type" => $val["type"],
+      ];
+    }, $banner);
+
+    $experience = array_map(function($val) {
+      return [
+        "id" => $val["id"],
+        "thumbnail" => !empty($val["service"]["service_image"]) ? $val["service"]["service_image"][0]["dir_image"] : null,
+        "name" => !empty($val["service"]) ? $val["service"]["name"]: null,
+      ];
+    }, $experience);
+
+    $villa = array_map(function($val) {
+      return [
+        "id" => $val["id"],
+        "name" => $val["name"],
+        "location" => $val["district"].", ".$val["province"],
+        "price" => $val["price"],
+        "thumbnail" => !empty($val["villa_banner"]) ? $val["villa_banner"][0]["dir_file"] : null,
+      ];
+    }, $villa);
+
+    $review = array_map(function($val) {
+      return [
+        "guest_name" => $val["guest_name"],
+        "city" => $val["city"],
+        "comment" => $val["comment"],
+      ];
+    }, $review);
+
+    $article = array_map(function($val) {
+      return [
+        "title" => $val["title"],
+        "category" => $val["category"],
+        "dir_thumbnail" => $val["dir_thumbnail"],
+        "short_description" => $val["short_description"],
+        "content_date" => $val["content_date"],
+      ];
+    }, $article);
+
     $data = [
+      "banner" => $banner,
       "experience" => $experience,
       "villa" => $villa,
-      "banner" => $banner,
       "review" => $review,
       "article" => $article,
     ];
