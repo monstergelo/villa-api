@@ -21,6 +21,7 @@ class Article extends MY_Controller {
       
     ];
 	}
+  
 }
 
 
