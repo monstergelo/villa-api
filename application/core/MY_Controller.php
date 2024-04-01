@@ -158,12 +158,18 @@ class MY_Controller extends CI_Controller {
     if ($this->input->method() == 'post') {
 			try {
 				if ($this->authorize() and $this->checkPrivilege("booking", "WRITE")) {
-          $result = call_user_func($callback, $props["postData"]);
+          $result = call_user_func_array($callback, $props);
 
           $res = [
             'status' => 1,
-            'data' => $result,
+            'data' => isset($result["data"]) ? $result["data"] : $result,
           ];
+
+          if(isset($result["additional"])) {
+            foreach ($result["additional"] as $key => $value) {
+              $res = $res + [$key => $value];
+            }
+          }
       
           return $this->output
             ->set_status_header(202)
