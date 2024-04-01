@@ -6,6 +6,7 @@ class VillaBannerModel extends MY_Model {
   public $field = [
     "parent_id",
     "type",
+    "title",
     "position",
     "dir_file",
     "status",
