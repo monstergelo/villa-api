@@ -9,14 +9,17 @@ class VillaModel extends MY_Model {
     "title",
     "short_description",
     "description",
+    "num_bedroom",
+    "num_bathroom",
     "province",
     "district",
     "geolocation_name",
     "geolocation",
     "price",
     "status",
-    "ref_ota_id",
+    "recommendation",
     "is_featured",
+    "ref_ota_id",
   ];
 }
 
