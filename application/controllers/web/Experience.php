@@ -71,7 +71,6 @@ class Experience extends MY_Controller {
         "unit" => null,
         "content" => null,
         "status" => null,
-        "villa" => null,
         "service" => null
       ]
     ];
@@ -85,6 +84,7 @@ class Experience extends MY_Controller {
       $villa = $this->model->getVilla($item["service"]["code"]);
 
       return [
+        "id" => $item["id"],
         "name" => $item["service"]["name"],
         "title" => $has_description ? $item["service"]["service_description"][0]["title"] : null,
         "description" => $has_description ? $item["service"]["service_description"][0]["description"] : null,

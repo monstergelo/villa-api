@@ -220,6 +220,10 @@ class Booking extends MY_Controller {
       "transaction_date < " => $guest["check_out"],
     ]); 
 
+    if(empty($cart)) {
+      return null;
+    }
+
     foreach ($cart["transaction_booking_service"] as $index => $value) {
       $villa = $this->VillaModel->getOne(["code" => $cart["villa_code"]]);
       $villa_service = $this->VillaServiceModel->getOne([
@@ -252,10 +256,24 @@ class Booking extends MY_Controller {
   }
 
   public function submit() {
-    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+
+    //guest ambil dari token
+    $acl = $this->ApiToken->authenticate($token, "web");
+    $guest = $this->TransactionVillaModel->getOne(["id" => $acl->username]); 
+
+    $cart = parent::_detail([
+      "guest_email" => $guest["guest_email"],
+      "villa_code" => $guest["villa_code"],
+      "room_no" => $guest["room_no"],
+      "status" => 0,
+      "transaction_date > " => $guest["check_in"],
+      "transaction_date < " => $guest["check_out"],
+    ]); 
 
     $this->FunctionWrapper(array($this, "_submit"), [
-      "postData" => $postData
+      "postData" => ["id" => $cart["id"]]
     ]);
   }
 //=========================================================================================================
