@@ -199,6 +199,13 @@ class MY_Controller extends CI_Controller {
   //=============================================================================
   public function _relation_create($relation, $postData, $entityData) 
   {
+    if(!is_array($relation["from"])) {
+      $relation["from"] = [$relation["from"]];
+    }
+    if(!is_array($relation["to"])) {
+      $relation["to"] = [$relation["to"]];
+    }
+
     $model_field = array_to_associative($relation["model"]->field);
 
     if($relation["type"] === "many") {
@@ -210,7 +217,9 @@ class MY_Controller extends CI_Controller {
         if(isset($pushData["id"])) {
           $update_data[] = $pushData;
         } else {
-          $pushData[$relation["from"]] = $entityData[$relation["to"]]; 
+          foreach ($relation["from"] as $index => $_) {
+            $pushData[$relation["from"][$index]] = $entityData[$relation["to"][$index]]; 
+          }
           $insert_data[] = $pushData;
         }
       }
@@ -222,7 +231,9 @@ class MY_Controller extends CI_Controller {
       if(isset($data["id"])){
         $updateId = $relation["model"]->update($data);
       } else {
-        $data[$relation["from"]] = $entityData[$relation["to"]]; 
+        foreach ($relation["from"] as $index => $_) {
+          $data[$relation["from"][$index]] = $entityData[$relation["to"][$index]]; 
+        }
         $insertId = $relation["model"]->insert($data);
       }
     }
@@ -261,7 +272,7 @@ class MY_Controller extends CI_Controller {
     if(!empty($this->relation)) {
       foreach ($this->relation as $key => $relation) {
         if(!empty($postData[$relation["name"]])) {
-          $this->_relation_create($relation, $postData[$relation["name"]], ["id" => $insertId]);
+          $this->_relation_create($relation, $postData[$relation["name"]], ["id" => $insertId] + $data);
         }
       }
     }
@@ -295,12 +306,21 @@ class MY_Controller extends CI_Controller {
   public function _relation_list($relation, $entity) 
   {
     // Join On
+    if(!is_array($relation["from"])) {
+      $relation["from"] = [$relation["from"]];
+    }
+    if(!is_array($relation["to"])) {
+      $relation["to"] = [$relation["to"]];
+    }
+    $relation_filter = [];
+    foreach ($relation["from"] as $index => $value) {
+      $relation_filter[$relation["from"][$index]] = $entity[$relation["to"][$index]];
+    }
+
     $model_field = array_to_associative($relation["model"]->field);
     $list = null;
     if($relation["type"] === "many") {
-      $list = $relation["model"]->getAll([
-        $relation["from"] => $entity[$relation["to"]]
-      ]);
+      $list = $relation["model"]->getAll($relation_filter);
       
       $tempList = [];
       foreach ($list as $key => $value) {
@@ -308,9 +328,7 @@ class MY_Controller extends CI_Controller {
       }
       $list = $tempList;
     } else {
-      $list = $relation["model"]->getOne([
-        $relation["from"] => $entity[$relation["to"]]
-      ]);
+      $list = $relation["model"]->getOne($relation_filter);
       $list = fill_array_keys($list, $model_field, ["id"]);
     }
 
@@ -399,7 +417,7 @@ class MY_Controller extends CI_Controller {
     if(!empty($this->relation)) {
       foreach ($this->relation as $key => $relation) {
         if(!empty($postData[$relation["name"]])) {
-          $this->_relation_create($relation, $postData[$relation["name"]], ["id" => $data["id"]]);
+          $this->_relation_create($relation, $postData[$relation["name"]], $data);
         }
       }
     }
@@ -437,10 +455,19 @@ class MY_Controller extends CI_Controller {
     if($relation["type"] !== "many") {
       return true;
     }
+
+    if(!is_array($relation["from"])) {
+      $relation["from"] = [$relation["from"]];
+    }
+    if(!is_array($relation["to"])) {
+      $relation["to"] = [$relation["to"]];
+    }
     
-    $filter = [
-      $relation["from"] => [$entityData[$relation["to"]]],
-    ];
+    $filter = [];
+    foreach ($relation["from"] as $index => $value) {
+      $filter[$relation["from"][$index]] = [$entityData[$relation["to"][$index]]];
+    }
+      
     $delete = $relation["model"]->delete($filter);
 
 
