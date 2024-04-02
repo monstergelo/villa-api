@@ -9,7 +9,8 @@ class Booking extends MY_Controller {
     $this->load->model('TransactionBookingModel');
     $this->load->model('TransactionBookingServiceModel');
     $this->load->model('TransactionVillaModel');
-    $this->load->model('ServiceModel');
+    $this->load->model('VillaModel');
+    $this->load->model('VillaServiceModel');
     $this->load->model('ApiUserAuthentication');
     $this->load->model('ApiToken');
     $this->model = $this->TransactionBookingModel;
@@ -21,16 +22,7 @@ class Booking extends MY_Controller {
         "type"  => "many",
         "from"  => "transaction_id",
         "to"    => "id",
-        "relation" => [
-          [
-            "name"  => "service",
-            "model" => $this->ServiceModel,
-            "type"  => "single",
-            "from"  => "code",
-            "to"    => "service_code",
-            "cascade_delete" => false,
-          ],
-        ],
+        "relation" => [],
         "cascade_delete" => false,
       ],
     ];
@@ -45,10 +37,13 @@ class Booking extends MY_Controller {
         "transaction_no" => null,
         "guest_email" => null,
         "guest_name" => null,
+        "villa_code" => null,
+        "villa_name" => null,
         "room_no" => null,
         "service_type" => null,
         "status" => null,
         "notes" => null,
+        "transaction_booking_service" => null,
       ],
       "detail" => [
         "transaction_date" => null,
@@ -134,15 +129,44 @@ class Booking extends MY_Controller {
 
 //=========================================================================================================
   public function _add_to_cart($postData) {
+    //guest ambil dari token
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
-
-    //add ambil dari token
-    $acl = $this->ApiToken->authenticate($token, "web");
+    $acl = $this->ApiToken->authenticate($token, "web"); 
     $guest = $this->TransactionVillaModel->getOne(["id" => $acl->username]);
+    $cart = $this->_get_cart();
 
-    $update = $this->TransactionBookingModel->create();
-    dd($guest);
+    $dbdata = [
+      "guest_email" => $guest["guest_email"],
+      "guest_name" => $guest["guest_name"],
+      "villa_code" => $guest["villa_code"],
+      "villa_name" => $guest["villa_name"],
+      "room_no" => $guest["room_no"],
+      "status" => 0,
+      "notes" => $postData["notes"],
+      "transaction_booking_service" => array_map(function($val) {
+        return [
+          "id" => $val["id"] ?? null,
+          "service_code" => $val["service_code"],
+          "service_name" => $val["service_name"],
+          "service_date" => $val["service_date"],
+          "qty" => $val["qty"],
+          "instruction" => $val["instruction"]
+        ];
+      }, $postData["transaction_booking_service"])
+    ];
+
+    $result;
+    if(!empty($cart)) {
+      $result = parent::_update(["id" => $cart["id"]] + $dbdata);
+    } else {
+      $code = $this->_generate_code("tb", "transaction_no");
+      $additionalData = [
+        "transaction_date" => date('Y-m-d H:i:s'),
+        "transaction_no" => $code
+      ];
+      $result = parent::_create($additionalData + $dbdata);
+    }
     
     return [
       "data" => $result,
@@ -160,8 +184,8 @@ class Booking extends MY_Controller {
     ]);
   }
 //=========================================================================================================
-  public function _edit_cart($postData) {
-    //add Code
+  public function _remove_from_cart($postData) {
+    $result = $this->TransactionBookingServiceModel->delete(["id" => $postData["id"]]);
     
     return [
       "data" => $result,
@@ -171,16 +195,53 @@ class Booking extends MY_Controller {
     ];
   }
 
-  public function edit_cart() {
+  public function remove_from_cart() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
 
-    $this->FunctionWrapper(array($this, "_edit_cart"), [
+    $this->FunctionWrapper(array($this, "_remove_from_cart"), [
       "postData" => $postData
     ]);
   }
 //=========================================================================================================
+  public function _get_cart() {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+
+    //guest ambil dari token
+    $acl = $this->ApiToken->authenticate($token, "web");
+    $guest = $this->TransactionVillaModel->getOne(["id" => $acl->username]); 
+
+    $cart = parent::_detail([
+      "guest_email" => $guest["guest_email"],
+      "villa_code" => $guest["villa_code"],
+      "room_no" => $guest["room_no"],
+      "status" => 0,
+      "transaction_date > " => $guest["check_in"],
+      "transaction_date < " => $guest["check_out"],
+    ]); 
+
+    foreach ($cart["transaction_booking_service"] as $index => $value) {
+      $villa = $this->VillaModel->getOne(["code" => $cart["villa_code"]]);
+      $villa_service = $this->VillaServiceModel->getOne([
+        "service_code" => $value["service_code"],
+        "parent_id" => $villa["id"]
+      ]);
+
+      $cart["transaction_booking_service"][$index]["villa_service"] = $villa_service;
+    }
+    
+    return $cart;
+  }
+
+  public function get_cart() {
+    $this->FunctionWrapper(array($this, "_get_cart"), []);
+  }
+//=========================================================================================================
   public function _submit($postData) {
-    //add Code
+    $result = parent::_update([
+      "id" => $postData["id"],
+      "status" => 1
+    ]);
     
     return [
       "data" => $result,
@@ -196,6 +257,60 @@ class Booking extends MY_Controller {
     $this->FunctionWrapper(array($this, "_submit"), [
       "postData" => $postData
     ]);
+  }
+//=========================================================================================================
+  public function _list($postData) {
+    $list = parent::_list($postData);
+
+    foreach ($list as $i => $booking) {
+      foreach ($booking["transaction_booking_service"] as $j => $value) {
+        $villa = $this->VillaModel->getOne(["code" => $booking["villa_code"]]);
+        $villa_service = $this->VillaServiceModel->getOne([
+          "service_code" => $value["service_code"],
+          "parent_id" => $villa["id"]
+        ]);
+  
+        $list[$i]["transaction_booking_service"][$j]["villa_service"] = $villa_service;
+      }
+    }
+
+    return $list;
+  }
+
+  public function list() {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+
+    //guest ambil dari token
+    $acl = $this->ApiToken->authenticate($token, "web");
+    $guest = $this->TransactionVillaModel->getOne(["id" => $acl->username]); 
+    $filter = [
+      "guest_email" => $guest["guest_email"],
+      "villa_code" => $guest["villa_code"],
+      "room_no" => $guest["room_no"],
+      "transaction_date > " => $guest["check_in"],
+      "transaction_date < " => $guest["check_out"],
+    ];
+
+    $this->FunctionWrapper(array($this, "_list"), [
+      "postData" => $filter
+    ]);
+  }
+//=========================================================================================================
+  public function _detail($postData) {
+    $booking = parent::_detail($postData);
+
+    foreach ($booking["transaction_booking_service"] as $j => $value) {
+      $villa = $this->VillaModel->getOne(["code" => $booking["villa_code"]]);
+      $villa_service = $this->VillaServiceModel->getOne([
+        "service_code" => $value["service_code"],
+        "parent_id" => $villa["id"]
+      ]);
+
+      $booking["transaction_booking_service"][$j]["villa_service"] = $villa_service;
+    }
+
+    return $booking;
   }
 //=========================================================================================================
   public function create(){

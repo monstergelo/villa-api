@@ -152,8 +152,8 @@
 
   if ( ! function_exists('array_with_keys')) {
     function fill_array_keys($data, $keys, $is_add = false) {
-      if(!isset($data)) {
-        return $keys;
+      if(empty($data)) {
+        return $data;
       }
 
       //add id, pic, etc

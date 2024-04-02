@@ -201,20 +201,6 @@ class MY_Controller extends CI_Controller {
   {
     $model_field = array_to_associative($relation["model"]->field);
 
-    // check required fields 
-    // $fields = $this->params["create"][$relation["name"]] ?? $model_field;
-    // foreach ($fields as $key => $value) {
-    //   if (empty($postData[$key])) {
-    //     $errors[$key] = "Please Input $key!";
-    //   }
-    // }
-
-    // if (!empty($errors)) {
-    //   $e = new Exception('Validation error');
-    //   $e->errors = $errors;
-    //   throw $e;
-    // }
-
     if($relation["type"] === "many") {
       $insert_data = [];
       $update_data = [];
@@ -240,20 +226,6 @@ class MY_Controller extends CI_Controller {
         $insertId = $relation["model"]->insert($data);
       }
     }
-
-    // check nested relation
-    // $data = [];
-    // foreach ($list as $value) {
-    //   $pushData = $value;
-
-    //   if(!empty($relation["relation"])) {
-    //     foreach ($relation["relation"] as $key => $another_relation) {
-    //       $pushData[$another_relation["name"]] = _relation_list($another_relation, $value);
-    //     }
-    //   }
-
-    //   $data[] = $pushData;
-    // }
 
     return $insertId ?? $updateId;
   }
@@ -366,12 +338,9 @@ class MY_Controller extends CI_Controller {
     $list = $this->model->getAll($filter);
 
     $data = [];
-    if (empty($list)) {
-      throw new Exception("data not found");
-    }
 
     foreach ($list as $value) {
-      if(!empty($this->relation)) {
+      if(!empty($this->relation) AND !empty($value)) {
         foreach ($this->relation as $key => $relation) {
           $value[$relation["name"]] = $this->_relation_list($relation, $value);
         }
@@ -399,11 +368,7 @@ class MY_Controller extends CI_Controller {
     $filter = filter_null($filter);
     $data = $this->model->getOne($filter);
 
-    if(empty($data)) {
-      throw new Exception("data not found");
-    }
-
-    if(!empty($this->relation)) {
+    if(!empty($this->relation) and !empty($data)) {
       foreach ($this->relation as $key => $relation) {
         $data[$relation["name"]] = $this->_relation_list($relation, $data);
       }
