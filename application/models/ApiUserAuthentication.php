@@ -52,18 +52,19 @@
 			}
 		}
 
-    public function authenticateGuest($email, $roomNo) {
+    public function authenticateGuest($email, $roomNo, $villa_code) {
 			try {
 				$thisDb = $this->load->database('default', TRUE);
 				$query = $thisDb->query("
           SELECT * FROM transaction_villa
           WHERE guest_email = ?
             AND room_no = ?
+            AND villa_code = ?
             AND check_out > CURRENT_TIMESTAMP
             AND check_in < CURRENT_TIMESTAMP
             AND is_void = 0
           LIMIT 1
-        ", [$email,  $roomNo]);
+        ", [$email,  $roomNo, $villa_code]);
 				$result = $query->row();
 				return $result;
 			} 
@@ -72,7 +73,7 @@
 			}
 		}
 
-    public function selectInfoFromMd5($md5) {
+    public function selectInfoFromMd5($room_no, $villa_code) {
 			try {
 				$thisDb = $this->load->database('default', TRUE);
 				$query = $thisDb->query("
@@ -80,12 +81,13 @@
           FROM transaction_villa
           WHERE TRUE
             AND md5(transaction_villa.room_no) = ?
+            AND md5(transaction_villa.villa_code) = ?
             AND check_out > CURRENT_TIMESTAMP
             AND check_in < CURRENT_TIMESTAMP
             AND is_void = 0
           ORDER BY transaction_date DESC
           LIMIT 1        
-        ", [$md5]);
+        ", [$room_no, $villa_code]);
 				$result = $query->row();
 				return $result;
 			} 
