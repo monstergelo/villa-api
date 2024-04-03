@@ -7,6 +7,7 @@ class Experience extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('VillaServiceModel');
+    $this->load->model('VillaServiceFaqModel');
     $this->load->model('VillaModel');
     $this->load->model('ServiceModel');
     $this->load->model('ServiceDescriptionModel');
@@ -20,6 +21,15 @@ class Experience extends MY_Controller {
         "type"  => "single",
         "from"  => "id",
         "to"    => "parent_id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_service_faq",
+        "model" => $this->VillaServiceFaqModel,
+        "type"  => "many",
+        "from"  => ["villa_id", "service_code"],
+        "to"    => ["parent_id", "service_code"],
         "relation" => [],
         "cascade_delete" => false,
       ],
@@ -71,7 +81,8 @@ class Experience extends MY_Controller {
         "unit" => null,
         "content" => null,
         "status" => null,
-        "service" => null
+        "service" => null,
+        "villa_service_faq" => null
       ]
     ];
 	}
