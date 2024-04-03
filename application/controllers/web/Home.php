@@ -95,6 +95,8 @@ class Home extends MY_Controller {
         "name" => $val["name"],
         "location" => $val["district"].", ".$val["province"],
         "price" => $val["price"],
+        "num_bedrooms" => $val["num_bedrooms"],
+        "num_bathrooms" => $val["num_bathrooms"],
         "thumbnail" => !empty($val["villa_banner"]) ? $val["villa_banner"][0]["dir_file"] : null,
       ];
     }, $villa);
@@ -107,10 +109,17 @@ class Home extends MY_Controller {
       ];
     }, $review);
 
+   
     $article = array_map(function($val) {
+      //1: news, 2:guide, 3: tips
+      $articleMapping = [
+        1 => "news",
+        2 => "destination guides",
+        3 => "tips",
+      ];
       return [
         "title" => $val["title"],
-        "category" => $val["category"],
+        "category" => $articleMapping[$val["category"]],
         "dir_thumbnail" => $val["dir_thumbnail"],
         "short_description" => $val["short_description"],
         "content_date" => $val["content_date"],
