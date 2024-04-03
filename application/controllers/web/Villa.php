@@ -213,21 +213,59 @@ class Villa extends MY_Controller {
 	}
 //=========================================================================================================
   public function _list($postData){
-    $list = parent::_list($postData);
+    $list = $this->model->getSearch(
+      $postData[0],
+      $postData[1],
+      $postData[2]
+    );
+    $availability = $this->_checkAvailability();
+    foreach ($list as $index => $value) {
+      $banner = $this->VillaBannerModel->getAll(["parent_id" => $value["id"]]);
+      $list[$index]["villa_banner"] = $banner;
+    }
 
-    $data = array_map(function($item) {
+    $data = array_map(function($item) use($availability) {
+      $available = array_filter($availability, function($row) use($item) { return $row["code"] == $item["code"];});
+      $available = array_values($available);
+
       return [
         "first_image" => isset($item["villa_banner"][0]) ? $item["villa_banner"][0]["dir_file"] : null,
+        "district" => $item["district"],
+        "province" => $item["province"],
         "geolocation_name" => $item["geolocation_name"],
+        "geolocation" => $item["geolocation"],
+        "price" => $item["price"],
+        "num_bedrooms" => $item["num_bedrooms"],
+        "num_bathrooms" => $item["num_bathrooms"],
         "name" => $item["name"],
-        "specification" => array_map(function($spec) {return [
-          "parameter" => $spec["parameter"],
-          "value" => $spec["description"],
-        ];}, $item["villa_specification"])
+        "available" => $available[0]["available"]
       ];
     }, $list);
 
     return $data;
+  }
+  public function list(){
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $filter = [
+      "province"        => !empty($postData["province"]) ? $postData["province"] : null,
+      "district"        => !empty($postData["city"]) ? $postData["city"] : null,
+      "num_bedrooms >="  => !empty($postData["num_bedrooms"]) ? $postData["num_bedrooms"] : null,
+      "num_bathrooms >=" => !empty($postData["num_bathrooms"]) ? $postData["num_bathrooms"] : null,
+      "v.price >="       => !empty($postData["price_min"]) ? $postData["price_min"] : null,
+      "v.price <="       => !empty($postData["price_max"]) ? $postData["price_max"] : null,
+    ]; $filter = filter_null($filter);
+    $filter_in = [
+      "recommendation" => !empty($postData["recommendation"]) ? $postData["recommendation"] : null,
+      "service_code" => !empty($postData["service"]) ? $postData["service"] : null,
+    ]; $filter_in = filter_null($filter_in);
+    $custom = [
+      "check_in" => $postData["check_in"],
+      "check_out" => $postData["check_out"],
+    ];
+    $result = $this->FunctionWrapper(array($this, "_list"), [
+      "postData" => [$filter, $filter_in, $custom]
+    ]);
+    return $result;
   }
 //=========================================================================================================
   public function _detail($postData){
@@ -278,6 +316,18 @@ class Villa extends MY_Controller {
     ];
 
     return $data;
+  }
+//=========================================================================================================
+  public function _checkAvailability() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $check_in = $postData["check_in"] ?? null;
+    $check_out = $postData["check_out"] ?? null;
+
+    return $this->VillaModel->isAvailable($check_in, $check_out);
+  }
+  public function checkAvailability() {
+    $result = $this->FunctionWrapper(array($this, "_checkAvailability"), []);
+    return $result;
   }
 //=========================================================================================================
   protected function authorize($apps_name = "") {
