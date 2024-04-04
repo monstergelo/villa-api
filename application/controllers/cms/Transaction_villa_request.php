@@ -37,7 +37,12 @@ class Transaction_villa_request extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "transaction_id" => null,
+        "request_date" => null,
+        "description" => null,
+        "transaction_villa" => null
+      ]
     ];
 	}
   

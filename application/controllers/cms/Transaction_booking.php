@@ -8,7 +8,6 @@ class Transaction_booking extends MY_Controller {
 
     $this->load->model('TransactionBookingModel');
     $this->load->model('TransactionBookingServiceModel');
-    $this->load->model('ServiceModel');
     $this->model = $this->TransactionBookingModel;
 
     $this->relation = [
@@ -18,16 +17,7 @@ class Transaction_booking extends MY_Controller {
         "type"  => "many",
         "from"  => "transaction_id",
         "to"    => "id",
-        "relation" => [
-          [
-            "name"  => "service",
-            "model" => $this->ServiceModel,
-            "type"  => "single",
-            "from"  => "code",
-            "to"    => "service_code",
-            "cascade_delete" => false,
-          ],
-        ],
+        "relation" => [],
         "cascade_delete" => false,
       ],
     ];
@@ -38,6 +28,8 @@ class Transaction_booking extends MY_Controller {
 
     $this->params = [
       "list" => [
+        "villa_name" => null,
+        "villa_code" => null,
         "transaction_date" => null,
         "transaction_no" => null,
         "guest_email" => null,

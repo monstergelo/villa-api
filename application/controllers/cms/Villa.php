@@ -78,6 +78,12 @@ class Villa extends MY_Controller {
     ];
 
     $this->params = [
+      "list" => [
+        "code" => null,
+        "name" => null, 
+        "geolocation_name" => null,
+        "status" => null,
+      ],
       "detail" => [
         "code" => null,
         "name" => null,
@@ -90,6 +96,7 @@ class Villa extends MY_Controller {
         "geolocation" => null,
         "price" => null,
         "status" => null,
+        "availability" => null,
         "ref_ota_id" => null,
         "is_featured" => null,
         "villa_policy" => null,
@@ -107,6 +114,23 @@ class Villa extends MY_Controller {
     $postData["code"] = $code;
 
     return parent::_create($postData);
+  }
+
+  public function _list($postData) {
+    $today = date('Y-m-d H:i:s');
+    $list = parent::_list($postData);
+    $availability = $this->VillaModel->isAvailable($today, $today);
+
+    foreach ($list as $index => $value) {
+      $available = array_filter($availability, function($row) use($value) { return $row["code"] == $value["code"];});
+      $available = array_values($available);
+
+      $list[$index]["status"] = $value["status"] == 0 
+        ? $this->VillaModel->statusMap["9"]
+        : $this->VillaModel->statusMap[$available[0]["available"]];
+    }
+
+    return $list;
   }
 }
 

@@ -9,6 +9,8 @@ class TransactionBookingServiceModel extends MY_Model {
     "service_name",
     "service_date",
     "qty",
+    "price",
+    "unit",
     "instruction",
   ];
 }

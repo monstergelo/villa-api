@@ -6,7 +6,7 @@ class TransactionVillaRequestImageModel extends MY_Model {
   public $field = [
     "transaction_id",
     "request_id",
-    "description",
+    "dir_image",
   ];
 }
 

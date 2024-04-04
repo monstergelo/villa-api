@@ -21,7 +21,12 @@ class VillaModel extends MY_Model {
     "is_featured",
     "ref_ota_id",
   ];
-
+  public $statusMap = [
+    "0" => "occupied",
+    "1" => "available",
+    "9" => "maintenance",
+  ];
+  //=========================================================================================
   public function getSearch($filter = [], $filter_in = [], $custom) {
     $this->db->select("v.*");
     $this->db->select("GROUP_CONCAT(service_code) AS services");
@@ -40,6 +45,37 @@ class VillaModel extends MY_Model {
     return $query;
   }
 
+  //=========================================================================================
+  public function getAll($filter = []) {
+    $list = parent::getAll($filter);
+
+    $today = date('Y-m-d H:i:s');
+    $availability = $this->isAvailable($today, $today);
+
+    foreach ($list as $index => $item) {
+      $available = array_filter($availability, function($row) use($item) { return $row["code"] == $item["code"];});
+      $available = array_values($available);
+
+      $list[$index]["availability"] = $available[0]["available"];
+    }
+
+    return $list;
+  }
+  //=========================================================================================
+  public function getOne($filter = []) {
+    $item = parent::getOne($filter);
+
+    $today = date('Y-m-d H:i:s');
+    $availability = $this->isAvailable($today, $today);
+
+    $available = array_filter($availability, function($row) use($item) { return $row["code"] == $item["code"];});
+    $available = array_values($available);
+
+    $item["availability"] = $available[0]["available"];
+
+    return $item;
+  }
+  //=========================================================================================
   public function isAvailable($check_in, $check_out) {
     $raw_query = "
       SELECT

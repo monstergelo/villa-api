@@ -23,7 +23,7 @@ class Transaction_villa_request_image extends MY_Controller {
     ];
 
     $this->file = [
-
+      "dir_image" => null
     ];
 
     $this->params = [
