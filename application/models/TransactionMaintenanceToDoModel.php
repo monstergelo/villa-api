@@ -6,6 +6,7 @@ class TransactionMaintenanceToDoModel extends MY_Model {
   public $field = [
     "parent_id",
     "position",
+    "category",
     "description",
     "feedback",
     "status",

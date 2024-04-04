@@ -2,12 +2,14 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class MaintenanceModel extends MY_Model {
-  public $tablename = 'maintenance';
+  public $tablename = 'schedule_maintenance';
   public $field = [
     "name",
     "villa_code",
     "villa_name",
+    "department",
     "category",
+    "repeat_type",
     "priority",
     "description",
   ];

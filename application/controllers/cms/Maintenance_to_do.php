@@ -32,6 +32,7 @@ class Maintenance_to_do extends MY_Controller {
       "detail" => [
         "parent_id" => null,
         "position" => null,
+        "category" => null,
         "description" => null,
         "maintenance" => null,
       ]

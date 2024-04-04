@@ -32,6 +32,7 @@ class Transaction_maintenance_to_do extends MY_Controller {
       "detail" => [
         "parent_id" => null,
         "position" => null,
+        "category" => null,
         "description" => null,
         "feedback" => null,
         "status" => null,
