@@ -92,12 +92,12 @@ class MY_Controller extends CI_Controller {
   }
 //-----------------------------------------------------------------------
   function uploadimage($dir , $upload) {
-    if(!is_dir("upload")) {
-      mkdir("upload", 0777, true);
+    if(!is_dir("./upload")) {
+      mkdir("./upload", 0777, true);
     }
 
-    if(!is_dir("upload/$dir")) {
-      mkdir("upload/$dir", 0777, true);
+    if(!is_dir("./upload/$dir")) {
+      mkdir("./upload/$dir", 0777, true);
     }
     $image_path = realpath('./upload/'.$dir);
     
