@@ -59,14 +59,13 @@ class Chat_log extends MY_Controller {
   }
 
 //===================================================================================================
-  private function _send_message($id, $progress, $postData) {
+  private function _send_message($postData) {
     $filter = $postData; $filter = filter_null($filter);
     $list = $this->_list($filter);
     $message = array_map(function($item) {return [
       "dir_image" => $item["dir_image"],
       "comment" => $item["comment"],
     ];}, $list);
-    echo "id: $id" . PHP_EOL;
     echo "data: " . json_encode($message) . PHP_EOL;
     echo PHP_EOL;
     ob_flush();
@@ -79,10 +78,8 @@ class Chat_log extends MY_Controller {
     header('Connection: keep-alive');
     set_time_limit(0);
 
-    $i = 0;
     while(true) {
-      $this->_send_message($i, $i * 10, $postData);
-      $i = $i+1;
+      $this->_send_message($postData);
       sleep(1);
     }
   }
