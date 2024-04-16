@@ -81,11 +81,11 @@ class Chat_log extends MY_Controller {
 
     while(true) {
       $this->_send_message($i, $i * 10, $postData);
-      sleep(5);
+      sleep(1);
     }
   }
   public function sse() {
-    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
 
     $this->_sse($postData);
   }
