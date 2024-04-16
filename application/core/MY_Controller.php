@@ -284,7 +284,7 @@ class MY_Controller extends CI_Controller {
 
     //upload and fill route to postData
     $upload = [];
-    foreach ($this->file as $filename => $value) {
+    foreach ($_FILES as $filename => $value) {
       $uploaded = $this->uploadimage($this->model->tablename , $filename);
       if(!isset($uploaded["err"]["file_name"])) {
         return $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(

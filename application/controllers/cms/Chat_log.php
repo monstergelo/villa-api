@@ -37,10 +37,59 @@ class Chat_log extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "create" => [
+        "department" => null,
+        "villa_code" => null,
+        "maintenance_no" => null,
+        "comment" => null,
+      ]
     ];
 	}
+
+  protected function authorize($apps_name = "") {
+    return true;
+  }
   
+  public function test() {
+
+    return $this->output
+      ->set_status_header(202)
+      ->set_content_type('application/json')
+      ->set_output(json_encode("wawawu"));
+  }
+
+//===================================================================================================
+  private function _send_message($id, $progress, $postData) {
+    $filter = $postData; $filter = filter_null($filter);
+    $list = $this->_list($filter);
+    $message = array_map(function($item) {return [
+      "dir_image" => $item["dir_image"],
+      "comment" => $item["comment"],
+    ];}, $list);
+    echo "id: $id" . PHP_EOL;
+    echo "data: " . json_encode($message) . PHP_EOL;
+    echo PHP_EOL;
+    ob_flush();
+    flush();
+  }
+
+  public function _sse($postData) {
+    header('Content-Type: text/event-stream');
+    header('Cache-Control: no-cache');
+    header('Connection: keep-alive');
+    set_time_limit(0);
+
+    while(true) {
+      $this->_send_message($i, $i * 10, $postData);
+      sleep(5);
+    }
+  }
+  public function sse() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+    $this->_sse($postData);
+  }
+    
 }
 
 

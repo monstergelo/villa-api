@@ -62,6 +62,10 @@ class Booking extends MY_Controller {
 //=========================================================================================================
   public function _login_hint($room_no, $villa_code) {
     $room = $this->ApiUserAuthentication->selectInfoFromMd5($room_no, $villa_code);
+    
+    if(empty($room)) {
+      throw new Exception("tidak ada tamu yang sedang menginap");
+    }
 
     $maskedPass = substr_replace(
       $room->guest_email, 

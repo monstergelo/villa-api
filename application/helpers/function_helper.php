@@ -103,6 +103,7 @@
 
   if ( ! function_exists('filter_null')) {
     function filter_null($array) {
+      if(!is_array($array)) { return $array; }
       $array = array_filter($array, function ($value) { return !is_null($value);});
   
       return $array;
