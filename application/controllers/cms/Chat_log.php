@@ -79,8 +79,10 @@ class Chat_log extends MY_Controller {
     header('Connection: keep-alive');
     set_time_limit(0);
 
+    $i = 0;
     while(true) {
       $this->_send_message($i, $i * 10, $postData);
+      $i = $i+1;
       sleep(1);
     }
   }
