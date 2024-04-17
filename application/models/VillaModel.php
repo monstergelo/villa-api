@@ -46,8 +46,8 @@ class VillaModel extends MY_Model {
   }
 
   //=========================================================================================
-  public function getAll($filter = []) {
-    $list = parent::getAll($filter);
+  public function getAll($filter = [], $option = []) {
+    $list = parent::getAll($filter, $option);
 
     $today = date('Y-m-d H:i:s');
     $availability = $this->isAvailable($today, $today);
@@ -63,7 +63,7 @@ class VillaModel extends MY_Model {
   }
   //=========================================================================================
   public function getOne($filter = []) {
-    $item = parent::getOne($filter);
+    $item = parent::getOne($filter); if(empty($item)) { return null; }
 
     $today = date('Y-m-d H:i:s');
     $availability = $this->isAvailable($today, $today);

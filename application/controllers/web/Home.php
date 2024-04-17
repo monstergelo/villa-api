@@ -59,7 +59,7 @@ class Home extends MY_Controller {
     ];
 	}
 //=========================================================================================================
-  public function _list($postData){
+  public function _list($postData, $limit = 0, $offset = 0){
     $experience = parent::_list($postData, $this);
     $banner = $this->BannerModel->getAll();
     $review = $this->VillaReviewModel->getAll();

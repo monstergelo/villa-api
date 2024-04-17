@@ -348,12 +348,12 @@ class MY_Controller extends CI_Controller {
 
     return $list;
   }
-	public function _list($postData)
+	public function _list($postData, $option)
 	{
     $model_field = array_to_associative($this->model->field);
     $filter = $postData ?? [];
     $filter = filter_null($filter);
-    $list = $this->model->getAll($filter);
+    $list = $this->model->getAll($filter, $option);
 
     $data = [];
 
@@ -372,8 +372,19 @@ class MY_Controller extends CI_Controller {
 	}
   public function list(){
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $limit = $postData["limit"] ?? 0; unset($postData["limit"] );
+    $offset = $postData["offset"] ?? 0; unset($postData["offset"] );
+    $order = $postData["order"] ?? null; unset($postData["order"] );
+    $order_by = $postData["order_by"] ?? null; unset($postData["order_by"] );
+    
     $result = $this->FunctionWrapper(array($this, "_list"), [
-      "postData" => $postData
+      "postData" => $postData,
+      "option" => [
+        "limit" => $limit,
+        "offset" => $offset,
+        "order" => $order,
+        "order_by" => $order_by,
+      ]
     ]);
 
     return $result;

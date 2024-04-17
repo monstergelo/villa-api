@@ -12,24 +12,7 @@ class Chat_log extends MY_Controller {
     $this->model = $this->ChatLogModel;
 
     $this->relation = [
-      [
-        "name"  => "villa",
-        "model" => $this->VillaModel,
-        "type"  => "single",
-        "from"  => "code",
-        "to"    => "villa_code",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
-        "name"  => "transaction_maintenance",
-        "model" => $this->TransactionMaintenanceModel,
-        "type"  => "single",
-        "from"  => "transaction_no",
-        "to"    => "maintenance_no",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
+
     ];
 
     $this->file = [
@@ -59,13 +42,21 @@ class Chat_log extends MY_Controller {
   }
 
 //===================================================================================================
-  private function _send_message($postData) {
+  private function _send_message($id, $postData) {
     $filter = $postData; $filter = filter_null($filter);
-    $list = $this->_list($filter);
+    $option = [
+      "limit"    => 20,
+      "order_by" => "date_inserted",
+      "order"    => "DESC"
+    ];
+
+    $list = $this->_list($filter, $option);
     $message = array_map(function($item) {return [
       "dir_image" => $item["dir_image"],
       "comment" => $item["comment"],
     ];}, $list);
+    
+    echo "id: " . $id . PHP_EOL;
     echo "data: " . json_encode($message) . PHP_EOL;
     echo PHP_EOL;
     ob_flush();
@@ -78,9 +69,11 @@ class Chat_log extends MY_Controller {
     header('Connection: keep-alive');
     set_time_limit(0);
 
+    $i = 0;
     while(true) {
-      $this->_send_message($postData);
-      sleep(1);
+      $this->_send_message($i, $postData);
+      $i++;
+      sleep(3);
     }
   }
   public function sse() {

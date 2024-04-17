@@ -12,7 +12,7 @@ class VillaInventoryLogModel extends MY_Model {
     "qty",
   ];
 
-  public function getAll($filter = []) {
+  public function getAll($filter = [], $option = []) {
     $this->db->select("i.id");
     $this->db->select("i.parent_id,");
     $this->db->select("i.transaction_date,");
@@ -26,6 +26,18 @@ class VillaInventoryLogModel extends MY_Model {
     $this->db->from("villa_inventory_log AS i");
     $this->db->where($filter);
     $this->db->group_by("i.product_name");
+
+    if(!empty($option["limit"])) {
+      $limit = $option["limit"] ?? 0;
+      $offset = $option["offset"] ?? 0;
+      $this->db->limit($limit, $offset);
+    }
+
+    if(!empty($option["order_by"])) {
+      $order = $option["order"] ?? 'ASC';
+      $order_by = $option["order_by"];
+      $this->db->order_by($order_by, $order);
+    }
 
     $query = $this->db->get()->result_array(); 
     return $query;

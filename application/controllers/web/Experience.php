@@ -87,7 +87,7 @@ class Experience extends MY_Controller {
     ];
 	}
 
-  public function _list($postData){
+  public function _list($postData, $limit = 0, $offset = 0){
     $list = parent::_list($postData);
     $data = array_map(function($item) {
       $has_description = !empty($item["service"]["service_description"]);

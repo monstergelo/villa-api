@@ -116,7 +116,7 @@ class Villa extends MY_Controller {
     return parent::_create($postData);
   }
 
-  public function _list($postData) {
+  public function _list($postData, $limit = 0, $offset = 0) {
     $today = date('Y-m-d H:i:s');
     $list = parent::_list($postData);
     $availability = $this->VillaModel->isAvailable($today, $today);

@@ -212,7 +212,7 @@ class Villa extends MY_Controller {
     ];
 	}
 //=========================================================================================================
-  public function _list($postData){
+  public function _list($postData, $option){
     $list = $this->model->getSearch(
       $postData[0],
       $postData[1],
@@ -263,7 +263,8 @@ class Villa extends MY_Controller {
       "check_out" => $postData["check_out"],
     ];
     $result = $this->FunctionWrapper(array($this, "_list"), [
-      "postData" => [$filter, $filter_in, $custom]
+      "postData" => [$filter, $filter_in, $custom],
+      "option" => []
     ]);
     return $result;
   }

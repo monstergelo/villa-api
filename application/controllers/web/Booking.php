@@ -285,8 +285,8 @@ class Booking extends MY_Controller {
     ]);
   }
 //=========================================================================================================
-  public function _list($postData) {
-    $list = parent::_list($postData);
+  public function _list($postData, $option = []) {
+    $list = parent::_list($postData, $option);
 
     foreach ($list as $i => $booking) {
       foreach ($booking["transaction_booking_service"] as $j => $value) {
@@ -304,6 +304,12 @@ class Booking extends MY_Controller {
   }
 
   public function list() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $limit = $postData["limit"] ?? 0; unset($postData["limit"] );
+    $offset = $postData["offset"] ?? 0; unset($postData["offset"] );
+    $order = $postData["order"] ?? null; unset($postData["order"] );
+    $order_by = $postData["order_by"] ?? null; unset($postData["order_by"] );
+
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
 
@@ -319,7 +325,13 @@ class Booking extends MY_Controller {
     ];
 
     $this->FunctionWrapper(array($this, "_list"), [
-      "postData" => $filter
+      "postData" => $filter,
+      "option" => [
+        "limit" => $limit,
+        "offset" => $offset,
+        "order" => $order,
+        "order_by" => $order_by,
+      ]
     ]);
   }
 //=========================================================================================================

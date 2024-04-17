@@ -93,7 +93,7 @@ class Acl extends MY_Controller {
     return true;
   }
 //=================================================================
-  public function _list($filter) {
+  public function _list($filter, $limit = 0, $offset = 0) {
     $list = parent::_list($filter);
 
     foreach ($list as $key => $value) {
