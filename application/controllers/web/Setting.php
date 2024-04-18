@@ -21,7 +21,56 @@ class Setting extends MY_Controller {
       
     ];
 	}
+  public function about_us() {
+    $about_us = [
+      "title" => parent::_detail(["parameter" => "about_title"])["description"],
+      "content" => parent::_detail(["parameter" => "about_content"])["description"],
+      "image" => parent::_detail(["parameter" => "about_dir_image"])["description"],
+    ];
 
+    $why = [
+      "title" => parent::_detail(["parameter" => "why_title"])["description"],
+      "content" => parent::_detail(["parameter" => "why_content"])["description"],
+      "image" => null,
+    ];
+
+    $vision = [
+      "title" => parent::_detail(["parameter" => "vision_title"])["description"],
+      "content" => parent::_detail(["parameter" => "vision_content"])["description"],
+      "image" => parent::_detail(["parameter" => "vision_dir_image"])["description"],
+    ];
+
+    $res = [
+      'status' => 1,
+      'data' => [
+        "about_us" => $about_us, 
+        "why" => $why, 
+        "vision" => $vision],
+    ];
+
+    return $this->output
+      ->set_status_header(202)
+      ->set_content_type('application/json')
+      ->set_output(json_encode($res,JSON_UNESCAPED_SLASHES));
+  }
+  //================================================================================
+  public function contact() {
+    $res = [
+      'status' => 1,
+      'data' => [
+        "phone"     => parent::_detail(["parameter" => "our_phone"])["description"],
+        "wa"        => parent::_detail(["parameter" => "our_wa"])["description"],
+        "email"     => parent::_detail(["parameter" => "our_email"])["description"],
+        "location"  => parent::_detail(["parameter" => "our_location"])["description"],
+      ],
+    ];
+
+    return $this->output
+      ->set_status_header(202)
+      ->set_content_type('application/json')
+      ->set_output(json_encode($res,JSON_UNESCAPED_SLASHES));
+  }
+  //================================================================================
   protected function authorize($apps_name = "") {
     return true;
   }
