@@ -25,6 +25,12 @@ class Chat_log extends MY_Controller {
         "villa_code" => null,
         "maintenance_no" => null,
         "comment" => null,
+      ],
+      "list" => [
+        "dir_image" => null,
+        "comment" => null,
+        "date_inserted" => null,
+        "pic" => null,
       ]
     ];
 	}
@@ -54,6 +60,8 @@ class Chat_log extends MY_Controller {
     $message = array_map(function($item) {return [
       "dir_image" => $item["dir_image"],
       "comment" => $item["comment"],
+      "created_date" => $item["date_inserted"],
+      "sender" => $item["pic"] ?? 'guest',
     ];}, $list);
     
     echo "id: " . $id . PHP_EOL;
