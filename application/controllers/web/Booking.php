@@ -115,6 +115,7 @@ class Booking extends MY_Controller {
       'username' => $guest->id,
       'token' => $token,
       'date_expired' => date('Y-m-d H:i:s', strtotime('+1 month')),
+      'pic' => $username
     );
     $result = $this->ApiToken->insert_command($data);
 

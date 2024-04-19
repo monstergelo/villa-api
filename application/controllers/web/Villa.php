@@ -213,6 +213,7 @@ class Villa extends MY_Controller {
 	}
 //=========================================================================================================
   public function _list($postData, $option){
+    dd("wawa");
     $list = $this->model->getSearch(
       $postData[0],
       $postData[1],

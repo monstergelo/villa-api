@@ -246,7 +246,7 @@ class MY_Controller extends CI_Controller {
     $model_field = array_to_associative($this->model->field);
 
     // check required fields 
-    $fields = $this->params["create"] ?? $model_field;
+    $fields = $this->params["create"];
     foreach ($fields as $key => $value) {
       if (!isset($postData[$key]) OR ($postData[$key] == '' AND $postData[$key] != '0')) {
         $errors[$key] = "Please Input $key!";
@@ -260,7 +260,7 @@ class MY_Controller extends CI_Controller {
     }
 
     // insert data
-    $data = fill_array_keys($postData, $this->params["create"] ?? $model_field, ["pic"]);
+    $data = fill_array_keys($postData, $model_field, ["pic"]);
     $data = filter_array($data);
     $insertId = $this->model->insert($data);
 
