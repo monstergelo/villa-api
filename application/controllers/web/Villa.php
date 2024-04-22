@@ -81,15 +81,6 @@ class Villa extends MY_Controller {
         "cascade_delete" => false,
       ],
       [
-        "name"  => "villa_image",
-        "model" => $this->VillaImageModel,
-        "type"  => "many",
-        "from"  => "parent_id",
-        "to"    => "id",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
         "name"  => "villa_floor_plan",
         "model" => $this->VillaFloorPlanModel,
         "type"  => "many",
@@ -102,7 +93,17 @@ class Villa extends MY_Controller {
             "type"  => "many",
             "from"  => "floor_plan_id",
             "to"    => "id",
-            "relation" => [],
+            "relation" => [
+              [
+                "name"  => "villa_image",
+                "model" => $this->VillaImageModel,
+                "type"  => "one",
+                "from"  => ["parent_id", "floor_plan_room"],
+                "to"    => ["villa_id", "room_name"],
+                "relation" => [],
+                "cascade_delete" => false,
+              ]
+            ],
             "cascade_delete" => false,
           ]
         ],
@@ -300,6 +301,7 @@ class Villa extends MY_Controller {
             "name" => $room["room_name"],
             "x" => $room["pos_x"],
             "y" => $room["pos_y"],
+            "dir_image" => $room["villa_image"]["dir_image"],
           ];}, $spec["villa_floor_plan_room"]),
         ];}, $item["villa_floor_plan"]),
 
