@@ -20,7 +20,24 @@ class Article extends MY_Controller {
     $this->params = [
       
     ];
+
+    $this->category_mapping = [
+      1 => 'news',
+      2 => 'guide',
+      3 => 'tips',
+    ];
 	}
+
+  public function _list($postData, $option) {
+    $list = parent::_list($postData, $option);
+    $mapping = $this->category_mapping;
+
+    $list = array_map(function($item) use($mapping) {
+      return array_merge($item, ["label" => $mapping[$item["category"]]]);
+    }, $list);
+
+    return $list;
+  }
 
   public function recommended() {
     $result = $this->FunctionWrapper(array($this, "_list"), [
