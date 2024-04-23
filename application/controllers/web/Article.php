@@ -21,6 +21,17 @@ class Article extends MY_Controller {
       
     ];
 	}
+
+  public function recommended() {
+    $result = $this->FunctionWrapper(array($this, "_list"), [
+      "postData" => null,
+      "option" => [
+        "limit" => 3,
+      ]
+    ]);
+
+    return $result;
+  }
 //=========================================================================================================
   protected function authorize($apps_name = "") {
     return true;
