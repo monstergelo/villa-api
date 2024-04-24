@@ -252,7 +252,7 @@ class MY_Controller extends CI_Controller {
         $errors[$key] = "Please Input $key!";
       }
     }
-
+    
     if (!empty($errors)) {
       $e = new Exception('Validation error');
       $e->errors = $errors;
