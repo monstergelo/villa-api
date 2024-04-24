@@ -20,7 +20,7 @@ class Villa_policy extends MY_Controller {
       [
         "name"  => "villa",
         "model" => $this->VillaModel,
-        "type"  => "singel",
+        "type"  => "single",
         "from"  => "id",
         "to"    => "parent_id",
         "relation" => [],
