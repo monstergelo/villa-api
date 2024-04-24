@@ -163,6 +163,7 @@ class Villa extends MY_Controller {
 
     $this->params = [
       "list" => [
+        "id" => null,
         "code" => null,
         "name" => null,
         "title" => null,
@@ -184,6 +185,7 @@ class Villa extends MY_Controller {
         "villa_faq" => null,
       ],
       "detail" => [
+        "id" => null,
         "code" => null,
         "name" => null,
         "title" => null,
@@ -230,6 +232,8 @@ class Villa extends MY_Controller {
       $available = array_values($available);
 
       return [
+        "id" => $item["id"],
+        "code" => $item["code"],
         "first_image" => isset($item["villa_banner"][0]) ? $item["villa_banner"][0]["dir_file"] : null,
         "district" => $item["district"],
         "province" => $item["province"],
@@ -274,6 +278,8 @@ class Villa extends MY_Controller {
     $item = parent::_detail($postData);
 
     $data = [
+      "id" => $item["id"],
+      "code" => $item["code"],
       "geolocation_name" => $item["geolocation_name"],
       "name" => $item["name"],
       "price" => $item["price"],
