@@ -246,7 +246,7 @@ class MY_Controller extends CI_Controller {
     $model_field = array_to_associative($this->model->field);
 
     // check required fields 
-    $fields = $this->params["create"];
+    $fields = $this->params["create"] ?? [];
     foreach ($fields as $key => $value) {
       if (!isset($postData[$key]) OR ($postData[$key] == '' AND $postData[$key] != '0')) {
         $errors[$key] = "Please Input $key!";
