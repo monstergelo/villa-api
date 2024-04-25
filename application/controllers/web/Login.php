@@ -89,16 +89,16 @@ class Login extends MY_Controller {
     ];
   }
 
+  protected function authorize($apps_name = "") {
+    return true;
+  }
+
   public function index() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
 
     $this->FunctionWrapper(array($this, "_login"), [
       "postData" => $postData
     ]);
-  }
-
-  protected function authorize($apps_name = "") {
-    return true;
   }
 
   protected function get_username() {

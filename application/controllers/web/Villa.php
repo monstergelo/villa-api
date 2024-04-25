@@ -174,6 +174,8 @@ class Villa extends MY_Controller {
         "geolocation_name" => null,
         "geolocation" => null,
         "price" => null,
+        "num_bedrooms" => null,
+        "num_bathrooms" => null,
         "status" => null,
         "ref_ota_id" => null,
         "is_featured" => null,
@@ -215,7 +217,7 @@ class Villa extends MY_Controller {
     ];
 	}
 //=========================================================================================================
-  public function _list($postData, $option){
+  public function _list($postData = [], $option = []){
     $list = $this->model->getSearch(
       $postData[0],
       $postData[1],
@@ -276,6 +278,20 @@ class Villa extends MY_Controller {
 //=========================================================================================================
   public function _detail($postData){
     $item = parent::_detail($postData);
+    $recommended = parent::_list(["is_featured" => 1], []);
+    $recommended = array_map(function($item) {return[
+      "id" => $item["id"],
+      "code" => $item["code"],
+      "first_image" => isset($item["villa_banner"][0]) ? $item["villa_banner"][0]["dir_file"] : null,
+      "district" => $item["district"],
+      "province" => $item["province"],
+      "geolocation_name" => $item["geolocation_name"],
+      "geolocation" => $item["geolocation"],
+      "price" => $item["price"],
+      "num_bedrooms" => $item["num_bedrooms"],
+      "num_bathrooms" => $item["num_bathrooms"],
+      "name" => $item["name"],
+    ];}, $recommended);
 
     $data = [
       "id" => $item["id"],
@@ -322,6 +338,7 @@ class Villa extends MY_Controller {
       "review" => $item["villa_review"],
       "policy" => $item["villa_policy"],
       "faq" => $item["villa_faq"],
+      "recommended" => $recommended
     ];
 
     return $data;
