@@ -72,6 +72,7 @@ class Experience extends MY_Controller {
         "price" => null,
         "unit" => null,
         "status" => null,
+        "service_code" => null,
         "service" => null
       ],
       "detail" => [
@@ -105,6 +106,27 @@ class Experience extends MY_Controller {
     }, $list);
 
     return $data;
+  }
+
+  public function list_code() {
+    $list = parent::_list([], []);
+    $list = array_map(function($item){
+      return [
+        "id" => $item["id"],
+        "code" => $item["service"]["code"],
+        "name" => $item["service"]["name"],
+      ];
+    }, $list);
+
+    $res = [
+      'status' => 1,
+      'data' => $list
+    ];
+
+    return $this->output
+      ->set_status_header(202)
+      ->set_content_type('application/json')
+      ->set_output(json_encode($res,JSON_UNESCAPED_SLASHES));
   }
 
 //=========================================================================================================
