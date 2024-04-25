@@ -282,7 +282,7 @@ class Villa extends MY_Controller {
     $recommended = array_map(function($item) {return[
       "id" => $item["id"],
       "code" => $item["code"],
-      "first_image" => isset($item["villa_banner"][0]) ? $item["villa_banner"][0]["dir_file"] : null,
+      "thumbnail" => isset($item["villa_banner"][0]) ? $item["villa_banner"][0]["dir_file"] : null,
       "district" => $item["district"],
       "province" => $item["province"],
       "geolocation_name" => $item["geolocation_name"],
