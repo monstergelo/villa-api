@@ -109,12 +109,12 @@ class Experience extends MY_Controller {
   }
 
   public function list_code() {
-    $list = parent::_list([], []);
+    $list = $this->ServiceModel->getAll();
     $list = array_map(function($item){
       return [
         "id" => $item["id"],
-        "code" => $item["service"]["code"],
-        "name" => $item["service"]["name"],
+        "code" => $item["code"],
+        "name" => $item["name"],
       ];
     }, $list);
 
