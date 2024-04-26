@@ -6,12 +6,9 @@ class Villa_service extends MY_Controller {
 	{
 		parent::__construct();
 
-    $this->load->model('VillaServiceModel');
-    $this->load->model('VillaServiceFaqModel');
     $this->load->model('VillaModel');
-    $this->load->model('ServiceModel');
-    $this->load->model('ServiceDescriptionModel');
-    $this->load->model('ServiceImageModel');
+    $this->load->model('VillaGroupServiceModel');
+    $this->load->model('VillaServiceModel');
     $this->model = $this->VillaServiceModel ;
 
     $this->relation = [
@@ -25,40 +22,12 @@ class Villa_service extends MY_Controller {
         "cascade_delete" => false,
       ],
       [
-        "name"  => "villa_service_faq",
-        "model" => $this->VillaServiceFaqModel,
-        "type"  => "many",
-        "from"  => ["villa_id", "service_code"],
-        "to"    => ["parent_id", "service_code"],
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
-        "name"  => "service",
-        "model" => $this->ServiceModel,
+        "name"  => "villa_group_service",
+        "model" => $this->VillaGroupServiceModel,
         "type"  => "single",
-        "from"  => "code",
-        "to"    => "service_code",
-        "relation" => [
-          [
-            "name"  => "service_description",
-            "model" => $this->ServiceDescriptionModel,
-            "type"  => "many",
-            "from"  => "service_id",
-            "to"    => "id",
-            "relation" => [],
-            "cascade_delete" => false,
-          ],
-          [
-            "name"  => "service_image",
-            "model" => $this->ServiceImageModel,
-            "type"  => "many",
-            "from"  => "service_id",
-            "to"    => "id",
-            "relation" => [],
-            "cascade_delete" => false,
-          ]
-        ],
+        "from"  => ["parent_id", "group_service_code"],
+        "to"    => ["parent_id", "group_service_code"],
+        "relation" => [],
         "cascade_delete" => false,
       ],
     ];
@@ -68,21 +37,15 @@ class Villa_service extends MY_Controller {
     ];
 
     $this->params = [
-      "list" => [
-        "price" => null,
-        "unit" => null,
-        "status" => null,
-        "service" => null
-      ],
       "detail" => [
         "parent_id" => null,
+        "group_service_code" => null,
         "service_code" => null,
         "price" => null,
         "unit" => null,
-        "content" => null,
         "status" => null,
-        "service" => null,
-        "villa_service_faq" => null,
+        "villa" => null,
+        "villa_group_service" => null,
       ]
     ];
 	}

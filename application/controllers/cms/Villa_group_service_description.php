@@ -1,14 +1,14 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Villa_service_description extends MY_Controller {
+class Villa_group_service_description extends MY_Controller {
 	public function __construct()
 	{
 		parent::__construct();
 
-    $this->load->model('VillaServiceDescriptionModel');
+    $this->load->model('VillaGroupServiceDescriptionModel');
     $this->load->model('VillaModel');
-    $this->load->model('ServiceModel');
+    $this->load->model('VillaGroupServiceModel');
     $this->model = $this->VillaServiceDescriptionModel ;
 
     $this->relation = [
@@ -22,11 +22,11 @@ class Villa_service_description extends MY_Controller {
         "cascade_delete" => false,
       ],
       [
-        "name"  => "service",
-        "model" => $this->ServiceModel,
+        "name"  => "villa_group_service",
+        "model" => $this->VillaGroupServiceModel,
         "type"  => "single",
-        "from"  => "code",
-        "to"    => "service_code",
+        "from"  => ["parent_id", "group_service_code"],
+        "to"    => ["villa_id", "group_service_code"],
         "relation" => [],
         "cascade_delete" => false,
       ],
@@ -39,12 +39,12 @@ class Villa_service_description extends MY_Controller {
     $this->params = [
       "detail" => [
         "villa_id" => null,
-        "service_code" => null,
+        "group_service_code" => null,
         "position" => null,
         "title" => null,
         "description" => null,
         "villa" => null,
-        "service" => null,
+        "villa_group_service" => null,
       ]
     ];
 	}

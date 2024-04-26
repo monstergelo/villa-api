@@ -1,11 +1,10 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class VillaServiceImageModel extends MY_Model {
-  public $tablename = 'villa_service_image';
+class GroupServiceImageModel extends MY_Model {
+  public $tablename = 'group_service_image';
   public $field = [
-    "villa_id",
-    "service_code",
+    "group_service_id",
     "position",
     "title",
     "dir_image",

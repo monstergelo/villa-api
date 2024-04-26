@@ -1,50 +1,87 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Villa_service_image extends MY_Controller {
+class Villa_group_service extends MY_Controller {
 	public function __construct()
 	{
 		parent::__construct();
 
-    $this->load->model('VillaServiceImageModel');
-    $this->load->model('ServiceModel');
+    $this->load->model('VillaGroupServiceModel');
+    $this->load->model('VillaGroupServiceFaqModel');
+    $this->load->model('VillaGroupServiceDescriptionModel');
+    $this->load->model('VillaGroupServiceImageModel');
+    $this->load->model('VillaServiceModel');
     $this->load->model('VillaModel');
-    $this->model = $this->VillaServiceImageModel ;
+    $this->model = $this->VillaGroupServiceModel ;
 
     $this->relation = [
-      [
-        "name"  => "service",
-        "model" => $this->ServiceModel,
-        "type"  => "single",
-        "from"  => "code",
-        "to"    => "service_code",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
       [
         "name"  => "villa",
         "model" => $this->VillaModel,
         "type"  => "single",
         "from"  => "id",
-        "to"    => "villa_id",
+        "to"    => "parent_id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_group_service_faq",
+        "model" => $this->VillaGroupServiceFaqModel,
+        "type"  => "many",
+        "from"  => ["villa_id", "group_service_code"],
+        "to"    => ["parent_id", "group_service_code"],
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_group_service_description",
+        "model" => $this->VillaGroupServiceDescriptionModel,
+        "type"  => "many",
+        "from"  => ["villa_id", "group_service_code"],
+        "to"    => ["parent_id", "group_service_code"],
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_group_service_image",
+        "model" => $this->VillaGroupServiceImageModel,
+        "type"  => "many",
+        "from"  => ["villa_id", "group_service_code"],
+        "to"    => ["parent_id", "group_service_code"],
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_service",
+        "model" => $this->VillaServiceModel,
+        "type"  => "single",
+        "from"  => ["parent_id", "group_service_code"],
+        "to"    => ["parent_id", "group_service_code"],
         "relation" => [],
         "cascade_delete" => false,
       ],
     ];
 
     $this->file = [
-      "dir_image" => null
+
     ];
 
     $this->params = [
+      "list" => [
+        "price" => null,
+        "unit" => null,
+        "status" => null,
+        "service" => null
+      ],
       "detail" => [
-        "villa_id" => null,
+        "parent_id" => null,
         "service_code" => null,
-        "position" => null,
-        "title" => null,
-        "dir_image" => null,
-        "villa" => null,
+        "price" => null,
+        "unit" => null,
+        "content" => null,
+        "status" => null,
         "service" => null,
+        "villa_service_faq" => null,
       ]
     ];
 	}

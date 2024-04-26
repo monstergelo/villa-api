@@ -1,37 +1,51 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Service_image extends MY_Controller {
-  protected $name = "service_image";
-
+class Villa_group_service_faq extends MY_Controller {
 	public function __construct()
 	{
 		parent::__construct();
 
-    $this->load->helper('function_helper');
-    $this->load->model('ServiceModel');
-    $this->load->model('ServiceImageModel');
-    $this->model = $this->ServiceImageModel;
-    $this->model_field = array_to_associative($this->model->field);
+    $this->load->model('VillaGroupServiceFaqModel');
+    $this->load->model('VillaModel');
+    $this->load->model('VillaGroupServiceModel');
+    $this->model = $this->VillaGroupServiceFaqModel ;
 
     $this->relation = [
       [
-        "name"  => "service",
-        "model" => $this->ServiceModel,
+        "name"  => "villa",
+        "model" => $this->VillaModel,
         "type"  => "single",
-        "from"  => "id", // punya model ini
-        "to"    => "service_id", // punya model yang dituju
+        "from"  => "id",
+        "to"    => "villa_id",
         "relation" => [],
         "cascade_delete" => false,
-      ]
+      ],
+      [
+        "name"  => "villa_group_service",
+        "model" => $this->VillaGroupServiceModel,
+        "type"  => "single",
+        "from"  => ["parent_id", "group_service_code"],
+        "to"    => ["villa_id", "group_service_code"],
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->file = [
-      "dir_image" => null
+
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "villa_id" => null,
+        "group_service_code" => null,
+        "position" => null,
+        "title" => null,
+        "description" => null,
+        "villa" => null,
+        "villa_group_service" => null,
+      ]
     ];
 	}
 }

@@ -7,32 +7,22 @@ class Service extends MY_Controller {
 		parent::__construct();
 
     $this->load->helper('function_helper');
+    $this->load->model('GroupServiceModel');
     $this->load->model('ServiceModel');
-    $this->load->model('ServiceDescriptionModel');
-    $this->load->model('ServiceImageModel');
     $this->model = $this->ServiceModel;
     $this->model_field = array_to_associative($this->model->field);
 
     $this->file = [
-      "dir_thumbnail" => null
+      
     ];
 
     $this->relation = [
       [
-        "name"  => "service_description",
-        "model" => $this->ServiceDescriptionModel,
+        "name"  => "group_service",
+        "model" => $this->ServiceModel,
         "type"  => "many",
-        "from"  => "service_id",
-        "to"    => "id",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
-        "name"  => "service_image",
-        "model" => $this->ServiceImageModel,
-        "type"  => "many",
-        "from"  => "service_id",
-        "to"    => "id",
+        "from"  => "code",
+        "to"    => "group_code",
         "relation" => [],
         "cascade_delete" => false,
       ],
@@ -40,19 +30,17 @@ class Service extends MY_Controller {
 
     $this->params = [
       "detail" => [
+        "group_code" => null,
         "code" => null,
         "name" => null,
-        "content" => null,
-        "dir_thumbnail" => null,
         "status" => null,
-        "service_description" => null,
-        "service_image" => null,
+        "group_service" => null,
       ]
     ];
 	}
 
   public function _create($postData) {
-    $code = $this->_generate_code("s", "code");
+    $code = $this->_generate_code("ss", "code");
     $postData["code"] = $code;
 
     return parent::_create($postData);

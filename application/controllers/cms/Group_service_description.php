@@ -1,53 +1,47 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Villa_service_faq extends MY_Controller {
+class Group_service_description extends MY_Controller {
 	public function __construct()
 	{
 		parent::__construct();
 
-    $this->load->model('VillaServiceFaqModel');
-    $this->load->model('VillaModel');
-    $this->load->model('ServiceModel');
-    $this->model = $this->VillaServiceFaqModel ;
-
-    $this->relation = [
-      [
-        "name"  => "villa",
-        "model" => $this->VillaModel,
-        "type"  => "single",
-        "from"  => "id",
-        "to"    => "villa_id",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
-        "name"  => "service",
-        "model" => $this->ServiceModel,
-        "type"  => "single",
-        "from"  => "code",
-        "to"    => "service_code",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-    ];
+    $this->load->model('GroupServiceDescriptionModel');
+    $this->load->model('GroupServiceModel');
+    $this->model = $this->GroupServiceDescriptionModel;
+    $this->model_field = array_to_associative($this->model->field);
 
     $this->file = [
 
     ];
 
-    $this->params = [
-      "detail" => [
-        "villa_id" => null,
-        "service_code" => null,
-        "position" => null,
-        "title" => null,
-        "description" => null,
-        "villa" => null,
-        "service" => null,
+    $this->relation = [
+      [
+        "name"  => "group_service",
+        "model" => $this->GroupServiceModel,
+        "type"  => "single",
+        "from"  => "id",
+        "to"    => "group_service_id",
+        "relation" => [],
+        "cascade_delete" => false,
       ]
     ];
-	}
+
+    $this->params = [
+      "create" => array_merge($this->model_field, []),
+      "update" => array_merge($this->model_field, [
+        "id" => null,
+      ]),
+      "list" => array_merge($this->model_field, [
+        "id" => null,
+        "group_service" => null,
+      ]),
+      "detail" => array_merge($this->model_field, [
+        "id" => null,
+        "group_service" => null,
+      ]),
+    ];
+  }
 }
 
 //======================================================================
