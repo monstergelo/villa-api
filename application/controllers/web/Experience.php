@@ -94,7 +94,7 @@ class Experience extends MY_Controller {
         "name" => $item["service"]["name"],
         "title" => $has_description ? $item["group_service_description"][0]["title"] : null,
         "description" => $has_description ? $item["group_service_description"][0]["description"] : null,
-        "first_image" => $has_image ? $item["group_service_image"][0]["dir_image"] : null,
+        "first_image" => $has_image ? $item["group_service_image"][0] : null,
         "villa" => $villa,
       ];
     }, $list);
