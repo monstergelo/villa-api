@@ -38,17 +38,9 @@ class Chat_log extends MY_Controller {
   protected function authorize($apps_name = "") {
     return true;
   }
-  
-  public function test() {
-
-    return $this->output
-      ->set_status_header(202)
-      ->set_content_type('application/json')
-      ->set_output(json_encode("wawawu"));
-  }
 
 //===================================================================================================
-  private function _send_message($id, $postData) {
+  private function _stream_message($id, $postData) {
     $filter = $postData; $filter = filter_null($filter);
     $option = [
       "limit"    => 20,
@@ -79,7 +71,7 @@ class Chat_log extends MY_Controller {
 
     $i = 0;
     while(true) {
-      $this->_send_message($i, $postData);
+      $this->_stream_message($i, $postData);
       $i++;
       sleep(3);
     }
@@ -89,7 +81,6 @@ class Chat_log extends MY_Controller {
 
     $this->_sse($postData);
   }
-    
 }
 
 
