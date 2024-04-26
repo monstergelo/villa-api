@@ -6,59 +6,38 @@ class Experience extends MY_Controller {
 	{
 		parent::__construct();
 
-    $this->load->model('VillaServiceModel');
-    $this->load->model('VillaServiceFaqModel');
-    $this->load->model('VillaModel');
+    $this->load->model('GroupServiceModel');
+    $this->load->model('GroupServiceDescriptionModel');
+    $this->load->model('GroupServiceImageModel');
     $this->load->model('ServiceModel');
-    $this->load->model('ServiceDescriptionModel');
-    $this->load->model('ServiceImageModel');
-    $this->model = $this->VillaServiceModel ;
+    $this->model = $this->GroupServiceModel ;
 
     $this->relation = [
-      [
-        "name"  => "villa",
-        "model" => $this->VillaModel,
-        "type"  => "single",
-        "from"  => "id",
-        "to"    => "parent_id",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
-        "name"  => "villa_service_faq",
-        "model" => $this->VillaServiceFaqModel,
-        "type"  => "many",
-        "from"  => ["villa_id", "service_code"],
-        "to"    => ["parent_id", "service_code"],
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
       [
         "name"  => "service",
         "model" => $this->ServiceModel,
         "type"  => "single",
-        "from"  => "code",
-        "to"    => "service_code",
-        "relation" => [
-          [
-            "name"  => "service_description",
-            "model" => $this->ServiceDescriptionModel,
-            "type"  => "many",
-            "from"  => "service_id",
-            "to"    => "id",
-            "relation" => [],
-            "cascade_delete" => false,
-          ],
-          [
-            "name"  => "service_image",
-            "model" => $this->ServiceImageModel,
-            "type"  => "many",
-            "from"  => "service_id",
-            "to"    => "id",
-            "relation" => [],
-            "cascade_delete" => false,
-          ],
-        ],
+        "from"  => "group_code",
+        "to"    => "code",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "group_service_description",
+        "model" => $this->GroupServiceDescriptionModel,
+        "type"  => "many",
+        "from"  => "group_service_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "group_service_image",
+        "model" => $this->GroupServiceImageModel,
+        "type"  => "many",
+        "from"  => "group_service_id",
+        "to"    => "id",
+        "relation" => [],
         "cascade_delete" => false,
       ],
     ];
@@ -69,38 +48,53 @@ class Experience extends MY_Controller {
 
     $this->params = [
       "list" => [
-        "price" => null,
-        "unit" => null,
-        "status" => null,
-        "service_code" => null,
-        "service" => null
+        "id" => null,
+        "service" => null,
+        "group_service_description" => null,
+        "group_service_image" => null,
       ],
       "detail" => [
-        "parent_id" => null,
-        "service_code" => null,
-        "price" => null,
-        "unit" => null,
+        "code" => null,
+        "group_service_description" => null,
         "content" => null,
         "status" => null,
         "service" => null,
-        "villa_service_faq" => null
+        "group_service_description" => null,
+        "group_service_image" => null
       ]
     ];
 	}
 
+  public function _detail($postData) {
+    $detail = parent::_detail($postData);
+
+    return [
+      "parent_id" => 1,
+      "service_code" => $detail["code"],
+      "price" => 3500000,
+      "unit" => "trip",
+      "content" =>  $detail["content"],
+      "status" =>  $detail["status"],
+      "service" =>  $detail["service"],
+      "villa_service_faq" => [],
+      "group_service_description" => $detail["group_service_description"],
+      "group_service_image" => $detail["group_service_image"],
+    ];
+  }
+
   public function _list($postData, $option = []){
     $list = parent::_list($postData, $option);
     $data = array_map(function($item) {
-      $has_description = !empty($item["service"]["service_description"]);
-      $has_image = !empty($item["service"]["service_image"]);
+      $has_description = !empty($item["group_service_description"]);
+      $has_image = !empty($item["group_service_image"]);
       $villa = $this->model->getVilla($item["service"]["code"]);
 
       return [
         "id" => $item["id"],
         "name" => $item["service"]["name"],
-        "title" => $has_description ? $item["service"]["service_description"][0]["title"] : null,
-        "description" => $has_description ? $item["service"]["service_description"][0]["description"] : null,
-        "first_image" => $has_image ? $item["service"]["service_image"][0] : null,
+        "title" => $has_description ? $item["group_service_description"][0]["title"] : null,
+        "description" => $has_description ? $item["group_service_description"][0]["description"] : null,
+        "first_image" => $has_image ? $item["group_service_image"][0]["dir_image"] : null,
         "villa" => $villa,
       ];
     }, $list);

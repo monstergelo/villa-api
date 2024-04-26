@@ -423,12 +423,13 @@ class MY_Controller extends CI_Controller {
     $data = filter_array($data); 
     $data = filter_null($data);  
     $transactionId = $this->model->update($data, $data["id"]);
+    $updatedData = $this->model->getOne(["id" => $data["id"]]);
 
     // relation
     if(!empty($this->relation)) {
       foreach ($this->relation as $key => $relation) {
         if(!empty($postData[$relation["name"]])) {
-          $this->_relation_create($relation, $postData[$relation["name"]], $data);
+          $this->_relation_create($relation, $postData[$relation["name"]], $updatedData);
         }
       }
     }

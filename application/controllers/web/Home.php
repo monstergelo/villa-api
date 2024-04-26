@@ -11,39 +11,38 @@ class Home extends MY_Controller {
     $this->load->model('VillaModel');
     $this->load->model('VillaBannerModel');
     $this->load->model('VillaReviewModel');
-    $this->load->model('VillaServiceModel');
+    $this->load->model('GroupServiceModel');
+    $this->load->model('GroupServiceDescriptionModel');
+    $this->load->model('GroupServiceImageModel');
     $this->load->model('ServiceModel');
-    $this->load->model('ServiceDescriptionModel');
-    $this->load->model('ServiceImageModel');
-    $this->model = $this->VillaServiceModel;
+    $this->model = $this->GroupServiceModel ;
 
     $this->relation = [
       [
         "name"  => "service",
         "model" => $this->ServiceModel,
         "type"  => "single",
-        "from"  => "code",
-        "to"    => "service_code",
-        "relation" => [
-          [
-            "name"  => "service_description",
-            "model" => $this->ServiceDescriptionModel,
-            "type"  => "many",
-            "from"  => "service_id",
-            "to"    => "id",
-            "relation" => [],
-            "cascade_delete" => false,
-          ],
-          [
-            "name"  => "service_image",
-            "model" => $this->ServiceImageModel,
-            "type"  => "many",
-            "from"  => "service_id",
-            "to"    => "id",
-            "relation" => [],
-            "cascade_delete" => false,
-          ]
-        ],
+        "from"  => "group_code",
+        "to"    => "code",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "group_service_description",
+        "model" => $this->GroupServiceDescriptionModel,
+        "type"  => "many",
+        "from"  => "group_service_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "group_service_image",
+        "model" => $this->GroupServiceImageModel,
+        "type"  => "many",
+        "from"  => "group_service_id",
+        "to"    => "id",
+        "relation" => [],
         "cascade_delete" => false,
       ],
     ];
@@ -54,8 +53,11 @@ class Home extends MY_Controller {
 
     $this->params = [
       "list" => [
-        "service" => null
-      ]
+        "id" => null,
+        "service" => null,
+        "group_service_description" => null,
+        "group_service_image" => null,
+      ],
     ];
 	}
 //=========================================================================================================
@@ -84,7 +86,7 @@ class Home extends MY_Controller {
     $experience = array_map(function($val) {
       return [
         "id" => $val["id"],
-        "thumbnail" => !empty($val["service"]["service_image"]) ? $val["service"]["service_image"][0]["dir_image"] : null,
+        "thumbnail" => !empty($val["group_service_image"]) ? $val["group_service_image"][0]["dir_image"] : null,
         "name" => !empty($val["service"]) ? $val["service"]["name"]: null,
       ];
     }, $experience);

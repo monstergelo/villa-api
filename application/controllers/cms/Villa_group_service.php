@@ -12,6 +12,11 @@ class Villa_group_service extends MY_Controller {
     $this->load->model('VillaGroupServiceImageModel');
     $this->load->model('VillaServiceModel');
     $this->load->model('VillaModel');
+
+    $this->load->model('GroupServiceModel');
+    $this->load->model('GroupServiceDescriptionModel');
+    $this->load->model('GroupServiceImageModel');
+    $this->load->model('ServiceModel');
     $this->model = $this->VillaGroupServiceModel ;
 
     $this->relation = [
@@ -54,7 +59,7 @@ class Villa_group_service extends MY_Controller {
       [
         "name"  => "villa_service",
         "model" => $this->VillaServiceModel,
-        "type"  => "single",
+        "type"  => "many",
         "from"  => ["parent_id", "group_service_code"],
         "to"    => ["parent_id", "group_service_code"],
         "relation" => [],
@@ -67,24 +72,66 @@ class Villa_group_service extends MY_Controller {
     ];
 
     $this->params = [
-      "list" => [
-        "price" => null,
-        "unit" => null,
-        "status" => null,
-        "service" => null
-      ],
-      "detail" => [
-        "parent_id" => null,
-        "service_code" => null,
-        "price" => null,
-        "unit" => null,
-        "content" => null,
-        "status" => null,
-        "service" => null,
-        "villa_service_faq" => null,
-      ]
+
     ];
 	}
+
+  public function _create($postData) {
+    $postData["content"] = "";
+
+    $insert_id = parent::_create($postData);
+    $item = parent::_detail(["id" => $insert_id]);
+
+    //insert content
+    $template = $this->GroupServiceModel->getOne(["code" => $item["group_service_code"]]);
+    $update = parent::_update(["id" => $insert_id, "content" => $template["content"]]);
+
+    //insert description
+    $child_template = $this->GroupServiceDescriptionModel->getAll(["group_service_id" => $template["id"]]);
+    $update = parent::_update([
+      "id" => $insert_id, 
+      "villa_group_service_description" => array_map(function($child) use($item) {
+        return [
+          "villa_id" => $item["parent_id"],
+          "group_service_code" => $item["group_service_code"],
+          "position" => $child["position"],
+          "title" => $child["title"],
+          "description" => $child["position"],
+        ];
+    }, $child_template)]);
+
+    //insert image
+    $child_template = $this->GroupServiceImageModel->getAll(["group_service_id" => $template["id"]]);
+    $update = parent::_update([
+      "id" => $insert_id, 
+      "villa_group_service_image" => array_map(function($child) use($item) {
+        return [
+          "villa_id" => $item["parent_id"],
+          "group_service_code" => $item["group_service_code"],
+          "position" => $child["position"],
+          "title" => $child["title"],
+          "dir_image" => $child["dir_image"],
+        ];
+    }, $child_template)]);
+
+    //insert actual service 
+    $child_template = $this->ServiceModel->getAll(["group_code" => $template["code"]]);
+    $update = parent::_update([
+      "id" => $insert_id, 
+      "villa_service" => array_map(function($child_service) use($item) {
+        return [
+          "parent_id" => $item["parent_id"],
+          "group_service_code" => $item["group_service_code"],
+          "service_code" => $child_service["code"],
+          "name" => $child_service["name"],
+          "price" => 0,
+          "unit" => "",
+          "status" => '1'
+        ];
+    }, $child_template)]);
+
+    return $insert_id;
+  }
 }
 
 //======================================================================

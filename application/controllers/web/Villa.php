@@ -16,8 +16,7 @@ class Villa extends MY_Controller {
     $this->load->model('VillaImageModel');
     $this->load->model('VillaFloorPlanModel');
     $this->load->model('VillaFloorPlanRoomModel');
-    $this->load->model('VillaServiceModel');
-    $this->load->model('ServiceModel');
+    $this->load->model('VillaGroupServiceModel');
     $this->load->model('VillaLocationModel');
     $this->load->model('VillaReviewModel');
     $this->load->model('VillaPolicyModel');
@@ -110,22 +109,12 @@ class Villa extends MY_Controller {
         "cascade_delete" => false,
       ],
       [
-        "name"  => "villa_service",
-        "model" => $this->VillaServiceModel,
+        "name"  => "villa_group_service",
+        "model" => $this->VillaGroupServiceModel,
         "type"  => "many",
         "from"  => "parent_id",
         "to"    => "id",
-        "relation" => [
-          [
-            "name"  => "service",
-            "model" => $this->ServiceModel,
-            "type"  => "single",
-            "from"  => "code",
-            "to"    => "service_code",
-            "relation" => [],
-            "cascade_delete" => false,
-          ]
-        ],
+        "relation" => [],
         "cascade_delete" => false,
       ],
       [
@@ -209,7 +198,7 @@ class Villa extends MY_Controller {
         "villa_faq" => null,
         "villa_image" => null,
         "villa_floor_plan" => null,
-        "villa_service" => null,
+        "villa_group_service" => null,
         "villa_location" => null,
         "villa_review" => null,
         "villa_policy" => null,
@@ -263,7 +252,7 @@ class Villa extends MY_Controller {
     ]; $filter = filter_null($filter);
     $filter_in = [
       "recommendation" => !empty($postData["recommendation"]) ? $postData["recommendation"] : null,
-      "service_code" => !empty($postData["service"]) ? $postData["service"] : null,
+      "service_code" => !empty($postData["villa_service"]) ? $postData["villa_service"] : null,
     ]; $filter_in = filter_null($filter_in);
     $custom = [
       "check_in" => $postData["check_in"],
@@ -333,7 +322,7 @@ class Villa extends MY_Controller {
         "category" => $spec["category"],
         ];}, $item["villa_facility"]),
 
-      "experience" => $item["villa_service"],
+      "experience" => $item["villa_group_service"],
       "location" => $item["villa_location"],
       "review" => $item["villa_review"],
       "policy" => $item["villa_policy"],
