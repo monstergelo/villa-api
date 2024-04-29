@@ -30,9 +30,6 @@ class Chat_log extends MY_Controller {
       
     ];
     
-    Header('Access-Control-Allow-Origin: *'); //for allow any domain, insecure
-    Header('Access-Control-Allow-Headers: *'); //for allow any headers, insecure
-    Header('Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE'); //method allowed
 	}
 
   //===================================================================================================
@@ -63,6 +60,9 @@ class Chat_log extends MY_Controller {
     header('Content-Type: text/event-stream');
     header('Cache-Control: no-cache');
     header('Connection: keep-alive');
+    // header('Access-Control-Allow-Origin: *'); //for allow any domain, insecure
+    // header('Access-Control-Allow-Headers: *'); //for allow any headers, insecure
+    // header('Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE'); //method allowed
     set_time_limit(0);
 
     $i = 0;
