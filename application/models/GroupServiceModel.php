@@ -13,16 +13,16 @@ class GroupServiceModel extends MY_Model {
 
   public function getVilla($service_code) {
     $villa = $this->query('
-      SELECT 
-        v.id,
-        v.name,
-        vs.group_service_code as service_code,
-        i.dir_image
-      FROM villa_group_service vs
-      JOIN villa v ON v.id = vs.parent_id
-      JOIN group_service s ON s.code = vs.group_service_code
-      JOIN group_service_image i ON i.group_service_id = s.id
-      WHERE vs.group_service_code = :service_code
+    SELECT 
+      v.id,
+      v.name,
+      vs.group_service_code AS service_code,
+      b.dir_file AS dir_image
+    FROM villa_group_service vs
+    JOIN villa v ON v.id = vs.parent_id
+    JOIN villa_banner b ON b.parent_id = v.id
+    WHERE vs.group_service_code = :service_code
+    GROUP BY v.id
     ', [
       ":service_code" => $service_code
     ]);

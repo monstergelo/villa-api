@@ -16,7 +16,7 @@ class Experience extends MY_Controller {
       [
         "name"  => "service",
         "model" => $this->ServiceModel,
-        "type"  => "single",
+        "type"  => "many",
         "from"  => "group_code",
         "to"    => "code",
         "relation" => [],
@@ -49,6 +49,7 @@ class Experience extends MY_Controller {
     $this->params = [
       "list" => [
         "id" => null,
+        "code" => null,
         "service" => null,
         "group_service_description" => null,
         "group_service_image" => null,
@@ -67,8 +68,8 @@ class Experience extends MY_Controller {
 
   public function _detail($postData) {
     $detail = parent::_detail($postData);
-    $detail["service"]["service_description"] = $detail["group_service_description"];
-    $detail["service"]["service_image"] = $detail["group_service_image"];
+    $detail["service"][0]["service_description"] = $detail["group_service_description"];
+    $detail["service"][0]["service_image"] = $detail["group_service_image"];
 
     return [
       "parent_id" => 1,
@@ -77,7 +78,7 @@ class Experience extends MY_Controller {
       "unit" => "trip",
       "content" =>  $detail["content"],
       "status" =>  $detail["status"],
-      "service" =>  $detail["service"],
+      "service" =>  $detail["service"][0],
       "villa_service_faq" => [],
     ];
   }
@@ -87,11 +88,11 @@ class Experience extends MY_Controller {
     $data = array_map(function($item) {
       $has_description = !empty($item["group_service_description"]);
       $has_image = !empty($item["group_service_image"]);
-      $villa = $this->model->getVilla($item["service"]["code"]);
+      $villa = $this->model->getVilla($item["code"]);
 
       return [
         "id" => $item["id"],
-        "name" => $item["service"]["name"],
+        "name" => $item["service"][0]["name"],
         "title" => $has_description ? $item["group_service_description"][0]["title"] : null,
         "description" => $has_description ? $item["group_service_description"][0]["description"] : null,
         "first_image" => $has_image ? $item["group_service_image"][0] : '',
