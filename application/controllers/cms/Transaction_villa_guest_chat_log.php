@@ -29,6 +29,10 @@ class Transaction_villa_guest_chat_log extends MY_Controller {
     $this->params = [
       
     ];
+
+    Header('Access-Control-Allow-Origin: *'); //for allow any domain, insecure
+    Header('Access-Control-Allow-Headers: *'); //for allow any headers, insecure
+    Header('Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE'); //method allowed
 	}
   //===================================================================================================
   private function _stream_message($id, $postData) {

@@ -31,6 +31,10 @@ class Chat_log extends MY_Controller {
         "pic" => null,
       ]
     ];
+
+    Header('Access-Control-Allow-Origin: *'); //for allow any domain, insecure
+    Header('Access-Control-Allow-Headers: *'); //for allow any headers, insecure
+    Header('Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE'); //method allowed
 	}
   
   public function test() {
