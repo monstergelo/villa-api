@@ -12,6 +12,7 @@ class ArticleModel extends MY_Model {
     "content",
     "author",
     "source_url",
+    "reading_time",
     "status",
   ];
 }
