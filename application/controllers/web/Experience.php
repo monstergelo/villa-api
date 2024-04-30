@@ -51,6 +51,7 @@ class Experience extends MY_Controller {
         "id" => null,
         "code" => null,
         "service" => null,
+        "content" => null,
         "group_service_description" => null,
         "group_service_image" => null,
       ],
@@ -94,7 +95,7 @@ class Experience extends MY_Controller {
         "id" => $item["id"],
         "name" => $item["service"][0]["name"],
         "title" => $has_description ? $item["group_service_description"][0]["title"] : null,
-        "description" => $has_description ? $item["group_service_description"][0]["description"] : null,
+        "description" => $item["content"] ?? null,
         "first_image" => $has_image ? $item["group_service_image"][0] : '',
         "villa" => $villa,
       ];
