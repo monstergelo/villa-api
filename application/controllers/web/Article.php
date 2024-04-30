@@ -39,12 +39,20 @@ class Article extends MY_Controller {
     return $list;
   }
 
+  public function _recommended() {
+    $result = parent::_list(null, ["limit" => 3]); 
+
+    $result = array_map(function($item) {
+      return array_merge($item, ["label" =>  $this->category_mapping[$item["category"]]]);
+    }, $result);
+
+    return $result;
+  }
+
   public function recommended() {
-    $result = $this->FunctionWrapper(array($this, "_list"), [
-      "postData" => null,
-      "option" => [
-        "limit" => 3,
-      ]
+    $result = $this->FunctionWrapper(array($this, "_recommended"), [
+      "postData" => [],
+      "option" => []
     ]);
 
     return $result;
