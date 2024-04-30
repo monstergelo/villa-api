@@ -260,9 +260,13 @@ class Villa extends MY_Controller {
       "order_by" => $postData["order_by"] ?? null,
       "order" => $postData["order"] ?? null,
     ]; $option = filter_null($option);
+    $custom = [
+      "SortByName" => !empty($postData["SortByName"]) ? $postData["SortByName"] : null,
+      "SortByPrice" => !empty($postData["SortByPrice"]) ? $postData["SortByPrice"] : null,
+    ]; $custom = filter_null($custom);
     $result = $this->FunctionWrapper(array($this, "_list"), [
       "postData" => [$filter, $filter_in],
-      "option" => $option ?? []
+      "option" => $custom ?? []
     ]);
     return $result;
   }
