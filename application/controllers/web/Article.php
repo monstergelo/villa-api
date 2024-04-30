@@ -43,7 +43,7 @@ class Article extends MY_Controller {
     $result = parent::_list(null, ["limit" => 3]); 
 
     $result = array_map(function($item) {
-      return array_merge($item, ["label" =>  $this->category_mapping[$item["category"]]]);
+      return array_merge($item, ["category" => $this->category_mapping[$item["category"]]]);
     }, $result);
 
     return $result;
