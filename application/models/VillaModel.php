@@ -54,12 +54,12 @@ class VillaModel extends MY_Model {
 
     if(!empty($option["SortByName"])) {
       $order = strtolower($option["SortByName"]) === 'asc' ? 'asc' : 'desc';
-      $this->db->order_by('name', $order);
+      $this->db->order_by('district', $order);
     }
 
     if(!empty($option["SortByPrice"])) {
       $order = strtolower($option["SortByPrice"]) === 'asc' ? 'asc' : 'desc';
-      $this->db->order_by('name', $order);
+      $this->db->order_by('price', $order);
     }
     
     $query = $this->db->get()->result_array(); 
