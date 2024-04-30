@@ -210,7 +210,7 @@ class Villa extends MY_Controller {
     $list = $this->model->getSearch(
       $postData[0],
       $postData[1],
-      $postData[2]
+      $option
     );
     $availability = $this->_checkAvailability();
     foreach ($list as $index => $value) {
@@ -254,13 +254,15 @@ class Villa extends MY_Controller {
       "recommendation" => !empty($postData["recommendation"]) ? $postData["recommendation"] : null,
       "service_code" => !empty($postData["villa_service"]) ? $postData["villa_service"] : null,
     ]; $filter_in = filter_null($filter_in);
-    $custom = [
-      "check_in" => $postData["check_in"],
-      "check_out" => $postData["check_out"],
-    ];
+    $option = [
+      "limit" => $postData["limit"] ?? null,
+      "offset" => $postData["offset"] ?? null,
+      "order_by" => $postData["order_by"] ?? null,
+      "order" => $postData["order"] ?? null,
+    ]; $option = filter_null($option);
     $result = $this->FunctionWrapper(array($this, "_list"), [
-      "postData" => [$filter, $filter_in, $custom],
-      "option" => []
+      "postData" => [$filter, $filter_in],
+      "option" => $option ?? []
     ]);
     return $result;
   }

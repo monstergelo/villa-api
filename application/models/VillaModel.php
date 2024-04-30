@@ -27,7 +27,7 @@ class VillaModel extends MY_Model {
     "9" => "maintenance",
   ];
   //=========================================================================================
-  public function getSearch($filter = [], $filter_in = [], $custom) {
+  public function getSearch($filter = [], $filter_in = [], $option) {
     $this->db->select("v.*");
     $this->db->select("GROUP_CONCAT(service_code) AS services");
     $this->db->from('villa AS v');
@@ -40,6 +40,17 @@ class VillaModel extends MY_Model {
 
     $this->db->group_by("v.id");
 
+    if(!empty($option["limit"])) {
+      $limit = $option["limit"] ?? 0;
+      $offset = $option["offset"] ?? 0;
+      $this->db->limit($limit, $offset);
+    }
+
+    if(!empty($option["order_by"])) {
+      $order = $option["order"] ?? 'ASC';
+      $order_by = $option["order_by"];
+      $this->db->order_by($order_by, $order);
+    }
     
     $query = $this->db->get()->result_array(); 
     return $query;
