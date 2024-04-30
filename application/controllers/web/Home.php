@@ -120,10 +120,12 @@ class Home extends MY_Controller {
         3 => "tips",
       ];
       return [
+        "id" => $val["id"],
         "title" => $val["title"],
         "category" => $articleMapping[$val["category"]],
         "dir_thumbnail" => $val["dir_thumbnail"],
         "short_description" => $val["short_description"],
+        "reading_time" => $val["reading_time"],
         "content_date" => $val["content_date"],
       ];
     }, $article);
