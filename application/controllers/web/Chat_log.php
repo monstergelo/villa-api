@@ -55,6 +55,9 @@ class Chat_log extends MY_Controller {
       $username = '';
       if (!empty($resultAPIToken)) {
         $username = $resultAPIToken->pic;
+      } else {
+        $resultAPIToken = $this->ApiToken->authenticate($token);
+        $username = isset($resultAPIToken->pic) ? $resultAPIToken->username : "";
       }
 
       return $username;
