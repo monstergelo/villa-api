@@ -166,7 +166,7 @@
 
       $values = [];
       foreach ($keys as $key => $value) {
-        $values[] = $value ?? $data[$key] ?? null;
+        $values[] = $value ?? $data[$key] ?? "";
       }
 
       return array_combine(array_keys($keys), $values);
