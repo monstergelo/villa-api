@@ -8,6 +8,27 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
     "dir_image",
     "comment",
   ];
+
+  public function get_chat_group($villa_code) {
+    $this->db->select('c.transaction_id');
+    $this->db->select('t.villa_code');
+    $this->db->select('t.villa_name');
+    $this->db->select('t.guest_name');
+    $this->db->select('t.room_no');
+    $this->db->select('t.check_in');
+    $this->db->select('t.check_out');
+    $this->db->from('transaction_villa_guest_chat_log c');
+    $this->db->join('transaction_villa t', 't.id = c.transaction_id', 'left');
+  
+    $filter = [
+      "villa_code" => $villa_code
+    ];
+    $this->db->where($filter);
+	
+    $this->db->group_by(["c.transaction_id"]);
+    
+    return $this->db->get()->result_array();
+  }
 }
 
 /* End of file VillaModel.php */

@@ -7,7 +7,9 @@ class Chat_log extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('ChatLogModel'); 
-    $this->load->model('TransactionMaintenanceModel'); 
+    $this->load->model('TransactionMaintenanceModel');
+    $this->load->model('TransactionVillaGuestChatLogModel'); 
+    $this->load->model('TransactionVillaModel'); 
     $this->load->model('ApiToken'); 
     $this->model = $this->ChatLogModel;
 
@@ -184,6 +186,110 @@ class Chat_log extends MY_Controller {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     
     $result = $this->FunctionWrapper(array($this, "_create_group_chat"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
+  }
+//===================================================================================================
+  public function _list_guest_chat() {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+
+    $employee = $this->ApiToken->get_employee_info($token);
+    $chat_group = $this->TransactionVillaGuestChatLogModel->get_chat_group($employee["villa_code"]);
+    
+    return $chat_group;
+  }
+
+  public function list_guest_chat() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_list_guest_chat"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
+  }
+//===================================================================================================
+  private function _send_message_guest($id, $postData) {
+    $filter = $postData; $filter = filter_null($filter);
+    $option = [
+      "limit"    => 20,
+      "order_by" => "date_inserted",
+      "order"    => "DESC"
+    ];
+
+    $list = $this->TransactionVillaGuestChatLogModel->getAll($filter, $option);
+    $message = array_map(function($item) {return [
+      "dir_image" => $item["dir_image"],
+      "comment" => $item["comment"],
+      "created_date" => $item["date_inserted"],
+      "sender" => $item["pic"] ?? 'guest',
+    ];}, $list);
+    
+    echo "id: " . $id . PHP_EOL;
+    echo "data: " . json_encode($message) . PHP_EOL;
+    echo PHP_EOL;
+    ob_flush();
+    flush();
+  }
+
+  public function _sse_guest($postData) {
+    header('Content-Type: text/event-stream');
+    header('Cache-Control: no-cache');
+    header('Connection: keep-alive');
+    set_time_limit(0);
+
+    $i = 0;
+    while(true) {
+      $this->_send_message_guest($i, $postData);
+      $i++;
+      sleep(3);
+    }
+  }
+  public function sse_guest() {
+    $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
+
+    $this->_sse_guest($postData);
+  }
+//===================================================================================================
+  public function _create_guest_chat($postData) {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+
+    $chat = [
+      "transaction_id" => $postData["transaction_id"],
+      "comment" => $postData["comment"] ?? '',
+      "dir_image" => $postData["dir_image"] ?? '',
+      "pic" => $this->get_username()
+    ];
+    $result = $this->TransactionVillaGuestChatLogModel->insert($chat);
+
+    return !empty($result);
+  }
+
+  public function create_guest_chat() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+    //upload and fill route to postData
+    $upload = [];
+    foreach ($_FILES as $filename => $value) {
+      $uploaded = $this->uploadimage($this->TransactionVillaGuestChatLogModel->tablename , $filename);
+      if(!isset($uploaded["err"]["file_name"])) {
+        return $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
+          "status" => 0,
+          "message" => "upload failed"
+        )));
+      }
+
+      $postData[$filename] = "upload/".$this->TransactionVillaGuestChatLogModel->tablename."/".$uploaded["err"]["file_name"];
+    }
+    
+    $result = $this->FunctionWrapper(array($this, "_create_guest_chat"), [
       "postData" => $postData,
       "option" => []
     ]);
