@@ -7,6 +7,8 @@ class Chat_log extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('ChatLogModel'); 
+    $this->load->model('TransactionMaintenanceModel'); 
+    $this->load->model('ApiToken'); 
     $this->model = $this->ChatLogModel;
 
     $this->relation = [
@@ -32,20 +34,7 @@ class Chat_log extends MY_Controller {
       ]
     ];
 	}
-  
-  public function test() {
-    $result = $this->get_username();
-    return $this->output
-      ->set_status_header(202)
-      ->set_content_type('application/json')
-      ->set_output(json_encode($result));
-  }
-
 //===================================================================================================
-  protected function authorize($apps_name = "") {
-    return true;
-  }
-
   protected function get_username() {
     try {
       $bearer = $this->input->get_request_header('Authorization');
@@ -98,9 +87,6 @@ class Chat_log extends MY_Controller {
     header('Content-Type: text/event-stream');
     header('Cache-Control: no-cache');
     header('Connection: keep-alive');
-    // header('Access-Control-Allow-Origin: *'); //for allow any domain, insecure
-    // header('Access-Control-Allow-Headers: *'); //for allow any headers, insecure
-    // header('Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE'); //method allowed
     set_time_limit(0);
 
     $i = 0;
@@ -114,6 +100,95 @@ class Chat_log extends MY_Controller {
     $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
 
     $this->_sse($postData);
+  }
+//===================================================================================================
+  public function _list_maintenance() {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+
+    $employee = $this->ApiToken->get_employee_info($token);
+    $maintenance = $this->model->get_maintenance($employee["department"], $employee["villa_code"]); 
+
+    return $maintenance;
+  }
+
+  public function list_maintenance() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_list_maintenance"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
+  }
+//===================================================================================================
+  public function _list_group_chat() {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+
+    $employee = $this->ApiToken->get_employee_info($token);
+    $chat_group = $this->ChatLogModel->get_chat_group($employee["department"], $employee["villa_code"]);
+    
+    return $chat_group;
+  }
+
+  public function list_group_chat() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    // $limit = $postData["limit"] ?? 0; unset($postData["limit"] );
+    // $offset = $postData["offset"] ?? 0; unset($postData["offset"] );
+    // $order = $postData["order"] ?? null; unset($postData["order"] );
+    // $order_by = $postData["order_by"] ?? null; unset($postData["order_by"] );
+    
+    $result = $this->FunctionWrapper(array($this, "_list_group_chat"), [
+      "postData" => $postData,
+      "option" => [
+        // "limit" => $limit,
+        // "offset" => $offset,
+        // "order" => $order,
+        // "order_by" => $order_by,
+      ]
+    ]);
+
+    return $result;
+  }
+//===================================================================================================
+  public function _create_group_chat($postData) {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+
+    $check_exist = $this->model->getOne([
+      "department" => $employee["department"],
+      "villa_code" => $employee["villa_code"],
+      "maintenance_no" => $postData["maintenance_no"],
+    ]);
+    if(!empty($check_exist)) {
+      return 'already exist';
+    }
+
+    $group_chat = [
+      "department" => $employee["department"],
+      "villa_code" => $employee["villa_code"],
+      "maintenance_no" => $postData["maintenance_no"],
+      "comment" => "",
+      "dir_image" => "",
+      "pic" => $this->get_username()
+    ];
+    $result = $this->model->insert($group_chat);
+
+    return !empty($result);
+  }
+
+  public function create_group_chat() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_create_group_chat"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
   }
 }
 

@@ -25,6 +25,26 @@
 			}
 		}
 
+    public function get_employee_info($token) {
+      $query = $this->db->query
+      ("SELECT 
+          t.username,
+          t.user_type AS department,
+          u.employee_code,
+          v.code AS villa_code,
+          v.name AS villa_name
+        FROM api_token t
+        LEFT JOIN user_info u ON t.username = u.username
+        LEFT JOIN villa_employee e ON e.employee_code = u.employee_code
+        LEFT JOIN villa v ON v.id = e.villa_id
+        WHERE t.token = ?
+      ", [$token]);
+
+      $result = $query->row_array();
+
+      return $result;
+    }
+
 		public function insert_command($data) {
 			try {
 				$thisDb = $this->load->database('default', TRUE);
