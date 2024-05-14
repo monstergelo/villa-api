@@ -62,10 +62,10 @@ class Chat_log extends MY_Controller {
     }
   }
 //===================================================================================================
-  private function _send_message($id, $postData) {
+  private function _send_message($id, $postData, $custom_option = []) {
     $filter = $postData; $filter = filter_null($filter);
     $option = [
-      "limit"    => 20,
+      "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
       "order_by" => "date_inserted",
       "order"    => "DESC"
     ];
@@ -91,9 +91,12 @@ class Chat_log extends MY_Controller {
     header('Connection: keep-alive');
     set_time_limit(0);
 
+    $limit = $postData["limit"] ?? 20;
+    unset($postData["limit"]);
+
     $i = 0;
     while(true) {
-      $this->_send_message($i, $postData);
+      $this->_send_message($i, $postData, ["limit" =>  $limit]);
       $i++;
       sleep(3);
     }
@@ -214,10 +217,10 @@ class Chat_log extends MY_Controller {
     return $result;
   }
 //===================================================================================================
-  private function _send_message_guest($id, $postData) {
+  private function _send_message_guest($id, $postData, $custom_option = []) {
     $filter = $postData; $filter = filter_null($filter);
     $option = [
-      "limit"    => 20,
+      "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
       "order_by" => "date_inserted",
       "order"    => "DESC"
     ];
@@ -243,9 +246,12 @@ class Chat_log extends MY_Controller {
     header('Connection: keep-alive');
     set_time_limit(0);
 
+    $limit = $postData["limit"] ?? 20;
+    unset($postData["limit"]);
+
     $i = 0;
     while(true) {
-      $this->_send_message_guest($i, $postData);
+      $this->_send_message_guest($i, $postData, ["limit" => $limit]);
       $i++;
       sleep(3);
     }
