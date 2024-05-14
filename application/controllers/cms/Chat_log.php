@@ -6,9 +6,11 @@ class Chat_log extends MY_Controller {
 	{
 		parent::__construct();
 
-    $this->load->model('ChatLogModel');
-    $this->load->model('VillaModel');
+    $this->load->model('ChatLogModel'); 
     $this->load->model('TransactionMaintenanceModel');
+    $this->load->model('TransactionVillaGuestChatLogModel'); 
+    $this->load->model('TransactionVillaModel'); 
+    $this->load->model('ApiToken'); 
     $this->model = $this->ChatLogModel;
 
     $this->relation = [
@@ -40,11 +42,29 @@ class Chat_log extends MY_Controller {
     return true;
   }
 
+  protected function get_username() {
+    try {
+      $bearer = $this->input->get_request_header('Authorization');
+      $token  = str_replace('Bearer ', '', $bearer);
+
+      $resultAPIToken = $this->ApiToken->authenticate($token);
+      $username = isset($resultAPIToken->pic) ? $resultAPIToken->username : "";
+
+      return $username;
+    } catch (Exception $e) {
+      $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+        "status" => 0,
+        "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+      )));
+
+      return "";
+    }
+  }
 //===================================================================================================
-  private function _stream_message($id, $postData) {
+  private function _send_message($id, $postData, $custom_option = []) {
     $filter = $postData; $filter = filter_null($filter);
     $option = [
-      "limit"    => 20,
+      "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
       "order_by" => "date_inserted",
       "order"    => "DESC"
     ];
@@ -57,8 +77,28 @@ class Chat_log extends MY_Controller {
       "sender" => $item["pic"] ?? 'guest',
     ];}, $list);
     
+    $grouped_message = array_reduce($message, function($obj, $curr) {
+      static $group_date = null;
+      static $j = 0;
+
+      $current_date = strtotime($curr["created_date"]);
+      $current_date = date( 'Y-m-d', $current_date ); 
+      if($group_date == $current_date) {
+        $obj[$j-1]["message"][] = $curr;
+      } else {
+        $j++;
+        $group_date = $current_date;
+        $obj[] = [
+          "date" => $group_date,
+          "message" => [$curr]
+        ];
+      }
+
+      return $obj;
+    }, []);
+    
     echo "id: " . $id . PHP_EOL;
-    echo "data: " . json_encode($message) . PHP_EOL;
+    echo "data: " . json_encode($grouped_message) . PHP_EOL;
     echo PHP_EOL;
     ob_flush();
     flush();
@@ -68,14 +108,14 @@ class Chat_log extends MY_Controller {
     header('Content-Type: text/event-stream');
     header('Cache-Control: no-cache');
     header('Connection: keep-alive');
-    // header('Access-Control-Allow-Origin: *'); //for allow any domain, insecure
-    // header('Access-Control-Allow-Headers: *'); //for allow any headers, insecure
-    // header('Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE'); //method allowed
     set_time_limit(0);
+
+    $limit = $postData["limit"] ?? 20;
+    unset($postData["limit"]);
 
     $i = 0;
     while(true) {
-      $this->_stream_message($i, $postData);
+      $this->_send_message($i, $postData, ["limit" =>  $limit]);
       $i++;
       sleep(3);
     }
@@ -84,6 +124,240 @@ class Chat_log extends MY_Controller {
     $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
 
     $this->_sse($postData);
+  }
+  //===================================================================================================
+  public function _list_maintenance() {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+
+    $employee = $this->ApiToken->get_employee_info($token);
+    $maintenance = $this->model->get_maintenance($employee["department"], $employee["villa_code"]); 
+
+    return $maintenance;
+  }
+
+  public function list_maintenance() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_list_maintenance"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
+  }
+  //===================================================================================================
+  public function _list_group_chat() {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+    $special_department = ["superadmin"];
+
+    if(in_array($employee["department"], $special_department)) {
+      $chat_group = $this->ChatLogModel->get_chat_group([
+        "villa_code" => $employee["villa_code"]
+      ]);
+    } else {
+      $chat_group = $this->ChatLogModel->get_chat_group([
+        "department" => $employee["department"], 
+        "villa_code" => $employee["villa_code"]
+      ]);
+    }
+
+    //add team-chat
+    $chat_group[] = [
+      "department" => "team",
+      "villa_code" => $employee["villa_code"],
+      "maintenance_no" => "1",
+      "description" => "public chat"
+    ];
+    
+    return $chat_group;
+  }
+
+  public function list_group_chat() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    // $limit = $postData["limit"] ?? 0; unset($postData["limit"] );
+    // $offset = $postData["offset"] ?? 0; unset($postData["offset"] );
+    // $order = $postData["order"] ?? null; unset($postData["order"] );
+    // $order_by = $postData["order_by"] ?? null; unset($postData["order_by"] );
+    
+    $result = $this->FunctionWrapper(array($this, "_list_group_chat"), [
+      "postData" => $postData,
+      "option" => [
+        // "limit" => $limit,
+        // "offset" => $offset,
+        // "order" => $order,
+        // "order_by" => $order_by,
+      ]
+    ]);
+
+    return $result;
+  }
+  //===================================================================================================
+  public function _create_group_chat($postData) {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+
+    $check_exist = $this->model->getOne([
+      "department" => $employee["department"],
+      "villa_code" => $employee["villa_code"],
+      "maintenance_no" => $postData["maintenance_no"],
+    ]);
+    if(!empty($check_exist)) {
+      return 'already exist';
+    }
+
+    $group_chat = [
+      "department" => $employee["department"],
+      "villa_code" => $employee["villa_code"],
+      "maintenance_no" => $postData["maintenance_no"],
+      "comment" => "",
+      "dir_image" => "",
+      "pic" => $this->get_username()
+    ];
+    $result = $this->model->insert($group_chat);
+
+    return !empty($result);
+  }
+
+  public function create_group_chat() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_create_group_chat"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
+  }
+  //===================================================================================================
+  public function _list_guest_chat() {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+
+    $employee = $this->ApiToken->get_employee_info($token);
+    $chat_group = $this->TransactionVillaGuestChatLogModel->get_chat_group($employee["villa_code"]);
+    
+    return $chat_group;
+  }
+
+  public function list_guest_chat() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_list_guest_chat"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
+  }
+  //===================================================================================================
+  private function _send_message_guest($id, $postData, $custom_option = []) {
+    $filter = $postData; $filter = filter_null($filter);
+    $option = [
+      "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
+      "order_by" => "date_inserted",
+      "order"    => "DESC"
+    ];
+
+    $list = $this->TransactionVillaGuestChatLogModel->getAll($filter, $option);
+    $message = array_map(function($item) {return [
+      "dir_image" => $item["dir_image"],
+      "comment" => $item["comment"],
+      "created_date" => $item["date_inserted"],
+      "sender" => $item["pic"] ?? 'guest',
+    ];}, $list);
+
+    $grouped_message = array_reduce($message, function($obj, $curr) {
+      static $group_date = null;
+      static $i = 0;
+
+      $current_date = strtotime($curr["created_date"]);
+      $current_date = date( 'Y-m-d', $current_date ); 
+      if($group_date == $current_date) {
+        $obj[$i-1]["message"][] = $curr;
+      } else {
+        $i++;
+        $group_date = $current_date;
+        $obj[] = [
+          "date" => $current_date,
+          "message" => [$curr]
+        ];
+      }
+
+      return $obj;
+    }, []);
+    
+    echo "id: " . $id . PHP_EOL;
+    echo "data: " . json_encode($grouped_message) . PHP_EOL;
+    echo PHP_EOL;
+    ob_flush();
+    flush();
+  }
+
+  public function _sse_guest($postData) {
+    header('Content-Type: text/event-stream');
+    header('Cache-Control: no-cache');
+    header('Connection: keep-alive');
+    set_time_limit(0);
+
+    $limit = $postData["limit"] ?? 20;
+    unset($postData["limit"]);
+
+    $i = 0;
+    while(true) {
+      $this->_send_message_guest($i, $postData, ["limit" => $limit]);
+      $i++;
+      sleep(3);
+    }
+  }
+  public function sse_guest() {
+    $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
+
+    $this->_sse_guest($postData);
+  }
+  //===================================================================================================
+  public function _create_guest_chat($postData) {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+
+    $chat = [
+      "transaction_id" => $postData["transaction_id"],
+      "comment" => $postData["comment"] ?? '',
+      "dir_image" => $postData["dir_image"] ?? '',
+      "pic" => $this->get_username()
+    ];
+    $result = $this->TransactionVillaGuestChatLogModel->insert($chat);
+
+    return !empty($result);
+  }
+
+  public function create_guest_chat() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+    //upload and fill route to postData
+    $upload = [];
+    foreach ($_FILES as $filename => $value) {
+      $uploaded = $this->uploadimage($this->TransactionVillaGuestChatLogModel->tablename , $filename);
+      if(!isset($uploaded["err"]["file_name"])) {
+        return $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
+          "status" => 0,
+          "message" => "upload failed"
+        )));
+      }
+
+      $postData[$filename] = "upload/".$this->TransactionVillaGuestChatLogModel->tablename."/".$uploaded["err"]["file_name"];
+    }
+    
+    $result = $this->FunctionWrapper(array($this, "_create_guest_chat"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
   }
 }
 
