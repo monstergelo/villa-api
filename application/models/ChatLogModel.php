@@ -30,7 +30,7 @@ class ChatLogModel extends MY_Model {
     return $query->get($this->tablename)->result_array();
   }
 
-  public function get_chat_group($department = "", $villa_code = "") {
+  public function get_chat_group($filter) {
     $this->db->select('c.department');
     $this->db->select('c.villa_code');
     $this->db->select('c.maintenance_no');
@@ -39,8 +39,8 @@ class ChatLogModel extends MY_Model {
     $this->db->join('transaction_maintenance m', 'c.maintenance_no = m.transaction_no', 'left');
 
     $filter = [
-      "c.department" => $department,
-      "c.villa_code" => $villa_code
+      "c.department" => $filter["department"] ?? null,
+      "c.villa_code" => $filter["villa_code"] ?? null,
     ]; $filter = filter_null($filter);
     $this->db->where($filter);
 

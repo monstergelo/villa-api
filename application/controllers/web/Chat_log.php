@@ -78,8 +78,28 @@ class Chat_log extends MY_Controller {
       "sender" => $item["pic"] ?? 'guest',
     ];}, $list);
     
+    $grouped_message = array_reduce($message, function($obj, $curr) {
+      static $group_date = null;
+      static $j = 0;
+
+      $current_date = strtotime($curr["created_date"]);
+      $current_date = date( 'Y-m-d', $current_date ); 
+      if($group_date == $current_date) {
+        $obj[$j-1]["message"][] = $curr;
+      } else {
+        $j++;
+        $group_date = $current_date;
+        $obj[] = [
+          "date" => $group_date,
+          "message" => [$curr]
+        ];
+      }
+
+      return $obj;
+    }, []);
+    
     echo "id: " . $id . PHP_EOL;
-    echo "data: " . json_encode($message) . PHP_EOL;
+    echo "data: " . json_encode($grouped_message) . PHP_EOL;
     echo PHP_EOL;
     ob_flush();
     flush();
@@ -131,9 +151,27 @@ class Chat_log extends MY_Controller {
   public function _list_group_chat() {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
-
     $employee = $this->ApiToken->get_employee_info($token);
-    $chat_group = $this->ChatLogModel->get_chat_group($employee["department"], $employee["villa_code"]);
+    $special_department = ["superadmin"];
+
+    if(in_array($employee["department"], $special_department)) {
+      $chat_group = $this->ChatLogModel->get_chat_group([
+        "villa_code" => $employee["villa_code"]
+      ]);
+    } else {
+      $chat_group = $this->ChatLogModel->get_chat_group([
+        "department" => $employee["department"], 
+        "villa_code" => $employee["villa_code"]
+      ]);
+    }
+
+    //add team-chat
+    $chat_group[] = [
+      "department" => "team",
+      "villa_code" => $employee["villa_code"],
+      "maintenance_no" => "1",
+      "description" => "public chat"
+    ];
     
     return $chat_group;
   }
@@ -232,9 +270,29 @@ class Chat_log extends MY_Controller {
       "created_date" => $item["date_inserted"],
       "sender" => $item["pic"] ?? 'guest',
     ];}, $list);
+
+    $grouped_message = array_reduce($message, function($obj, $curr) {
+      static $group_date = null;
+      static $i = 0;
+
+      $current_date = strtotime($curr["created_date"]);
+      $current_date = date( 'Y-m-d', $current_date ); 
+      if($group_date == $current_date) {
+        $obj[$i-1]["message"][] = $curr;
+      } else {
+        $i++;
+        $group_date = $current_date;
+        $obj[] = [
+          "date" => $current_date,
+          "message" => [$curr]
+        ];
+      }
+
+      return $obj;
+    }, []);
     
     echo "id: " . $id . PHP_EOL;
-    echo "data: " . json_encode($message) . PHP_EOL;
+    echo "data: " . json_encode($grouped_message) . PHP_EOL;
     echo PHP_EOL;
     ob_flush();
     flush();
