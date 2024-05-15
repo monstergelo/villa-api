@@ -14,6 +14,7 @@ class TransactionMaintenanceModel extends MY_Model {
     "category",
     "repeat_type",
     "priority",
+    "title",
     "description",
     "provider_employee_code",
     "receiver_employee_code",

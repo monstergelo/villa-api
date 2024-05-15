@@ -9,9 +9,31 @@ class Transaction_maintenance extends MY_Controller {
     $this->load->helper('function_helper');
     $this->load->model('TransactionMaintenanceModel');
     $this->load->model('TransactionMaintenanceToDoModel');
+    $this->load->model('TransactionMaintenanceImageModel');
     $this->load->model('VillaModel');
+    $this->load->model('UserInfoModel');
+    $this->load->model('AclModel');
+    $this->load->model('MaintenanceToDoModel');
     $this->model = $this->TransactionMaintenanceModel;
     $this->model_field = array_to_associative($this->model->field);
+
+    $this->mapping = [
+      "type" => [
+        "1" => "schedule",
+        "2" => "request",
+      ],
+      "status" => [
+        "-1" => "cancelled",
+        "0" => "not yet",
+        "1" => "handled",
+        "2" => "done",
+      ],
+      "priority" => [
+        "0" => "low",
+        "1" => "medium",
+        "2" => "high",
+      ],
+    ];
 
     $this->file = [
 
@@ -36,6 +58,53 @@ class Transaction_maintenance extends MY_Controller {
         "relation" => [],
         "cascade_delete" => false,
       ],
+      [
+        "name"  => "transaction_maintenance_image",
+        "model" => $this->TransactionMaintenanceImageModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "provider",
+        "model" => $this->UserInfoModel,
+        "type"  => "single",
+        "from"  => "employee_code",
+        "to"    => "provider_employee_code",
+        "relation" => [
+          [
+            "name"  => "acl",
+            "model" => $this->AclModel,
+            "type"  => "single",
+            "from"  => "id",
+            "to"    => "acl_id",
+            "relation" => [],
+            "cascade_delete" => false,
+          ]
+        ],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "receiver",
+        "model" => $this->UserInfoModel,
+        "type"  => "single",
+        "from"  => "employee_code",
+        "to"    => "receiver_employee_code",
+        "relation" => [
+          [
+            "name"  => "acl",
+            "model" => $this->AclModel,
+            "type"  => "single",
+            "from"  => "id",
+            "to"    => "acl_id",
+            "relation" => [],
+            "cascade_delete" => false,
+          ]
+        ],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->params = [
@@ -45,11 +114,9 @@ class Transaction_maintenance extends MY_Controller {
         "villa_code" => null,
         "villa_name" => null,
         "type" => null,
-        "requestor_name" => null,
-        "department" => null,
         "category" => null,
-        "repeat_type" => null,
         "priority" => null,
+        "title" => null,
         "description" => null,
         "provider_employee_code" => null,
         "receiver_employee_code" => null,
@@ -57,45 +124,182 @@ class Transaction_maintenance extends MY_Controller {
         "status" => null,
       ],
       "list" => [
+        "villa" => null,
         "transaction_date" => null,
         "transaction_no" => null,
         "category" => null,
         "type" => null,
         "provider_employee_code" => null,
         "receiver_employee_code" => null,
+        "provider" => null,
+        "receiver" => null,
         "priority" => null,
+        "title" => null,
         "description" => null,
         "status" => null,
+        "check_out" => null,
       ],
       "detail" => [
         "transaction_date" => null,
         "transaction_no" => null,
+        "category" => null,
+        "priority" => null,
         "villa_code" => null,
         "villa_name" => null,
         "type" => null,
         "requestor_name" => null,
         "department" => null,
-        "category" => null,
         "repeat_type" => null,
-        "priority" => null,
+        "title" => null,
         "description" => null,
         "provider_employee_code" => null,
         "receiver_employee_code" => null,
+        "provider" => null,
+        "receiver" => null,
         "check_in" => null,
         "check_out" => null,
         "cost" => null,
         "status" => null,
         "villa" => null,
-        "transaction_maintenance_to_do" => null
+        "transaction_maintenance_to_do" => null,
+        "transaction_maintenance_image" => null
       ]
     ];
 	}
-
+//======================================================================================
   public function _create($postData) {
     $code = $this->_generate_code("m", "transaction_no");
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+    $villa = $this->VillaModel->getOne(["code" => $postData["villa_code"]]);
+    $maintenance_template = $this->MaintenanceToDoModel->getAll(["parent_id" => $postData["template_id"]]);
+
     $postData["transaction_no"] = $code;
+    $postData["transaction_date"] = date('Y-m-d h:i:s');
+    $postData["provider_employee_code"] = $employee["employee_code"];
+    $postData["villa_name"] = $villa["name"];
+    $postData["requestor_name"] = "";
+    $postData["department"] = "";
+    $postData["repeat_type"] = "";
+    $postData["cost"] = "0";
+    $postData["transaction_maintenance_to_do"] = array_map(function($item) {
+      return [
+        "position" => $item["position"],
+        "category" => $item["category"],
+        "description" => $item["description"],
+        "feedback" => "",
+        "status" => 0
+      ];
+    }, $maintenance_template);
 
     return parent::_create($postData);
+  }
+//======================================================================================
+  public function _update($postData) {
+    if(empty($postData["id"])) {
+      throw new Exception("Id not found");
+    }
+
+    if(isset($postData["villa_code"])) {
+      $villa = $this->VillaModel->getOne(["code" => $postData["villa_code"]]);
+      $postData["villa_name"] = $villa["name"];
+    }
+    
+    if(isset($postData["template_id"])) {
+      $this->TransactionMaintenanceToDoModel->delete(["parent_id" => $postData["id"]]);
+
+      $maintenance_template = $this->MaintenanceToDoModel->getAll(["parent_id" => $postData["template_id"]]);
+      $postData["transaction_maintenance_to_do"] = array_map(function($item) {
+        return [
+          "position" => $item["position"],
+          "category" => $item["category"],
+          "description" => $item["description"],
+          "feedback" => "",
+          "status" => 0
+        ];
+      }, $maintenance_template);
+    }
+
+    return parent::_update($postData);
+  }
+//======================================================================================
+  public function _list($postData, $option) {
+    $list = parent::_list($postData, $option);
+    $list = array_map(function($item) {
+      $simplified = [
+        "id" => $item["id"],
+        "transaction_no" => $item["transaction_no"],
+        "villa_name" => $item["villa"]["name"],
+        "category" => $item["category"],
+        "title" => $item["title"],
+        "description" => $item["description"],
+        "type" => $this->mapping["type"][$item["type"]] ?? '',
+        "provider" => [
+          "name" => $item["provider"]["employee_name"],
+          "department" => $item["provider"]["acl"]["name"],
+          "employee_cide" => $item["provider_employee_code"],
+        ],
+        "receiver" => [
+          "name" => $item["receiver"]["employee_name"],
+          "department" => $item["receiver"]["acl"]["name"],
+          "employee_cide" => $item["receiver_employee_code"],
+        ],
+        "deadline" => $item["check_out"],
+        "status" => $this->mapping["status"][$item["status"]] ?? '',
+      ];
+
+      return $simplified;
+    }, $list);
+
+    return $list;
+  }
+//======================================================================================
+  public function _detail($postData) {
+    $detail = parent::_detail($postData);
+    $detail = [
+      "id" => $detail["id"],
+      "transaction_no" => $detail["transaction_no"],
+      "category" => $detail["category"],
+      "priority" => $this->mapping["priority"][$detail["priority"]] ?? '',
+      "provider" => [
+        "name" => $detail["provider"]["employee_name"],
+        "department" => $detail["provider"]["acl"]["name"],
+        "employee_cide" => $detail["provider_employee_code"],
+      ],
+      "receiver" => [
+        "name" => $detail["receiver"]["employee_name"],
+        "department" => $detail["receiver"]["acl"]["name"],
+        "employee_cide" => $detail["receiver_employee_code"],
+      ],
+      "check_in" => $detail["check_in"],
+      "check_out" => $detail["check_out"],
+      "type" => $this->mapping["type"][$detail["type"]] ?? '',
+      "villa_name" => $detail["villa"]["name"],
+      "title" => $detail["title"],
+      "description" => $detail["description"],
+      "status" => $this->mapping["status"][$detail["status"]] ?? '',
+      "transaction_maintenance_to_do" => array_reduce($detail["transaction_maintenance_to_do"], function($result, $current) {
+        $key = $current["category"];
+        $val = [
+          "position" => $current["position"],
+          "description" => $current["description"],
+          "feedback" => $current["feedback"],
+          "status" => $current["status"],
+        ];
+        if(isset($result[$key])) {
+          $result[$key][] = $val;
+        } else {
+          $result[$key] = [$val];
+        }
+        return $result;
+      }, []),
+      "transaction_maintenance_image" => array_map(function($item) {
+        return $item["dir_image"];
+      }, $detail["transaction_maintenance_image"]),
+    ];
+
+    return $detail;
   }
 }
 
