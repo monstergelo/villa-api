@@ -41,11 +41,10 @@ class Villa_service extends MY_Controller {
         "parent_id" => null,
         "group_service_code" => null,
         "service_code" => null,
+        "name" => null,
         "price" => null,
         "unit" => null,
         "status" => null,
-        "villa" => null,
-        "villa_group_service" => null,
       ]
     ];
 	}

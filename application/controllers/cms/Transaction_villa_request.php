@@ -9,9 +9,26 @@ class Transaction_villa_request extends MY_Controller {
     $this->load->model('TransactionVillaRequestModel');
     $this->load->model('TransactionVillaModel');
     $this->load->model('TransactionVillaRequestImageModel');
+    $this->load->model('VillaModel');
     $this->model = $this->TransactionVillaRequestModel;
 
+    $this->mapping = [
+      "status" => [
+        "0" => "open",
+        "1" => "handed",
+      ]
+    ];
+
     $this->relation = [
+      [
+        "name"  => "requests",
+        "model" => $this->TransactionVillaRequestModel,
+        "type"  => "many",
+        "from"  => "transaction_id",
+        "to"    => "transaction_id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
       [
         "name"  => "transaction_villa_request_image",
         "model" => $this->TransactionVillaRequestImageModel,
@@ -27,7 +44,17 @@ class Transaction_villa_request extends MY_Controller {
         "type"  => "single",
         "from"  => "id",
         "to"    => "transaction_id",
-        "relation" => [],
+        "relation" => [
+          [
+            "name"  => "villa",
+            "model" => $this->VillaModel,
+            "type"  => "single",
+            "from"  => "code",
+            "to"    => "villa_code",
+            "relation" => [],
+            "cascade_delete" => false,
+          ],
+        ],
         "cascade_delete" => false,
       ],
     ];
@@ -37,14 +64,59 @@ class Transaction_villa_request extends MY_Controller {
     ];
 
     $this->params = [
+      "list" => [
+        "guest_id" => null,
+        "villa_name" => null,
+        "guest_name" => null,
+        "check_in" => null,
+        "check_out" => null,
+        "done_count" => null,
+        "request_count" => null,
+      ],
       "detail" => [
         "transaction_id" => null,
         "request_date" => null,
         "description" => null,
-        "transaction_villa" => null
+        "transaction_villa" => null,
+        "requests" => null
       ]
     ];
 	}
+
+  public function _list($postData = [], $option = []) {
+    $model_field = array_to_associative($this->model->field);
+    $filter = $postData ?? [];
+    $filter = filter_null($filter);
+    $list = $this->TransactionVillaRequestModel->getList($postData, $option);
+    return $list;
+  }
+
+  public function _detail($postData) {
+    $detail = parent::_detail($postData);
+    $detail = [
+      "villa_name" => $detail["transaction_villa"]["villa"]["name"],
+      "villa_province" => $detail["transaction_villa"]["villa"]["province"],
+      "villa_city" => $detail["transaction_villa"]["villa"]["district"],
+      "villa_num_bedrooms" => $detail["transaction_villa"]["villa"]["num_bedrooms"],
+
+      "guest_id" => $detail["transaction_villa"]["id"],
+      "guest_name" => $detail["transaction_villa"]["guest_name"],
+      "guest_phone_number" => $detail["transaction_villa"]["guest_phone_number"],
+      "check_in" => $detail["transaction_villa"]["check_in"],
+      "check_out" => $detail["transaction_villa"]["check_out"],
+      "guest_email" => $detail["transaction_villa"]["guest_email"],
+
+      "requests" => array_map(function($item) {
+        return [
+          "code" => $item["id"],
+          "title" => $item["description"],
+          "status" => $this->mapping["status"][$item["status"]],
+        ];
+      }, $detail["requests"])
+    ];
+
+    return $detail;
+  }
   
 }
 
