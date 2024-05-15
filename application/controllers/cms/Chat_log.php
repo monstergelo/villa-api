@@ -29,6 +29,9 @@ class Chat_log extends MY_Controller {
         "comment" => null,
       ],
       "list" => [
+        "type" => null,
+        "task_id" => null,
+        "department" => null,
         "dir_image" => null,
         "comment" => null,
         "date_inserted" => null,
@@ -64,13 +67,13 @@ class Chat_log extends MY_Controller {
   private function _send_message($id, $postData, $custom_option = []) {
     $filter = $postData; $filter = filter_null($filter);
     $option = [
-      "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
-      "order_by" => "date_inserted",
-      "order"    => "DESC"
-    ];
+      "limit"    => !empty($custom_option["limit"]) ? $custom_option["limit"] : 20,
+    ]; 
 
     $list = $this->_list($filter, $option);
     $message = array_map(function($item) {return [
+      "type" => $item["type"],
+      "task_id" => $item["task_id"],
       "dir_image" => $item["dir_image"],
       "comment" => $item["comment"],
       "created_date" => $item["date_inserted"],

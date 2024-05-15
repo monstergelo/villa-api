@@ -10,26 +10,54 @@ class ChatLogModel extends MY_Model {
     "dir_image",
     "comment",
   ];
-
+//====================================================================
   public function getAll($filter = [], $option = []) {
-    $filter["comment <>"] = '';
-    $query = $this->db->where($filter); 
+    $query = $this->query("
+      SELECT 
+        c.department,
+        'chat' AS type,
+        c.dir_image,
+        c.comment,
+        NULL AS 'task_id',	
+        c.date_inserted,
+        c.pic AS pic
+      FROM chat_log c
+      WHERE c.department = :department
+      AND c.date_inserted < :starting_date
+      
+      UNION ALL
+      
+      SELECT
+        m.department,
+        'task' AS type,
+        NULL AS dir_image,
+        CONCAT(
+          provider.username, 
+          ' assign ', 
+          receiver.username ,
+          ' to task ',
+          m.description
+        ) AS comment,
+        m.id AS 'task_id',
+        m.date_inserted,
+        m.pic AS pic
+      FROM transaction_maintenance m
+      LEFT JOIN user_info receiver ON m.receiver_employee_code = receiver.employee_code
+      LEFT JOIN user_info provider ON m.provider_employee_code = provider.employee_code
+      WHERE m.department = :department
+      AND m.date_inserted < :starting_date
+      
+      ORDER BY date_inserted DESC
+      LIMIT :limit
+    ", [
+      ":department" => $filter["department"],
+      ":limit" => !empty($option["limit"]) ? intval($option["limit"]) : 20,
+      ":starting_date" => !empty($filter["starting_date"]) ? $option["limit"] : date('Y-m-d h:i:s', strtotime("+1 hours")),
+    ]);
 
-    if(!empty($option["limit"])) {
-      $limit = $option["limit"] ?? 0;
-      $offset = $option["offset"] ?? 0;
-      $this->db->limit($limit, $offset);
-    }
-
-    if(!empty($option["order_by"])) {
-      $order = $option["order"] ?? 'ASC';
-      $order_by = $option["order_by"];
-      $this->db->order_by($order_by, $order);
-    }
-
-    return $query->get($this->tablename)->result_array();
+    return $query->result_array();
   }
-
+//====================================================================
   public function get_chat_group($filter) {
     $this->db->select('c.department');
     $this->db->select('c.villa_code');
@@ -49,7 +77,7 @@ class ChatLogModel extends MY_Model {
     $result = $this->db->get()->result_array();
     return $result;
   }
-
+//====================================================================
   public function get_maintenance($department, $villa_code) {
     $query = $this->db->query
     ("SELECT 
