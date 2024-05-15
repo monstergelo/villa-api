@@ -10,6 +10,7 @@ class Transaction_maintenance extends MY_Controller {
     $this->load->model('TransactionMaintenanceModel');
     $this->load->model('TransactionMaintenanceToDoModel');
     $this->load->model('TransactionMaintenanceImageModel');
+    $this->load->model('TransactionMaintenanceFeedbackImageModel');
     $this->load->model('VillaModel');
     $this->load->model('UserInfoModel');
     $this->load->model('AclModel');
@@ -61,6 +62,15 @@ class Transaction_maintenance extends MY_Controller {
       [
         "name"  => "transaction_maintenance_image",
         "model" => $this->TransactionMaintenanceImageModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "transaction_maintenance_feedback_image",
+        "model" => $this->TransactionMaintenanceFeedbackImageModel,
         "type"  => "many",
         "from"  => "parent_id",
         "to"    => "id",
@@ -162,7 +172,8 @@ class Transaction_maintenance extends MY_Controller {
         "status" => null,
         "villa" => null,
         "transaction_maintenance_to_do" => null,
-        "transaction_maintenance_image" => null
+        "transaction_maintenance_image" => null,
+        "transaction_maintenance_feedback_image" => null,
       ]
     ];
 	}
@@ -246,6 +257,7 @@ class Transaction_maintenance extends MY_Controller {
           "employee_cide" => $item["receiver_employee_code"],
         ],
         "deadline" => $item["check_out"],
+        "priority" => $this->mapping["priority"][$item["priority"]] ?? '',
         "status" => $this->mapping["status"][$item["status"]] ?? '',
       ];
 
@@ -279,7 +291,7 @@ class Transaction_maintenance extends MY_Controller {
       "title" => $detail["title"],
       "description" => $detail["description"],
       "status" => $this->mapping["status"][$detail["status"]] ?? '',
-      "transaction_maintenance_to_do" => array_reduce($detail["transaction_maintenance_to_do"], function($result, $current) {
+      "transaction_maintenance_to_do" => array_reduce($detail["transaction_maintenance_to_do"], function($result, $current) use($detail) {
         $key = $current["category"];
         $val = [
           "position" => $current["position"],
@@ -288,9 +300,18 @@ class Transaction_maintenance extends MY_Controller {
           "status" => $current["status"],
         ];
         if(isset($result[$key])) {
-          $result[$key][] = $val;
+          $result[$key]["steps"][] = $val;
         } else {
-          $result[$key] = [$val];
+          $images = array_filter($detail["transaction_maintenance_feedback_image"], function($item) use($key) {
+            return $item["category"] == $key;
+          });
+          $images = array_map(function($item) {
+            return $item["dir_image"];
+          }, $images);
+          $result[$key] = [
+            "images" => $images ?? null,
+            "steps" => $val
+          ];
         }
         return $result;
       }, []),
