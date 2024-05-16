@@ -249,12 +249,12 @@ class Transaction_maintenance extends MY_Controller {
         "provider" => [
           "name" => $item["provider"]["employee_name"],
           "department" => $item["provider"]["acl"]["name"],
-          "employee_cide" => $item["provider_employee_code"],
+          "employee_code" => $item["provider_employee_code"],
         ],
         "receiver" => [
           "name" => $item["receiver"]["employee_name"],
           "department" => $item["receiver"]["acl"]["name"],
-          "employee_cide" => $item["receiver_employee_code"],
+          "employee_code" => $item["receiver_employee_code"],
         ],
         "deadline" => $item["check_out"],
         "priority" => $this->mapping["priority"][$item["priority"]] ?? '',
@@ -277,12 +277,12 @@ class Transaction_maintenance extends MY_Controller {
       "provider" => [
         "name" => $detail["provider"]["employee_name"],
         "department" => $detail["provider"]["acl"]["name"],
-        "employee_cide" => $detail["provider_employee_code"],
+        "employee_code" => $detail["provider_employee_code"],
       ],
       "receiver" => [
         "name" => $detail["receiver"]["employee_name"],
         "department" => $detail["receiver"]["acl"]["name"],
-        "employee_cide" => $detail["receiver_employee_code"],
+        "employee_code" => $detail["receiver_employee_code"],
       ],
       "check_in" => $detail["check_in"],
       "check_out" => $detail["check_out"],
@@ -310,7 +310,7 @@ class Transaction_maintenance extends MY_Controller {
           }, $images);
           $result[$key] = [
             "images" => $images ?? null,
-            "steps" => $val
+            "steps" => [$val]
           ];
         }
         return $result;
