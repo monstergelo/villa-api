@@ -22,7 +22,7 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
   
     $filter = [
       "villa_code" => $villa_code
-    ];
+    ]; $filter = filter_null($filter);
     $this->db->where($filter);
 	
     $this->db->group_by(["c.transaction_id"]);

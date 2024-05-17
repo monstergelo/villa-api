@@ -38,6 +38,13 @@ class Chat_log extends MY_Controller {
         "pic" => null,
       ]
     ];
+
+    $this->restricted_role = [
+      "housekeeping" => "housekeeping",
+      "engineering" => "engineering",
+      "spv_housekeeping" => "housekeeping",
+      "spv_engineering" => "engineering",
+    ];
 	}
 //===================================================================================================
   protected function get_username() {
@@ -163,7 +170,7 @@ class Chat_log extends MY_Controller {
       ]);
     } else {
       $chat_group = $this->ChatLogModel->get_chat_group([
-        "department" => $employee["department"], 
+        "department" => $this->restricted_role[strtolower($employee["department"])], 
         "villa_code" => $employee["villa_code"]
       ]);
     }
@@ -171,8 +178,8 @@ class Chat_log extends MY_Controller {
     //add team-chat
     $chat_group[] = [
       "department" => "team",
-      "villa_code" => $employee["villa_code"],
-      "maintenance_no" => "1",
+      "villa_code" => "0",
+      "maintenance_no" => "0",
       "description" => "public chat"
     ];
     
