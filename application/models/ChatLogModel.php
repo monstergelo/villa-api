@@ -39,7 +39,7 @@ class ChatLogModel extends MY_Model {
           m.description
         ) AS comment,
         m.id AS 'task_id',
-        m.date_inserted,
+        m.date_last_updated AS date_inserted,
         m.pic AS pic
       FROM transaction_maintenance m
       LEFT JOIN user_info receiver ON m.receiver_employee_code = receiver.employee_code

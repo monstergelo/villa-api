@@ -14,6 +14,21 @@ class UserInfoModel extends MY_Model {
     "notes",
     "status",
   ];
+
+  public function department_get($department) {
+    $query = $this->query(
+      "SELECT *
+       FROM user_info
+       JOIN acl ON acl.id = user_info.acl_id
+       WHERE acl.name = :department
+      "
+    , 
+    [
+      ":department" => $department
+    ]);
+
+    return $query->result_array();
+  }
 }
 
 /* End of file VillaModel.php */
