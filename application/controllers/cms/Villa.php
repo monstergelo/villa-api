@@ -16,6 +16,14 @@ class Villa extends MY_Controller {
     $this->name = "villa";
     $this->model = $this->VillaModel;
 
+    $this->mapping = [
+      "status" => [
+        "1" => "available",
+        "2" => "occupied",
+        "3" => "maintenance",
+      ]
+      ];
+
     $this->relation = [
       [
         "name"  => "villa_policy",
@@ -131,6 +139,13 @@ class Villa extends MY_Controller {
     }
 
     return $list;
+  }
+
+  public function _detail($postData) {
+    $detail = parent::_detail($postData);
+    $detail["status"] = $this->mapping["status"][$detail["status"]];
+
+    return $detail;
   }
 }
 
