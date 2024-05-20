@@ -31,6 +31,7 @@
           t.username,
           t.user_type AS department,
           u.employee_code,
+          u.acl_id,
           v.code AS villa_code,
           v.name AS villa_name
         FROM api_token t

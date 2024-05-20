@@ -13,13 +13,14 @@ class ChatLogModel extends MY_Model {
 //====================================================================
   public function getAll($filter = [], $option = []) {
     $query = $this->query(
-    "SELECT 
+    "SELECT
+      c.id AS id,
       c.department,
       'chat' AS type,
       c.dir_image,
       c.comment,
       c.reply_id,
-      NULL AS 'task_id',	
+      c.reply_type,
       c.date_inserted,
       c.pic AS pic
     FROM chat_log c
@@ -31,6 +32,7 @@ class ChatLogModel extends MY_Model {
     UNION ALL
     
     SELECT
+      m.id AS id,
       m.department,
       'task' AS type,
       NULL AS dir_image,
@@ -42,7 +44,7 @@ class ChatLogModel extends MY_Model {
         m.description
       ) AS comment,
       null AS reply_id,
-      m.id AS 'task_id',
+      null AS reply_type,
       m.date_last_updated AS date_inserted,
       m.pic AS pic
     FROM transaction_maintenance m
@@ -62,6 +64,7 @@ class ChatLogModel extends MY_Model {
     UNION ALL
     
     SELECT
+      r.id AS message_id,
       '' AS department,
       'request' AS type,
       '' dir_image,
@@ -70,8 +73,8 @@ class ChatLogModel extends MY_Model {
         r.id,
         ' has openend' 
       ) AS comment,
-      null reply_id,
-      r.id AS 'task_id',	
+      null reply_id,	
+      null AS reply_type,
       r.date_last_updated AS date_inserted,
       r.pic AS pic
     FROM transaction_villa_request r
@@ -90,6 +93,88 @@ class ChatLogModel extends MY_Model {
 
     return $query->result_array();
   }
+//====================================================================
+public function get_reply($filter) {
+  $type = $filter["reply_type"] ?? null;
+  $table_mapping = [
+    "chat" => "chat_log",
+    "task" => "transaction_maintenance",
+    "request" => "transaction_villa_request",
+  ];
+  $table = $table_mapping[$type] ?? null;
+
+  if (empty($table)) {
+    return null;
+  }
+
+  $raw = "";
+  if($type == "chat") {
+    $raw = "SELECT
+              c.id AS id,
+              c.department,
+              'chat' AS type,
+              c.dir_image,
+              c.comment,
+              c.reply_id,
+              c.reply_type,
+              c.date_inserted,
+              c.pic AS pic
+            FROM chat_log c
+            WHERE c.id = :id
+            LIMIT 1
+    ";
+  } else if($type == "task") {
+    $raw = "SELECT
+              m.id AS id,
+              m.department,
+              'task' AS type,
+              NULL AS dir_image,
+              CONCAT(
+                provider.username, 
+                ' assign ', 
+                receiver.username ,
+                ' to task ',
+                m.description
+              ) AS comment,
+              null AS reply_id,
+              null AS reply_type,
+              m.date_last_updated AS date_inserted,
+              m.pic AS pic
+            FROM transaction_maintenance m
+            LEFT JOIN user_info receiver ON m.receiver_employee_code = receiver.employee_code
+            LEFT JOIN user_info provider ON m.provider_employee_code = provider.employee_code
+            WHERE m.id = :id
+            LIMIT 1
+    ";
+
+  } else if($type == "request") {
+    $raw = "SELECT
+              r.id AS message_id,
+              '' AS department,
+              'request' AS type,
+              '' dir_image,
+              CONCAT(
+                'request ticket #', 
+                r.id,
+                ' has openend' 
+              ) AS comment,
+              null reply_id,	
+              null AS reply_type,
+              r.date_last_updated AS date_inserted,
+              r.pic AS pic
+            FROM transaction_villa_request r
+            LEFT JOIN transaction_villa rt ON r.transaction_id = rt.id
+            WHERE r.id = :id
+            LIMIT 1
+    ";
+
+  }
+
+  $query = $this->query($raw, [
+    ":id" => $filter["reply_id"]
+  ]);
+  return (array) $query->row();
+}
 //====================================================================
   public function get_chat_group($filter) {
     $this->db->select('m.department');

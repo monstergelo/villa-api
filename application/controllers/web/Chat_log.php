@@ -72,21 +72,48 @@ class Chat_log extends MY_Controller {
     }
   }
 //===================================================================================================
+  public function test() {
+    $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
+    $limit = $postData["limit"] ?? 20;
+    unset($postData["limit"]);
+    $this->_send_message(0, $postData, ["limit" =>  $limit]);
+  }
   private function _send_message($id, $postData, $custom_option = []) {
     $filter = $postData; $filter = filter_null($filter);
     $option = [
       "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
     ];
 
-    $list = $this->_list($filter, $option);
-    $message = array_map(function($item) {return [
-      "type" => $item["type"],
-      "task_id" => $item["task_id"],
-      "dir_image" => $item["dir_image"],
-      "comment" => $item["comment"],
-      "created_date" => $item["date_inserted"],
-      "sender" => $item["pic"] ?? 'guest',
-    ];}, $list);
+    $list = $this->model->getAll($filter, $option);  
+    $message = array_map(function($item) {
+      $reply = null;
+      if(!empty($item["reply_id"]) AND !empty($item["reply_type"])) {
+        $reply = $this->model->get_reply([
+          "reply_id" => $item["reply_id"],
+          "reply_type" => $item["reply_type"],
+        ]); 
+
+        $reply = [
+          "id" => $reply["id"],
+          "type" => $reply["type"],
+          "reply" => null,
+          "dir_image" => $reply["dir_image"],
+          "comment" => $reply["comment"],
+          "created_date" => $reply["date_inserted"],
+          "sender" => $reply["pic"] ?? 'guest',
+        ];
+      }
+      
+      return [
+        "id" => $item["id"],
+        "type" => $item["type"],
+        "dir_image" => $item["dir_image"],
+        "comment" => $item["comment"],
+        "created_date" => $item["date_inserted"],
+        "sender" => $item["pic"] ?? 'guest',
+        "reply" => $reply,
+      ];
+    }, $list);
     
     $grouped_message = array_reduce($message, function($obj, $curr) {
       static $group_date = null;
