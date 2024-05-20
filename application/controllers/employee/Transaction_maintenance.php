@@ -254,9 +254,9 @@ class Transaction_maintenance extends MY_Controller {
   public function _list($postData, $option) {
     $employee = $this->get_login_employee();
     
-    if(in_array(strtolower($employee["department"]), array_keys($this->restricted_role))){
-      $postData["category"] = $this->restricted_role[strtolower($employee["department"])];
-    }
+    // if(in_array(strtolower($employee["department"]), array_keys($this->restricted_role))){
+    //   $postData["category"] = $this->restricted_role[strtolower($employee["department"])];
+    // }
 
     $list = parent::_list($postData, $option);
     $list = array_map(function($item) {
