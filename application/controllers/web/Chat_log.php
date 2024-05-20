@@ -193,12 +193,12 @@ class Chat_log extends MY_Controller {
 
     if(in_array($employee["department"], $special_department)) {
       $chat_group = $this->ChatLogModel->get_chat_group([
-        "villa_code" => $employee["villa_code"]
+        // "villa_code" => $employee["villa_code"]
       ]);
     } else {
       $chat_group = $this->ChatLogModel->get_chat_group([
-        "department" => $this->restricted_role[strtolower($employee["department"])], 
-        "villa_code" => $employee["villa_code"]
+        // "department" => $this->restricted_role[strtolower($employee["department"])], 
+        // "villa_code" => $employee["villa_code"]
       ]);
     }
 

@@ -9,6 +9,8 @@ class ChatLogModel extends MY_Model {
     "maintenance_no",
     "dir_image",
     "comment",
+    "reply_id",
+    "reply_type",
   ];
 //====================================================================
   public function getAll($filter = [], $option = []) {
@@ -82,7 +84,7 @@ class ChatLogModel extends MY_Model {
     WHERE r.date_last_updated < :starting_date
     
     ORDER BY date_inserted DESC
-    LIMIT 20  
+    LIMIT :limit
     ", [
       ":department" => $filter["department"],
       ":villa_code" => $filter["villa_code"],
@@ -207,8 +209,8 @@ public function get_reply($filter) {
           c.maintenance_no
         FROM chat_log c
         LEFT JOIN transaction_maintenance m ON c.maintenance_no = m.transaction_no
-        WHERE c.department = 'housekeeping'
-        AND c.villa_code = 'v24030001'
+        WHERE c.department = ?
+        AND c.villa_code = ?
         GROUP BY c.department, c.villa_code, c.maintenance_no
       )
     ", [$department, $villa_code]);

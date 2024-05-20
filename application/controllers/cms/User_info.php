@@ -63,6 +63,17 @@ class User_info extends MY_Controller {
 
     return $result;
   }
+
+  public function current_login(){
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+
+    return $this->output
+    ->set_status_header(200)
+    ->set_content_type('application/json')
+    ->set_output(json_encode($employee,JSON_UNESCAPED_SLASHES));
+  }
 }
 
 //======================================================================

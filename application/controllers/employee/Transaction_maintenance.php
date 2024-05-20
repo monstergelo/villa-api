@@ -302,10 +302,10 @@ public function _personal_list($postData) {
     $start_day = strtotime($date);
     $start_day = date("Y-m-d", $start_day);
 
-    $postData["receiver_employee_code"] = $employee["employee_code"];
     $postData["check_in <"] = $end_day;
     $postData["check_out >"] = $start_day;
   }
+  $postData["receiver_employee_code"] = $employee["employee_code"];
 
   $list = $this->_list($postData, []);
   return $list;
