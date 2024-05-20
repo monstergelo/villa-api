@@ -15,6 +15,7 @@ class Transaction_maintenance extends MY_Controller {
     $this->load->model('UserInfoModel');
     $this->load->model('AclModel');
     $this->load->model('MaintenanceToDoModel');
+    $this->load->helper('function_helper');
     $this->model = $this->TransactionMaintenanceModel;
     $this->model_field = array_to_associative($this->model->field);
 
@@ -292,20 +293,41 @@ class Transaction_maintenance extends MY_Controller {
 //======================================================================================
 public function _personal_list($postData) {
   $employee = $this->get_login_employee();
-  $date = $postData["date"] ?? null;
-  unset($postData["date"]);
+  // $date = $postData["date"] ?? null;
+  // unset($postData["date"]);
 
-  if(!empty($date)) {
-    $end_day = strtotime($date. '+1 day -1 microsecond');
-    $end_day = date("Y-m-d H:i:s", $end_day);
+  // if(!empty($date)) {
+  //   $end_day = strtotime($date. '+1 day -1 microsecond');
+  //   $end_day = date("Y-m-d H:i:s", $end_day);
     
-    $start_day = strtotime($date);
-    $start_day = date("Y-m-d", $start_day);
+  //   $start_day = strtotime($date);
+  //   $start_day = date("Y-m-d", $start_day);
 
-    $postData["check_in <"] = $end_day;
-    $postData["check_out >"] = $start_day;
+  //   $postData["check_in <"] = $end_day;
+  //   $postData["check_out >"] = $start_day;
+  // }
+  $start_date = $postData["start_date"] ?? null;
+  unset($postData["start_date"]);
+  if(!empty($start_date)){
+    $postData["check_out >="] = $start_date;
   }
-  $postData["receiver_employee_code"] = $employee["employee_code"];
+
+  $end_date = $postData["end_date"] ?? null;
+  unset($postData["end_date"]);
+  if(!empty($start_date)){
+    $end_day = strtotime($end_date. '+1 day -1 microsecond');
+    $end_day = date("Y-m-d H:i:s", $end_day);
+    $postData["check_in <="] = $end_day;
+  }
+
+  if(strtolower($employee["department"]) == 'engineering' OR strtolower($employee["department"]) == 'housekeeping') {
+    $postData["receiver_employee_code"] = $employee["employee_code"];
+  } else {
+    if(in_array(strtolower($employee["department"]), array_keys($this->restricted_role))){
+      $postData["category"] = $this->restricted_role[strtolower($employee["department"])];
+    }
+  }
+  
 
   $list = $this->_list($postData, []);
   return $list;
@@ -315,6 +337,30 @@ public function personal_list() {
   $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     
   $result = $this->FunctionWrapper(array($this, "_personal_list"), [
+    "postData" => $postData,
+  ]);
+
+  return $result;
+}
+//======================================================================================
+public function _personal_monthly_list($postData) {
+  $year = $postData["year"] ?? date("Y");
+  $month = $postData["month"] ?? date("m");
+  $dates = get_dates($month, $year);
+
+  $list = [];
+  foreach ($dates as $key => $date) {
+    $current_list = $this->_personal_list(["date" => $date]);
+    $list[$date] = $current_list;
+  }
+
+  return $list;
+}
+
+public function personal_monthly_list() {
+  $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+  $result = $this->FunctionWrapper(array($this, "_personal_monthly_list"), [
     "postData" => $postData,
   ]);
 

@@ -186,4 +186,20 @@
       });
     }
   }
+
+  if ( ! function_exists('get_dates')) {
+    function get_dates($month,$year){
+      $numbers = array('1','2','3','4','5','6','7','8','9');
+      $datesArray = array();
+      $num_of_days = date('t',mktime (0,0,0,$month,1,$year));
+      for( $i=1; $i<= $num_of_days; $i++) {
+        if(in_array($i,$numbers)) $i = '0'.$i;
+      
+        //complete date in Y-m-d format
+        $datesArray[]= $year . "-". $month. "-". $i;
+      }
+      return $datesArray;
+    }
+  }
+
 ?>
