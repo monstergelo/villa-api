@@ -294,6 +294,7 @@ class Transaction_maintenance extends MY_Controller {
       "transaction_maintenance_to_do" => array_reduce($detail["transaction_maintenance_to_do"], function($result, $current) use($detail) {
         $key = $current["category"];
         $val = [
+          "id" => $current["id"],
           "position" => $current["position"],
           "description" => $current["description"],
           "feedback" => $current["feedback"],
