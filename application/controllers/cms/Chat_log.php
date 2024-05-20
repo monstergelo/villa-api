@@ -39,19 +39,27 @@ class Chat_log extends MY_Controller {
       ]
     ];
 
+    $this->restricted_role = [
+      "housekeeping" => "housekeeping",
+      "engineering" => "engineering",
+      "spv_housekeeping" => "housekeeping",
+      "spv_engineering" => "engineering",
+    ];
 	}
-
-  protected function authorize($apps_name = "") {
-    return true;
-  }
-
+//===================================================================================================
   protected function get_username() {
     try {
       $bearer = $this->input->get_request_header('Authorization');
       $token  = str_replace('Bearer ', '', $bearer);
 
-      $resultAPIToken = $this->ApiToken->authenticate($token);
-      $username = isset($resultAPIToken->pic) ? $resultAPIToken->username : "";
+      $resultAPIToken = $this->ApiToken->authenticate($token, 'web');
+      $username = '';
+      if (!empty($resultAPIToken)) {
+        $username = $resultAPIToken->pic;
+      } else {
+        $resultAPIToken = $this->ApiToken->authenticate($token);
+        $username = isset($resultAPIToken->pic) ? $resultAPIToken->username : "";
+      }
 
       return $username;
     } catch (Exception $e) {
@@ -64,21 +72,48 @@ class Chat_log extends MY_Controller {
     }
   }
 //===================================================================================================
+  public function test() {
+    $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
+    $limit = $postData["limit"] ?? 20;
+    unset($postData["limit"]);
+    $this->_send_message(0, $postData, ["limit" =>  $limit]);
+  }
   private function _send_message($id, $postData, $custom_option = []) {
     $filter = $postData; $filter = filter_null($filter);
     $option = [
-      "limit"    => !empty($custom_option["limit"]) ? $custom_option["limit"] : 20,
-    ]; 
+      "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
+    ];
 
-    $list = $this->_list($filter, $option);
-    $message = array_map(function($item) {return [
-      "type" => $item["type"],
-      "task_id" => $item["task_id"],
-      "dir_image" => $item["dir_image"],
-      "comment" => $item["comment"],
-      "created_date" => $item["date_inserted"],
-      "sender" => $item["pic"] ?? 'guest',
-    ];}, $list);
+    $list = $this->model->getAll($filter, $option);  
+    $message = array_map(function($item) {
+      $reply = null;
+      if(!empty($item["reply_id"]) AND !empty($item["reply_type"])) {
+        $reply = $this->model->get_reply([
+          "reply_id" => $item["reply_id"],
+          "reply_type" => $item["reply_type"],
+        ]); 
+
+        $reply = [
+          "id" => $reply["id"],
+          "type" => $reply["type"],
+          "reply" => null,
+          "dir_image" => $reply["dir_image"],
+          "comment" => $reply["comment"],
+          "created_date" => $reply["date_inserted"],
+          "sender" => $reply["pic"] ?? 'guest',
+        ];
+      }
+      
+      return [
+        "id" => $item["id"],
+        "type" => $item["type"],
+        "dir_image" => $item["dir_image"],
+        "comment" => $item["comment"],
+        "created_date" => $item["date_inserted"],
+        "sender" => $item["pic"] ?? 'guest',
+        "reply" => $reply,
+      ];
+    }, $list);
     
     $grouped_message = array_reduce($message, function($obj, $curr) {
       static $group_date = null;
@@ -128,7 +163,7 @@ class Chat_log extends MY_Controller {
 
     $this->_sse($postData);
   }
-  //===================================================================================================
+//===================================================================================================
   public function _list_maintenance() {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
@@ -149,7 +184,7 @@ class Chat_log extends MY_Controller {
 
     return $result;
   }
-  //===================================================================================================
+//===================================================================================================
   public function _list_group_chat() {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
@@ -158,20 +193,20 @@ class Chat_log extends MY_Controller {
 
     if(in_array($employee["department"], $special_department)) {
       $chat_group = $this->ChatLogModel->get_chat_group([
-        "villa_code" => $employee["villa_code"]
+        // "villa_code" => $employee["villa_code"]
       ]);
     } else {
       $chat_group = $this->ChatLogModel->get_chat_group([
-        "department" => $employee["department"], 
-        "villa_code" => $employee["villa_code"]
+        // "department" => $this->restricted_role[strtolower($employee["department"])], 
+        // "villa_code" => $employee["villa_code"]
       ]);
     }
 
     //add team-chat
     $chat_group[] = [
       "department" => "team",
-      "villa_code" => $employee["villa_code"],
-      "maintenance_no" => "1",
+      "villa_code" => "0",
+      "maintenance_no" => "0",
       "description" => "public chat"
     ];
     
@@ -197,7 +232,7 @@ class Chat_log extends MY_Controller {
 
     return $result;
   }
-  //===================================================================================================
+//===================================================================================================
   public function _create_group_chat($postData) {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
@@ -235,7 +270,7 @@ class Chat_log extends MY_Controller {
 
     return $result;
   }
-  //===================================================================================================
+//===================================================================================================
   public function _list_guest_chat() {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
@@ -256,7 +291,7 @@ class Chat_log extends MY_Controller {
 
     return $result;
   }
-  //===================================================================================================
+//===================================================================================================
   private function _send_message_guest($id, $postData, $custom_option = []) {
     $filter = $postData; $filter = filter_null($filter);
     $option = [
@@ -321,7 +356,7 @@ class Chat_log extends MY_Controller {
 
     $this->_sse_guest($postData);
   }
-  //===================================================================================================
+//===================================================================================================
   public function _create_guest_chat($postData) {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
