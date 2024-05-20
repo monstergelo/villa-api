@@ -33,7 +33,7 @@ class Transaction_maintenance extends MY_Controller {
       ],
       "status" => [
         "-1" => "cancelled",
-        "0" => "not yet",
+        "0" => "open",
         "1" => "handled",
         "2" => "done",
       ],
