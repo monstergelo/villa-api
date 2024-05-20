@@ -93,15 +93,31 @@ class Chat_log extends MY_Controller {
           "reply_type" => $item["reply_type"],
         ]); 
 
+        $additional_reply = [];
+        if($reply["type"] == 'task') {
+          $additional_reply["assigned_to"] = $reply["additional_data"] ?? '';
+          $parsed_data = explode(",", $reply["additional_data"]);
+          $additional_reply["assigned_to"] = $parsed_data[0] ?? '';
+          $additional_reply["priority"] = $parsed_data[1] === '2' ? 'high' : ($parsed_data[1] === '1' ? 'normal' : 'low');
+        } 
+
         $reply = [
           "id" => $reply["id"],
           "type" => $reply["type"],
-          "reply" => null,
           "dir_image" => $reply["dir_image"],
           "comment" => $reply["comment"],
           "created_date" => $reply["date_inserted"],
           "sender" => $reply["pic"] ?? 'guest',
+          "additional_data" => $additional_reply,
+          "reply" => null,
         ];
+      }
+
+      $additional_data = [];
+      if($item["type"] == 'task') {
+        $parsed_data = explode(",", $item["additional_data"]);
+        $additional_data["assigned_to"] = $parsed_data[0] ?? '';
+        $additional_data["priority"] = $parsed_data[1] === '2' ? 'high' : ($parsed_data[1] === '1' ? 'normal' : 'low');
       }
       
       return [
@@ -111,6 +127,7 @@ class Chat_log extends MY_Controller {
         "comment" => $item["comment"],
         "created_date" => $item["date_inserted"],
         "sender" => $item["pic"] ?? 'guest',
+        "additional_data" => $additional_data,
         "reply" => $reply,
       ];
     }, $list);
@@ -136,7 +153,7 @@ class Chat_log extends MY_Controller {
     }, []);
     
     echo "id: " . $id . PHP_EOL;
-    echo "data: " . json_encode($grouped_message) . PHP_EOL;
+    echo "data: " . json_encode($grouped_message) . PHP_EOL;;
     echo PHP_EOL;
     ob_flush();
     flush();
@@ -205,8 +222,8 @@ class Chat_log extends MY_Controller {
     //add team-chat
     $chat_group[] = [
       "department" => "team",
-      "villa_code" => "0",
-      "maintenance_no" => "0",
+      "villa_code" => "1",
+      "maintenance_no" => "1",
       "description" => "public chat"
     ];
     

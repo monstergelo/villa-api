@@ -24,7 +24,8 @@ class ChatLogModel extends MY_Model {
       c.reply_id,
       c.reply_type,
       c.date_inserted,
-      c.pic AS pic
+      c.pic AS pic,
+      '' AS additional_data
     FROM chat_log c
     WHERE c.department = :department
     AND c.villa_code = :villa_code
@@ -48,19 +49,24 @@ class ChatLogModel extends MY_Model {
       null AS reply_id,
       null AS reply_type,
       m.date_last_updated AS date_inserted,
-      m.pic AS pic
+      m.pic AS pic,
+      CONCAT(
+        m.receiver_employee_code,
+        ',',
+        m.priority
+      ) AS additional_data
     FROM transaction_maintenance m
     LEFT JOIN user_info receiver ON m.receiver_employee_code = receiver.employee_code
     LEFT JOIN user_info provider ON m.provider_employee_code = provider.employee_code
-    WHERE m.department = :department
+    WHERE (m.department = :department OR :department = 'team')
     AND m.date_last_updated < :starting_date
     AND (
       m.villa_code = :villa_code
-      OR m.villa_code = 0
+      OR :villa_code = '1'
     ) 
     AND (
       m.transaction_no = :maintenance_no
-      OR m.transaction_no = 0
+      OR :maintenance_no = '1'
     )
     
     UNION ALL
@@ -78,10 +84,12 @@ class ChatLogModel extends MY_Model {
       null reply_id,	
       null AS reply_type,
       r.date_last_updated AS date_inserted,
-      r.pic AS pic
+      r.pic AS pic,
+      '' AS additional_data
     FROM transaction_villa_request r
     LEFT JOIN transaction_villa rt ON r.transaction_id = rt.id
     WHERE r.date_last_updated < :starting_date
+    AND :department = 'team'
     
     ORDER BY date_inserted DESC
     LIMIT :limit
