@@ -202,4 +202,22 @@
     }
   }
 
+  if( ! function_exists('local_time')) {
+    function local_time($datestring) {
+      $dt = new DateTime($datestring);
+      $dt->setTimezone(new DateTimeZone('Asia/Jakarta'));
+      
+      return $dt->format('Y-m-d H:i:s');
+    }
+  }
+
+  if( ! function_exists('server_time')) {
+    function server_time($datestring) {
+      $dt = new DateTime($datestring, new DateTimeZone('Asia/Jakarta'));
+      $dt->setTimezone(new DateTimeZone('GMT'));
+      
+      return $dt->format('Y-m-d H:i:s');
+    }
+  }
+
 ?>

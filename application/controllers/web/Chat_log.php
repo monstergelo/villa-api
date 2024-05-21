@@ -11,6 +11,7 @@ class Chat_log extends MY_Controller {
     $this->load->model('TransactionVillaGuestChatLogModel'); 
     $this->load->model('TransactionVillaModel'); 
     $this->load->model('ApiToken'); 
+    $this->load->helper('function_helper');
     $this->model = $this->ChatLogModel;
 
     $this->relation = [
@@ -80,6 +81,9 @@ class Chat_log extends MY_Controller {
   }
   private function _send_message($id, $postData, $custom_option = []) {
     $filter = $postData; $filter = filter_null($filter);
+    if(!empty($filter["starting_date"])) {
+      $filter["starting_date"] = server_time($filter["starting_date"]);
+    }
     $option = [
       "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
     ];
@@ -106,7 +110,7 @@ class Chat_log extends MY_Controller {
           "type" => $reply["type"],
           "dir_image" => $reply["dir_image"],
           "comment" => $reply["comment"],
-          "created_date" => $reply["date_inserted"],
+          "created_date" => local_time($reply["date_inserted"]),
           "sender" => $reply["pic"] ?? 'guest',
           "additional_data" => $additional_reply,
           "reply" => null,
@@ -125,7 +129,7 @@ class Chat_log extends MY_Controller {
         "type" => $item["type"],
         "dir_image" => $item["dir_image"],
         "comment" => $item["comment"],
-        "created_date" => $item["date_inserted"],
+        "created_date" => local_time($item["date_inserted"]),
         "sender" => $item["pic"] ?? 'guest',
         "additional_data" => $additional_data,
         "reply" => $reply,
@@ -136,7 +140,7 @@ class Chat_log extends MY_Controller {
       static $group_date = null;
       static $j = 0;
 
-      $current_date = strtotime($curr["created_date"]);
+      $current_date = strtotime(local_time($curr["created_date"]));
       $current_date = date( 'Y-m-d', $current_date ); 
       if($group_date == $current_date) {
         $obj[$j-1]["message"][] = $curr;
@@ -321,7 +325,7 @@ class Chat_log extends MY_Controller {
     $message = array_map(function($item) {return [
       "dir_image" => $item["dir_image"],
       "comment" => $item["comment"],
-      "created_date" => $item["date_inserted"],
+      "created_date" => local_time($item["date_inserted"]),
       "sender" => $item["pic"] ?? 'guest',
     ];}, $list);
 
@@ -329,7 +333,7 @@ class Chat_log extends MY_Controller {
       static $group_date = null;
       static $i = 0;
 
-      $current_date = strtotime($curr["created_date"]);
+      $current_date = strtotime(local_time($curr["created_date"]));
       $current_date = date( 'Y-m-d', $current_date ); 
       if($group_date == $current_date) {
         $obj[$i-1]["message"][] = $curr;
