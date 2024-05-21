@@ -129,7 +129,6 @@ class Transaction_maintenance extends MY_Controller {
         "title" => null,
         "description" => null,
         "provider_employee_code" => null,
-        "receiver_employee_code" => null,
         "cost" => null,
         "status" => null,
       ],
