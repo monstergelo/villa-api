@@ -51,7 +51,7 @@ class ChatLogModel extends MY_Model {
       m.date_last_updated AS date_inserted,
       m.pic AS pic,
       CONCAT(
-        receiver.employee_name,
+        receiver.username,
         ',',
         m.priority,
         ',',
