@@ -190,7 +190,7 @@ class Transaction_maintenance extends MY_Controller {
     $postData["provider_employee_code"] = $employee["employee_code"];
     $postData["villa_name"] = $villa["name"];
     $postData["requestor_name"] = "";
-    $postData["department"] = "";
+    $postData["department"] = $postData["category"];
     $postData["repeat_type"] = "";
     $postData["cost"] = "0";
     $postData["transaction_maintenance_to_do"] = array_map(function($item) {
