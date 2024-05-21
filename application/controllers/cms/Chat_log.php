@@ -97,15 +97,31 @@ class Chat_log extends MY_Controller {
           "reply_type" => $item["reply_type"],
         ]); 
 
+        $additional_reply = [];
+        if($reply["type"] == 'task') {
+          $additional_reply["assigned_to"] = $reply["additional_data"] ?? '';
+          $parsed_data = explode(",", $reply["additional_data"]);
+          $additional_reply["assigned_to"] = $parsed_data[0] ?? '';
+          $additional_reply["priority"] = $parsed_data[1] === '2' ? 'high' : ($parsed_data[1] === '1' ? 'normal' : 'low');
+        } 
+
         $reply = [
           "id" => $reply["id"],
           "type" => $reply["type"],
-          "reply" => null,
           "dir_image" => $reply["dir_image"],
           "comment" => $reply["comment"],
           "created_date" => local_time($reply["date_inserted"]),
           "sender" => $reply["pic"] ?? 'guest',
+          "additional_data" => $additional_reply,
+          "reply" => null,
         ];
+      }
+
+      $additional_data = [];
+      if($item["type"] == 'task') {
+        $parsed_data = explode(",", $item["additional_data"]);
+        $additional_data["assigned_to"] = $parsed_data[0] ?? '';
+        $additional_data["priority"] = $parsed_data[1] === '2' ? 'high' : ($parsed_data[1] === '1' ? 'normal' : 'low');
       }
       
       return [
@@ -115,6 +131,7 @@ class Chat_log extends MY_Controller {
         "comment" => $item["comment"],
         "created_date" => local_time($item["date_inserted"]),
         "sender" => $item["pic"] ?? 'guest',
+        "additional_data" => (object) $additional_data,
         "reply" => $reply,
       ];
     }, $list);
@@ -140,7 +157,7 @@ class Chat_log extends MY_Controller {
     }, []);
     
     echo "id: " . $id . PHP_EOL;
-    echo "data: " . json_encode($grouped_message) . PHP_EOL;
+    echo "data: " . json_encode($grouped_message) . PHP_EOL;;
     echo PHP_EOL;
     ob_flush();
     flush();
@@ -201,7 +218,7 @@ class Chat_log extends MY_Controller {
       ]);
     } else {
       $chat_group = $this->ChatLogModel->get_chat_group([
-        // "department" => $this->restricted_role[strtolower($employee["department"])], 
+        "department" => $this->restricted_role[strtolower($employee["department"])], 
         // "villa_code" => $employee["villa_code"]
       ]);
     }
@@ -209,8 +226,8 @@ class Chat_log extends MY_Controller {
     //add team-chat
     $chat_group[] = [
       "department" => "team",
-      "villa_code" => "0",
-      "maintenance_no" => "0",
+      "villa_code" => "1",
+      "maintenance_no" => "1",
       "description" => "public chat"
     ];
     
@@ -296,21 +313,53 @@ class Chat_log extends MY_Controller {
     return $result;
   }
 //===================================================================================================
+  public function test_guest() {
+    $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
+    $limit = $postData["limit"] ?? 20;
+    unset($postData["limit"]);
+    $this->_send_message_guest(0, $postData, ["limit" =>  $limit]);
+  }
   private function _send_message_guest($id, $postData, $custom_option = []) {
     $filter = $postData; $filter = filter_null($filter);
+    if(!empty($filter["starting_date"])) {
+      $filter["starting_date"] = server_time($filter["starting_date"]);
+    }
     $option = [
       "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
-      "order_by" => "date_inserted",
-      "order"    => "DESC"
     ];
 
-    $list = $this->TransactionVillaGuestChatLogModel->getAll($filter, $option);
-    $message = array_map(function($item) {return [
-      "dir_image" => $item["dir_image"],
-      "comment" => $item["comment"],
-      "created_date" => local_time($item["date_inserted"]),
-      "sender" => $item["pic"] ?? 'guest',
-    ];}, $list);
+    $list = $this->TransactionVillaGuestChatLogModel->getAll($filter, $option);  
+    $message = array_map(function($item) {
+      $reply = null;
+      if(!empty($item["reply_id"]) AND !empty($item["reply_type"])) {
+        $reply = $this->TransactionVillaGuestChatLogModel->get_reply([
+          "reply_id" => $item["reply_id"],
+          "reply_type" => $item["reply_type"],
+        ]); 
+
+        $reply = [
+          "id" => $reply["id"],
+          "type" => $reply["type"],
+          "dir_image" => $reply["dir_image"],
+          "comment" => $reply["comment"],
+          "created_date" => local_time($reply["date_inserted"]),
+          "sender" => $reply["pic"] ?? 'guest',
+          "additional_data" => (object) [],
+          "reply" => null,
+        ];
+      }
+      
+      return [
+        "id" => $item["id"],
+        "type" => $item["type"],
+        "dir_image" => $item["dir_image"],
+        "comment" => $item["comment"],
+        "created_date" => local_time($item["date_inserted"]),
+        "sender" => $item["pic"] ?? 'guest',
+        "additional_data" => (object) [],
+        "reply" => $reply,
+      ];
+    }, $list);
 
     $grouped_message = array_reduce($message, function($obj, $curr) {
       static $group_date = null;
