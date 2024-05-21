@@ -8,7 +8,6 @@ class TransactionBookingModel extends MY_Model {
     "transaction_no",
     "guest_email",
     "guest_name",
-    "guest_phone_number",
     "villa_code",
     "villa_name",
     "room_no",

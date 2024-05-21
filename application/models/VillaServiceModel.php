@@ -7,6 +7,7 @@ class VillaServiceModel extends MY_Model {
     "parent_id",
     "group_service_code",
     "service_code",
+    "name",
     "price",
     "unit",
     "status",
