@@ -51,9 +51,11 @@ class ChatLogModel extends MY_Model {
       m.date_last_updated AS date_inserted,
       m.pic AS pic,
       CONCAT(
-        m.receiver_employee_code,
+        receiver.employee_name,
         ',',
-        m.priority
+        m.priority,
+        ',',
+        m.receiver_employee_code
       ) AS additional_data
     FROM transaction_maintenance m
     LEFT JOIN user_info receiver ON m.receiver_employee_code = receiver.employee_code
