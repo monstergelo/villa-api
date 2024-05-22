@@ -13,6 +13,12 @@ class Villa extends MY_Controller {
     $this->load->model('VillaFacilityModel');
     $this->load->model('VillaBannerModel');
     $this->load->model('VillaFaqModel');
+    $this->load->model('VillaImageModel');
+    $this->load->model('VillaFloorPlanModel');
+    $this->load->model('VillaFloorPlanRoomModel');
+    $this->load->model('VillaServiceModel');
+    $this->load->model('VillaLocationModel');
+    $this->load->model('GroupServiceModel');
     $this->name = "villa";
     $this->model = $this->VillaModel;
 
@@ -79,6 +85,63 @@ class Villa extends MY_Controller {
         "relation" => [],
         "cascade_delete" => false,
       ],
+      [
+        "name"  => "villa_location",
+        "model" => $this->VillaLocationModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_service",
+        "model" => $this->VillaServiceModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [
+          [
+            "name"  => "group_service",
+            "model" => $this->GroupServiceModel,
+            "type"  => "single",
+            "from"  => "code",
+            "to"    => "group_service_code",
+            "relation" => [],
+            "cascade_delete" => false,
+          ],
+        ],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_floor_plan",
+        "model" => $this->VillaFloorPlanModel,
+        "type"  => "many",
+        "from"  => "villa_id",
+        "to"    => "id",
+        "relation" => [
+          [
+            "name"  => "villa_floor_plan_room",
+            "model" => $this->VillaFloorPlanRoomModel,
+            "type"  => "many",
+            "from"  => "floor_plan_id",
+            "to"    => "id",
+            "relation" => [
+              [
+                "name"  => "villa_image",
+                "model" => $this->VillaImageModel,
+                "type"  => "single",
+                "from"  => ["parent_id", "floor_plan_room"],
+                "to"    => ["villa_id", "room_name"],
+                "relation" => [],
+                "cascade_delete" => false,
+              ]
+            ],
+            "cascade_delete" => false,
+          ]
+        ],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->file = [
@@ -116,6 +179,9 @@ class Villa extends MY_Controller {
         "villa_facility" => null,
         "villa_banner" => null,
         "villa_faq" => null,
+        "villa_floor_plan" => null,
+        "villa_service" => null,
+        "villa_location" => null,
       ]
     ];
 	}
