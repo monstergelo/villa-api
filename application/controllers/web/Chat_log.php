@@ -231,28 +231,57 @@ class Chat_log extends MY_Controller {
       "maintenance_no" => "1",
       "description" => "public chat"
     ];
+
+    foreach ($chat_group as $key => $value) {
+      $latest_message = $this->ChatLogModel->getAll([
+        "department" => $value["department"],
+        "villa_code" => $value["villa_code"],
+        "maintenance_no" => $value["maintenance_no"],
+      ], [
+        "limit" => 1,
+      ]);
+
+      $chat_group[$key]['latest_message'] = $latest_message[0]["comment"] ?? null;
+    }
     
     return $chat_group;
   }
 
   public function list_group_chat() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
-    // $limit = $postData["limit"] ?? 0; unset($postData["limit"] );
-    // $offset = $postData["offset"] ?? 0; unset($postData["offset"] );
-    // $order = $postData["order"] ?? null; unset($postData["order"] );
-    // $order_by = $postData["order_by"] ?? null; unset($postData["order_by"] );
     
     $result = $this->FunctionWrapper(array($this, "_list_group_chat"), [
       "postData" => $postData,
-      "option" => [
-        // "limit" => $limit,
-        // "offset" => $offset,
-        // "order" => $order,
-        // "order_by" => $order_by,
-      ]
+      "option" => []
     ]);
 
     return $result;
+  }
+
+  public function _sse_group_chat($postData) {
+    header('Content-Type: text/event-stream');
+    header('Cache-Control: no-cache');
+    header('Connection: keep-alive');
+    set_time_limit(0);
+
+    $i = 0;
+    while(true) {
+      $data = $this->_list_group_chat();
+
+      echo "id: " . $i . PHP_EOL;
+      echo "data: " . json_encode($data) . PHP_EOL;
+      echo PHP_EOL;
+      ob_flush();
+      flush();
+
+      $i++;
+      sleep(3);
+    }
+  }
+  public function sse_group_chat() {
+    $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
+
+    $this->_sse_group_chat($postData);
   }
 //===================================================================================================
   public function _create_group_chat($postData) {
