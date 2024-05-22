@@ -92,6 +92,7 @@ class Chat_log extends MY_Controller {
     $message = array_map(function($item) {
       $reply = null;
       if(!empty($item["reply_id"]) AND !empty($item["reply_type"])) {
+        
         $reply = $this->model->get_reply([
           "reply_id" => $item["reply_id"],
           "reply_type" => $item["reply_type"],

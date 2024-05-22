@@ -37,17 +37,31 @@ class ChatLogModel extends MY_Model {
     SELECT
       m.id AS id,
       m.department,
-      'task' AS type,
+
+      CASE 
+        WHEN l.command_code = 'CHAT_LOG_REQUEST_ASSIGN' THEN 'task' 
+        WHEN l.command_code = 'CHAT_LOG_REQUEST_CREATE' THEN 'request'
+      END AS type,
+
       NULL AS dir_image,
-      CONCAT(
-        provider.username, 
-        ' assign ', 
-        receiver.username ,
-        ' to task ',
-        m.description
-      ) AS comment,
-      null AS reply_id,
-      null AS reply_type,
+
+      CASE 
+        WHEN l.command_code = 'CHAT_LOG_REQUEST_ASSIGN' THEN CONCAT(
+            provider.username, 
+            ' assign ', 
+            receiver.username ,
+            ' to task ',
+            m.description
+          )
+        WHEN l.command_code = 'CHAT_LOG_REQUEST_CREATE' THEN CONCAT(
+              'request ticket #', 
+              m.id,
+              ' has openend' 
+            )
+      END AS comment,
+
+      '' AS reply_id,
+      '' AS reply_type,
       m.date_last_updated AS date_inserted,
       m.pic AS pic,
       CONCAT(
@@ -57,10 +71,15 @@ class ChatLogModel extends MY_Model {
         ',',
         m.receiver_employee_code
       ) AS additional_data
-    FROM transaction_maintenance m
+    FROM user_log l
+    JOIN transaction_maintenance m ON m.id = l.ref_id
     LEFT JOIN user_info receiver ON m.receiver_employee_code = receiver.employee_code
     LEFT JOIN user_info provider ON m.provider_employee_code = provider.employee_code
     WHERE (m.department = :department OR :department = 'team')
+    AND (
+      l.command_code = 'CHAT_LOG_REQUEST_ASSIGN'
+      OR l.command_code = 'CHAT_LOG_REQUEST_CREATE'
+    )
     AND m.date_last_updated < :starting_date
     AND (
       m.villa_code = :villa_code
@@ -70,28 +89,6 @@ class ChatLogModel extends MY_Model {
       m.transaction_no = :maintenance_no
       OR :maintenance_no = '1'
     )
-    
-    UNION ALL
-    
-    SELECT
-      r.id AS message_id,
-      '' AS department,
-      'request' AS type,
-      '' dir_image,
-      CONCAT(
-        'request ticket #', 
-        r.id,
-        ' has openend' 
-      ) AS comment,
-      null reply_id,	
-      null AS reply_type,
-      r.date_last_updated AS date_inserted,
-      r.pic AS pic,
-      '' AS additional_data
-    FROM transaction_villa_request r
-    LEFT JOIN transaction_villa rt ON r.transaction_id = rt.id
-    WHERE r.date_last_updated < :starting_date
-    AND :department = 'team'
     
     ORDER BY date_inserted DESC
     LIMIT :limit
@@ -161,22 +158,23 @@ public function get_reply($filter) {
 
   } else if($type == "request") {
     $raw = "SELECT
-              r.id AS message_id,
+              m.id AS id,
               '' AS department,
               'request' AS type,
               '' dir_image,
               CONCAT(
                 'request ticket #', 
-                r.id,
+                m.id,
                 ' has openend' 
               ) AS comment,
               null reply_id,	
               null AS reply_type,
-              r.date_last_updated AS date_inserted,
-              r.pic AS pic
-            FROM transaction_villa_request r
-            LEFT JOIN transaction_villa rt ON r.transaction_id = rt.id
-            WHERE r.id = :id
+              m.date_last_updated AS date_inserted,
+              m.pic AS pic
+              FROM transaction_maintenance m
+            LEFT JOIN user_info receiver ON m.receiver_employee_code = receiver.employee_code
+            LEFT JOIN user_info provider ON m.provider_employee_code = provider.employee_code
+            WHERE m.id = :id
             LIMIT 1
     ";
 

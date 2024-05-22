@@ -12,6 +12,13 @@ class MY_Controller extends CI_Controller {
     $this->load->helper('function_helper');
     $this->load->model('ApiToken');
     $this->load->model('ApiUserAuthentication');
+    $this->load->model('UserLogModel');
+
+    $this->log_methods = [
+      "create",
+      "update",
+      "delete"
+    ];
   }
 
   protected function authorize($apps_name = "") {
@@ -158,8 +165,10 @@ class MY_Controller extends CI_Controller {
     if ($this->input->method() == 'post') {
 			try {
 				if ($this->authorize() and $this->checkPrivilege("booking", "WRITE")) {
-          $result = call_user_func_array($callback, $props);
+          $log_data = $props["postData"]["log_data"] ?? [];
+          unset($props["postData"]["log_data"]);
 
+          $result = call_user_func_array($callback, $props);
           $res = [
             'status' => 1,
             'data' => isset($result["data"]) ? $result["data"] : $result,
@@ -170,6 +179,26 @@ class MY_Controller extends CI_Controller {
               $res = $res + [$key => $value];
             }
           }
+          
+          //insert log
+          if(in_array($callback[0]->router->method, $this->log_methods)) {
+            $bearer = $this->input->get_request_header('Authorization');
+            $token  = str_replace('Bearer ', '', $bearer);
+            $user = $this->ApiToken->get_employee_info($token);
+            $log = [
+              "command_code"  => $log_data["command_code"]  ?? "",
+              "user_ip"       => $log_data["user_ip"]       ?? get_client_ip(),
+              "user_id"       => $log_data["user_id"]       ?? $user["employee_id"],
+              "username"      => $log_data["username"]      ?? $user["username"],
+              "endpoint"      => $log_data["endpoint"]      ?? $callback[0]->router->uri->uri_string,
+              "request_body"  => $log_data["request_body"]  ?? json_encode($props),
+              "description"   => $log_data["description"]   ?? "",
+              "ref_table"     => $log_data["ref_table"]     ?? "",
+              "ref_id"        => $log_data["ref_id"]        ?? ($props["postData"]["id"] ?? $result),
+            ];
+            $logging = $this->UserLogModel->insert($log);
+          }
+          
       
           return $this->output
             ->set_status_header(202)
@@ -422,6 +451,7 @@ class MY_Controller extends CI_Controller {
     $data = fill_array_keys($postData, $this->params["create"] ?? $model_field, ["id", "pic"]); 
     $data = filter_array($data); 
     $data = filter_null($data);  
+
     $transactionId = $this->model->update($data, $data["id"]);
     $updatedData = $this->model->getOne(["id" => $data["id"]]);
 

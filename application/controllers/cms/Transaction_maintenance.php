@@ -118,20 +118,6 @@ class Transaction_maintenance extends MY_Controller {
     ];
 
     $this->params = [
-      "create" => [
-        "transaction_date" => null,
-        "transaction_no" => null,
-        "villa_code" => null,
-        "villa_name" => null,
-        "type" => null,
-        "category" => null,
-        "priority" => null,
-        "title" => null,
-        "description" => null,
-        "provider_employee_code" => null,
-        "cost" => null,
-        "status" => null,
-      ],
       "list" => [
         "villa" => null,
         "transaction_date" => null,
@@ -205,6 +191,18 @@ class Transaction_maintenance extends MY_Controller {
 
     return parent::_create($postData);
   }
+
+  public function create() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $postData["log_data"] = [
+      "command_code" => "CHAT_LOG_REQUEST_CREATE",
+      "description" => "request ticket #",
+      "ref_table" => "transaction_maintenance",
+    ];
+    $_POST = $postData;
+
+    return parent::create();
+  }
 //======================================================================================
   public function _update($postData) {
     if(empty($postData["id"])) {
@@ -232,6 +230,20 @@ class Transaction_maintenance extends MY_Controller {
     }
 
     return parent::_update($postData);
+  }
+
+  public function update() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    if(!empty($postData["receiver_employee_code"])) {
+      $postData["log_data"] = [
+        "command_code" => "CHAT_LOG_REQUEST_ASSIGN",
+        "description" => "assign task",
+        "ref_table" => "transaction_maintenance",
+      ];
+      $_POST = $postData;
+    }
+  
+    return parent::update();
   }
 //======================================================================================
   public function _list($postData, $option) {
