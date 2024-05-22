@@ -268,6 +268,10 @@ class Transaction_maintenance extends MY_Controller {
 //======================================================================================
   public function _detail($postData) {
     $detail = parent::_detail($postData);
+    if(empty($detail)) {
+      throw new Exception("transaction maintenance not found");
+    }
+
     $detail = [
       "id" => $detail["id"],
       "transaction_no" => $detail["transaction_no"],
