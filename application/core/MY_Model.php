@@ -80,6 +80,11 @@ class MY_Model extends CI_Model{
     return $this->db->insert_id();
   }
   //=========================================================================================
+  public function insert_empty($data) {
+    $query = $this->db->insert($this->tablename , []);
+    return $this->db->insert_id();
+  }
+  //=========================================================================================
   public function insert_batch($data) {
     $query = $this->db->insert_batch($this->tablename, $data, "id");
 

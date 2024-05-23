@@ -331,6 +331,29 @@ class MY_Controller extends CI_Controller {
 
     return $result;
   }
+  //=============================================================================
+  public function _create_empty()
+	{
+    $postData['pic'] = $this->get_username();
+    $model_field = array_to_associative($this->model->field);
+
+    // insert data
+    $data = fill_array_keys($postData, $model_field, ["pic"]);
+    $data = filter_array($data);
+    $insertId = $this->model->insert($data);
+
+    if(empty($insertId)) {
+      throw new Exception("Insert failed");
+    }
+
+    return $insertId;
+	}
+  public function create_empty(){
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $result = $this->FunctionWrapper(array($this, "_create_empty"), []);
+
+    return $result;
+  }
 	//=============================================================================
   public function _relation_list($relation, $entity) 
   {
