@@ -332,7 +332,7 @@ class MY_Controller extends CI_Controller {
     return $result;
   }
   //=============================================================================
-  public function _create_empty()
+  public function _create_empty($postData)
 	{
     $postData['pic'] = $this->get_username();
     $model_field = array_to_associative($this->model->field);
@@ -350,7 +350,10 @@ class MY_Controller extends CI_Controller {
 	}
   public function create_empty(){
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
-    $result = $this->FunctionWrapper(array($this, "_create_empty"), []);
+    
+    $result = $this->FunctionWrapper(array($this, "_create_empty"), [
+      "postData" => $postData
+    ]);
 
     return $result;
   }

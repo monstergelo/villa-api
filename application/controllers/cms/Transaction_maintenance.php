@@ -163,6 +163,13 @@ class Transaction_maintenance extends MY_Controller {
     ];
 	}
 //======================================================================================
+  public function _create_empty($postData) {
+    $code = $this->_generate_code("m", "transaction_no");
+    $postData["transaction_no"] = $code;
+
+    return parent::_create_empty($postData);
+  }
+//======================================================================================
   public function _create($postData) {
     $code = $this->_generate_code("m", "transaction_no");
     $bearer = $this->input->get_request_header('Authorization');
