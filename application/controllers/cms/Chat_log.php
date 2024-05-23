@@ -241,6 +241,7 @@ class Chat_log extends MY_Controller {
       ]);
 
       $chat_group[$key]['latest_message'] = $latest_message[0]["comment"] ?? null;
+      $chat_group[$key]['sender'] = $latest_message[0]["pic"] ?? null;
     }
     
     return $chat_group;
