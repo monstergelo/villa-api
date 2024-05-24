@@ -152,7 +152,7 @@ class Transaction_booking extends MY_Controller {
     $list = parent::_list($postData, $option);
     $list = array_map(function($item) {
       $item["status_string"] = $this->mapping["status"][$item["status"]];
-      $item["guest_phone_number"] = $item["transaction_villa"]["guest_phone_number"];
+      $item["guest_phone_number"] = $item["transaction_villa"]["guest_phone_number"] ?? "";
       unset($item["transaction_villa"]);
       
       return $item;
