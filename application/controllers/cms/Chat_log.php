@@ -7,6 +7,7 @@ class Chat_log extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('ChatLogModel'); 
+    $this->load->model('ChatReadLogModel'); 
     $this->load->model('TransactionMaintenanceModel');
     $this->load->model('TransactionVillaGuestChatLogModel'); 
     $this->load->model('TransactionVillaModel'); 
@@ -88,10 +89,19 @@ class Chat_log extends MY_Controller {
       "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
     ];
 
+    $this->ChatReadLogModel->log_read(
+      $postData["department"], 
+      $postData["villa_code"], 
+      $postData["maintenance_no"], 
+      $this->get_username(), 
+      empty($postData["starting_date"]) ? date("Y-m-d H:i:s") : $postData["starting_date"]
+    );
+
     $list = $this->model->getAll($filter, $option);  
     $message = array_map(function($item) {
       $reply = null;
       if(!empty($item["reply_id"]) AND !empty($item["reply_type"])) {
+        
         $reply = $this->model->get_reply([
           "reply_id" => $item["reply_id"],
           "reply_type" => $item["reply_type"],
@@ -140,7 +150,7 @@ class Chat_log extends MY_Controller {
       static $group_date = null;
       static $j = 0;
 
-      $current_date = strtotime(local_time($curr["created_date"]));
+      $current_date = strtotime($curr["created_date"]); 
       $current_date = date( 'Y-m-d', $current_date ); 
       if($group_date == $current_date) {
         $obj[$j-1]["message"][] = $curr;
@@ -185,27 +195,6 @@ class Chat_log extends MY_Controller {
     $this->_sse($postData);
   }
 //===================================================================================================
-  public function _list_maintenance() {
-    $bearer = $this->input->get_request_header('Authorization');
-    $token  = str_replace('Bearer ', '', $bearer);
-
-    $employee = $this->ApiToken->get_employee_info($token);
-    $maintenance = $this->model->get_maintenance($employee["department"], $employee["villa_code"]); 
-
-    return $maintenance;
-  }
-
-  public function list_maintenance() {
-    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
-    
-    $result = $this->FunctionWrapper(array($this, "_list_maintenance"), [
-      "postData" => $postData,
-      "option" => []
-    ]);
-
-    return $result;
-  }
-//===================================================================================================
   public function _list_group_chat() {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
@@ -232,17 +221,34 @@ class Chat_log extends MY_Controller {
     ];
 
     foreach ($chat_group as $key => $value) {
+      $last_read = $this->ChatReadLogModel->getOne([
+        "department" => $value["department"],
+        "villa_code" => $value["villa_code"],
+        "maintenance_no" => $value["maintenance_no"],
+        "pic" => $this->get_username(),
+      ]);
       $latest_message = $this->ChatLogModel->getAll([
         "department" => $value["department"],
         "villa_code" => $value["villa_code"],
         "maintenance_no" => $value["maintenance_no"],
       ], [
-        "limit" => 1,
+        "limit" => 20,
       ]);
+
+      $unread_count = empty($last_read) ? count($latest_message) : array_reduce($latest_message, function($total, $curr) use($last_read) {
+        if(strtotime($curr["date_inserted"]) > strtotime($last_read["date_last_read"])) {
+          return $total + 1;
+        } else {
+          return $total;
+        }
+      }, 0);
+
+      $unread_count = $unread_count >= 20 ? '20+' : strval($unread_count);
 
       $chat_group[$key]['latest_message'] = $latest_message[0]["comment"] ?? null;
       $chat_group[$key]['sender'] = $latest_message[0]["pic"] ?? null;
       $chat_group[$key]['latest_date'] = $latest_message[0]["date_inserted"] ?? null;
+      $chat_group[$key]['unread_count'] = $unread_count;
     }
     
     return $chat_group;
@@ -285,50 +291,39 @@ class Chat_log extends MY_Controller {
     $this->_sse_group_chat($postData);
   }
 //===================================================================================================
-  public function _create_group_chat($postData) {
-    $bearer = $this->input->get_request_header('Authorization');
-    $token  = str_replace('Bearer ', '', $bearer);
-    $employee = $this->ApiToken->get_employee_info($token);
-
-    $check_exist = $this->model->getOne([
-      "department" => $employee["department"],
-      "villa_code" => $employee["villa_code"],
-      "maintenance_no" => $postData["maintenance_no"],
-    ]);
-    if(!empty($check_exist)) {
-      return 'already exist';
-    }
-
-    $group_chat = [
-      "department" => $employee["department"],
-      "villa_code" => $employee["villa_code"],
-      "maintenance_no" => $postData["maintenance_no"],
-      "comment" => "",
-      "dir_image" => "",
-      "pic" => $this->get_username()
-    ];
-    $result = $this->model->insert($group_chat);
-
-    return !empty($result);
-  }
-
-  public function create_group_chat() {
-    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
-    
-    $result = $this->FunctionWrapper(array($this, "_create_group_chat"), [
-      "postData" => $postData,
-      "option" => []
-    ]);
-
-    return $result;
-  }
-//===================================================================================================
   public function _list_guest_chat() {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
 
     $employee = $this->ApiToken->get_employee_info($token);
     $chat_group = $this->TransactionVillaGuestChatLogModel->get_chat_group($employee["villa_code"]);
+
+    foreach ($chat_group as $key => $value) {
+      $last_read = $this->ChatReadLogModel->getOne([
+        "transaction_id" => $value["transaction_id"],
+        "pic" => $this->get_username(),
+      ]);
+      $latest_message = $this->TransactionVillaGuestChatLogModel->getAll([
+        "transaction_id" => $value["transaction_id"],
+      ], [
+        "limit" => 20,
+      ]);
+
+      $unread_count = empty($last_read) ? count($latest_message) : array_reduce($latest_message, function($total, $curr) use($last_read) {
+        if(strtotime($curr["date_inserted"]) > strtotime($last_read["date_last_read"])) {
+          return $total + 1;
+        } else {
+          return $total;
+        }
+      }, 0);
+
+      $unread_count = $unread_count >= 20 ? '20+' : strval($unread_count);
+
+      $chat_group[$key]['latest_message'] = $latest_message[0]["comment"] ?? null;
+      $chat_group[$key]['sender'] = $latest_message[0]["pic"] ?? null;
+      $chat_group[$key]['latest_date'] = $latest_message[0]["date_inserted"] ?? null;
+      $chat_group[$key]['unread_count'] = $unread_count;
+    }
     
     return $chat_group;
   }
@@ -342,6 +337,31 @@ class Chat_log extends MY_Controller {
     ]);
 
     return $result;
+  }
+  public function _sse_guest_chat($postData) {
+    header('Content-Type: text/event-stream');
+    header('Cache-Control: no-cache');
+    header('Connection: keep-alive');
+    set_time_limit(0);
+
+    $i = 0;
+    while(true) {
+      $data = $this->_list_guest_chat();
+
+      echo "id: " . $i . PHP_EOL;
+      echo "data: " . json_encode($data) . PHP_EOL;
+      echo PHP_EOL;
+      ob_flush();
+      flush();
+
+      $i++;
+      sleep(3);
+    }
+  }
+  public function sse_guest_chat() {
+    $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
+
+    $this->_sse_guest_chat($postData);
   }
 //===================================================================================================
   public function test_guest() {
@@ -358,6 +378,12 @@ class Chat_log extends MY_Controller {
     $option = [
       "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
     ];
+
+    $this->ChatReadLogModel->log_read_guest(
+      $postData["transaction_id"], 
+      $this->get_username(), 
+      empty($postData["starting_date"]) ? date("Y-m-d H:i:s") : $postData["starting_date"]
+    );
 
     $list = $this->TransactionVillaGuestChatLogModel->getAll($filter, $option);  
     $message = array_map(function($item) {
@@ -396,7 +422,7 @@ class Chat_log extends MY_Controller {
       static $group_date = null;
       static $i = 0;
 
-      $current_date = strtotime(local_time($curr["created_date"]));
+      $current_date = strtotime($curr["created_date"]);
       $current_date = date( 'Y-m-d', $current_date ); 
       if($group_date == $current_date) {
         $obj[$i-1]["message"][] = $curr;
