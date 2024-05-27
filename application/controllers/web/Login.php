@@ -5,6 +5,7 @@ class Login extends MY_Controller {
 	public function __construct()
 	{
 		parent::__construct();  
+    $this->load->model('TransactionVillaModel');
     $this->load->model('ApiUserAuthentication');
     $this->load->model('ApiToken');
 
@@ -20,6 +21,24 @@ class Login extends MY_Controller {
 
     ];
 	}
+//=========================================================================================================
+  public function _guest_list($postData) {
+    $filter = [
+      "is_void" => 0,
+      "check_out >" => date("Y-m-d H:i:s"),
+      "check_in <" => date("Y-m-d H:i:s"),
+    ];
+    $list = $this->TransactionVillaModel->getAll($filter);
+
+    return $list;
+  }
+  public function guest_list() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+    $this->FunctionWrapper(array($this, "_guest_list"), [
+      "postData" => $postData,
+    ]);
+  }
 //=========================================================================================================
   public function _login_hint($room_no, $villa_code) {
     $room = $this->ApiUserAuthentication->selectInfoFromMd5($room_no, $villa_code);

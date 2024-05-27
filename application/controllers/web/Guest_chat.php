@@ -6,10 +6,14 @@ class Guest_chat extends MY_Controller {
 	{
 		parent::__construct();
 
+    $this->load->model('ChatLogModel'); 
+    $this->load->model('ChatReadLogModel'); 
+    $this->load->model('TransactionMaintenanceModel');
     $this->load->model('TransactionVillaGuestChatLogModel'); 
     $this->load->model('TransactionVillaModel'); 
     $this->load->model('ApiToken'); 
-    $this->model = $this->TransactionVillaGuestChatLogModel;
+    $this->load->helper('function_helper');
+    $this->model = $this->ChatLogModel;
 
     $this->relation = [
 
@@ -21,25 +25,29 @@ class Guest_chat extends MY_Controller {
 
     $this->params = [
       "create" => [
-        "transaction_id" => null,
+        "department" => null,
+        "villa_code" => null,
+        "maintenance_no" => null,
         "comment" => null,
       ],
       "list" => [
+        "type" => null,
+        "task_id" => null,
+        "department" => null,
         "dir_image" => null,
         "comment" => null,
         "date_inserted" => null,
         "pic" => null,
       ]
     ];
+
+    $this->restricted_role = [
+      "housekeeping" => "housekeeping",
+      "engineering" => "engineering",
+      "spv_housekeeping" => "housekeeping",
+      "spv_engineering" => "engineering",
+    ];
 	}
-
-  public function test() {
-    $bearer = $this->input->get_request_header('Authorization');
-    $token  = str_replace('Bearer ', '', $bearer);
-
-    $resultAPIToken = $this->ApiToken->authenticate($token, 'web');
-    dd($resultAPIToken);
-  }
 //===================================================================================================
   protected function get_username() {
     try {
@@ -66,131 +74,154 @@ class Guest_chat extends MY_Controller {
     }
   }
 //===================================================================================================
-  private function _send_message($id, $postData) {
+  public function test_guest() {;
+    $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
+    $limit = $postData["limit"] ?? 20;
+    unset($postData["limit"]);
+    $this->_send_message_guest(0, $postData, ["limit" =>  $limit]);
+  }
+  private function _send_message_guest($id, $postData, $custom_option = []) {
     $filter = $postData; $filter = filter_null($filter);
+    if(!empty($filter["starting_date"])) {
+      $filter["starting_date"] = server_time($filter["starting_date"]);
+    }
     $option = [
-      "limit"    => 20,
-      "order_by" => "date_inserted",
-      "order"    => "DESC"
+      "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
     ];
 
-    $list = $this->_list($filter, $option);
-    $message = array_map(function($item) {return [
-      "dir_image" => $item["dir_image"],
-      "comment" => $item["comment"],
-      "created_date" => $item["date_inserted"],
-      "sender" => $item["pic"] ?? 'guest',
-    ];}, $list);
+    $this->ChatReadLogModel->log_read_guest(
+      $postData["transaction_id"], 
+      $this->get_username(), 
+      empty($postData["starting_date"]) ? date("Y-m-d H:i:s") : $postData["starting_date"]
+    );
+
+    $list = $this->TransactionVillaGuestChatLogModel->getAll($filter, $option);  
+    $message = array_map(function($item) {
+      $reply = null;
+      if(!empty($item["reply_id"]) AND !empty($item["reply_type"])) {
+        $reply = $this->TransactionVillaGuestChatLogModel->get_reply([
+          "reply_id" => $item["reply_id"],
+          "reply_type" => $item["reply_type"],
+        ]); 
+
+        $reply = [
+          "id" => $reply["id"],
+          "type" => $reply["type"],
+          "dir_image" => $reply["dir_image"],
+          "comment" => $reply["comment"],
+          "created_date" => local_time($reply["date_inserted"]),
+          "sender" => $reply["pic"] ?? 'guest',
+          "additional_data" => (object) [],
+          "reply" => null,
+        ];
+      }
+      
+      return [
+        "id" => $item["id"],
+        "type" => $item["type"],
+        "dir_image" => $item["dir_image"],
+        "comment" => $item["comment"],
+        "created_date" => local_time($item["date_inserted"]),
+        "sender" => $item["pic"] ?? 'guest',
+        "additional_data" => (object) [],
+        "reply" => $reply,
+      ];
+    }, $list);
+
+    $grouped_message = array_reduce($message, function($obj, $curr) {
+      static $group_date = null;
+      static $i = 0;
+
+      $current_date = strtotime($curr["created_date"]);
+      $current_date = date( 'Y-m-d', $current_date ); 
+      if($group_date == $current_date) {
+        $obj[$i-1]["message"][] = $curr;
+      } else {
+        $i++;
+        $group_date = $current_date;
+        $obj[] = [
+          "date" => $current_date,
+          "message" => [$curr]
+        ];
+      }
+
+      return $obj;
+    }, []);
     
     echo "id: " . $id . PHP_EOL;
-    echo "data: " . json_encode($message) . PHP_EOL;
+    echo "data: " . json_encode($grouped_message) . PHP_EOL;
     echo PHP_EOL;
     ob_flush();
     flush();
   }
 
-  public function _sse() {
+  public function _sse_guest($postData) {
     header('Content-Type: text/event-stream');
     header('Cache-Control: no-cache');
     header('Connection: keep-alive');
     set_time_limit(0);
 
-    $bearer = $this->input->get_request_header('Authorization');
-    $token  = str_replace('Bearer ', '', $bearer);
-    $resultAPIToken = $this->ApiToken->authenticate($token, 'web');
-
-    $transaction_id = $resultAPIToken->username;
+    $limit = $postData["limit"] ?? 20;
+    unset($postData["limit"]);
 
     $i = 0;
     while(true) {
-      $this->_send_message($i, ["transaction_id" => $transaction_id]);
+      $this->_send_message_guest($i, $postData, ["limit" => $limit]);
       $i++;
       sleep(3);
     }
   }
-  public function sse() {
-
-    $this->_sse();
-  }
-//===================================================================================================
-  public function _create($postData) {
+  public function sse_guest() {
+    $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
-    $resultAPIToken = $this->ApiToken->authenticate($token, 'web');
+    $user = $this->ApiToken->authenticate($token, 'web');
+    $user_id = $user->username;
 
-    $transaction_id = $resultAPIToken->username;
-    $postData["transaction_id"] = $transaction_id;
+    $postData["transaction_id"] = $user_id;
 
-    return parent::_create($postData);
+    $this->_sse_guest($postData);
+  }
+//===================================================================================================
+  public function _create_guest_chat($postData) {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $user = $this->ApiToken->authenticate($token, 'web');
+    $user_id = $user->username;
+
+    $chat = [
+      "transaction_id" => $user_id,
+      "comment" => $postData["comment"] ?? '',
+      "dir_image" => $postData["dir_image"] ?? '',
+      "pic" => $this->get_username()
+    ];
+    $result = $this->TransactionVillaGuestChatLogModel->insert($chat);
+
+    return !empty($result);
+  }
+
+  public function create_guest_chat() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+    //upload and fill route to postData
+    $upload = [];
+    foreach ($_FILES as $filename => $value) {
+      $uploaded = $this->uploadimage($this->TransactionVillaGuestChatLogModel->tablename , $filename);
+      if(!isset($uploaded["err"]["file_name"])) {
+        return $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
+          "status" => 0,
+          "message" => "upload failed"
+        )));
+      }
+
+      $postData[$filename] = "upload/".$this->TransactionVillaGuestChatLogModel->tablename."/".$uploaded["err"]["file_name"];
+    }
+    
+    $result = $this->FunctionWrapper(array($this, "_create_guest_chat"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
   }
 }
-
-
-//======================================================================
-// CONTOH
-//======================================================================
-// $this->relation = [
-//   [
-//     "name"  => "service_description",
-//     "model" => $this->ServiceDescriptionModel,
-//     "type"  => "many",
-//     "from"  => "service_id",
-//     "to"    => "id",
-//     "relation" => [],
-//     "cascade_delete" => false,
-//   ],
-//   [
-//     "name"  => "service_image",
-//     "model" => $this->ServiceImageModel,
-//     "type"  => "many",
-//     "from"  => "service_id",
-//     "to"    => "id",
-//     "relation" => [],
-//     "cascade_delete" => false,
-//   ],
-// ];
-
-// $this->params = [
-//   "list" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ],
-//   "create" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ],
-//   "update" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ],
-//   "detail" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ]
-// ];
-
-// $this->file = [
-//   "dir_image" => null
-// ];
-
-/* End of file Villa.php */
