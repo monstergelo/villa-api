@@ -130,7 +130,7 @@ class Villa extends MY_Controller {
               [
                 "name"  => "villa_image",
                 "model" => $this->VillaImageModel,
-                "type"  => "single",
+                "type"  => "many",
                 "from"  => ["parent_id", "floor_plan_room"],
                 "to"    => ["villa_id", "room_name"],
                 "relation" => [],
