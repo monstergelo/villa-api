@@ -339,7 +339,10 @@ class Transaction_maintenance extends MY_Controller {
         return $result;
       }, []),
       "transaction_maintenance_image" => array_map(function($item) {
-        return $item["dir_image"];
+        return [
+          "id" => $item["id"],
+          "dir_image" => $item["dir_image"],
+        ];
       }, $detail["transaction_maintenance_image"]),
     ];
 
