@@ -31,7 +31,7 @@ class Transaction_maintenance extends MY_Controller {
       ],
       "priority" => [
         "0" => "low",
-        "1" => "medium",
+        "1" => "normal",
         "2" => "high",
       ],
     ];
@@ -312,6 +312,7 @@ class Transaction_maintenance extends MY_Controller {
       "villa_name" => $detail["villa"]["name"] ?? '',
       "title" => $detail["title"],
       "description" => $detail["description"],
+      "repeat_type" => $detail["repeat_type"],
       "status" => $this->mapping["status"][$detail["status"]] ?? '',
       "transaction_maintenance_to_do" => array_reduce($detail["transaction_maintenance_to_do"], function($result, $current) use($detail) {
         $key = $current["category"];
