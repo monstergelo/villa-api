@@ -329,7 +329,10 @@ class Transaction_maintenance extends MY_Controller {
             return $item["category"] == $key;
           });
           $images = array_map(function($item) {
-            return $item["dir_image"];
+            return [
+              "id" => $item["id"],
+              "dir_image" => $item["dir_image"],
+            ];
           }, $images);
           $result[$key] = [
             "images" => $images ?? null,
