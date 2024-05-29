@@ -79,6 +79,7 @@ class Token extends MY_Controller {
         ->set_output(json_encode(array(
           "status" => 1,
           "username" => $username,
+          "employee_name" => $user_info->employee_name,
           "user_role" => $user_role,
           "token" => $token,
           "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month')))
