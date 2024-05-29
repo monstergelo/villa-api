@@ -296,6 +296,10 @@ class Transaction_maintenance extends MY_Controller {
         "status" => $this->mapping["status"][$item["status"]] ?? '',
       ];
 
+      if($simplified["status"] == "handled" AND empty($simplified["receiver"]["employee_code"])){
+        $simplified["status"] = 'not yet';
+      }
+
       return $simplified;
     }, $list);
 
@@ -445,6 +449,10 @@ public function personal_monthly_list() {
         return $item["dir_image"];
       }, $detail["transaction_maintenance_image"]),
     ];
+
+    if($detail["status"] == "handled" AND empty($detail["receiver"]["employee_code"])){
+      $detail["status"] = 'not yet';
+    }
 
     return $detail;
   }

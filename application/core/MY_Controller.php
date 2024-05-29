@@ -190,7 +190,7 @@ class MY_Controller extends CI_Controller {
               "command_code"  => $log_data["command_code"]  ?? "",
               "user_ip"       => $log_data["user_ip"]       ?? get_client_ip(),
               "user_id"       => $log_data["user_id"]       ?? $user["employee_id"],
-              "username"      => $log_data["username"]      ?? $user["username"],
+              "username"      => $log_data["username"]      ?? ($user["username"] ?? ""),
               "endpoint"      => $log_data["endpoint"]      ?? $callback[0]->router->uri->uri_string,
               "request_body"  => $log_data["request_body"]  ?? json_encode($props),
               "description"   => $log_data["description"]   ?? "",
