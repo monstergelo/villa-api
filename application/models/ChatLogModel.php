@@ -56,7 +56,7 @@ class ChatLogModel extends MY_Model {
         WHEN l.command_code = 'CHAT_LOG_REQUEST_CREATE' THEN CONCAT(
               'request ticket #', 
               m.id,
-              ' has openend' 
+              ' has opened' 
             )
       END AS comment,
 
@@ -165,7 +165,7 @@ public function get_reply($filter) {
               CONCAT(
                 'request ticket #', 
                 m.id,
-                ' has openend' 
+                ' has opened' 
               ) AS comment,
               null reply_id,	
               null AS reply_type,

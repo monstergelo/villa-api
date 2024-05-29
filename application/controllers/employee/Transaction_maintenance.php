@@ -11,6 +11,7 @@ class Transaction_maintenance extends MY_Controller {
     $this->load->model('TransactionMaintenanceToDoModel');
     $this->load->model('TransactionMaintenanceImageModel');
     $this->load->model('TransactionMaintenanceFeedbackImageModel');
+    $this->load->model('TransactionMaintenanceFeedbackModel');
     $this->load->model('VillaModel');
     $this->load->model('UserInfoModel');
     $this->load->model('AclModel');
@@ -70,6 +71,15 @@ class Transaction_maintenance extends MY_Controller {
       [
         "name"  => "transaction_maintenance_image",
         "model" => $this->TransactionMaintenanceImageModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "transaction_maintenance_feedback",
+        "model" => $this->TransactionMaintenanceFeedbackModel,
         "type"  => "many",
         "from"  => "parent_id",
         "to"    => "id",
@@ -183,6 +193,7 @@ class Transaction_maintenance extends MY_Controller {
         "transaction_maintenance_to_do" => null,
         "transaction_maintenance_image" => null,
         "transaction_maintenance_feedback_image" => null,
+        "transaction_maintenance_feedback" => null,
       ]
     ];
 	}
@@ -407,10 +418,24 @@ public function personal_monthly_list() {
             return $item["category"] == $key;
           });
           $images = array_map(function($item) {
-            return $item["dir_image"];
+            return [
+              "id" => $item["id"],
+              "dir_image" => $item["dir_image"],
+            ];
           }, $images);
+          $feedback = array_filter($detail["transaction_maintenance_feedback"], function($item) use($key) {
+            return $item["category"] == $key;
+          });
+          $feedback = array_map(function($item) {
+            return [
+              "id" => $item["id"],
+              "notes" => $item["notes"],
+            ];
+          }, $feedback);
+
           $result[$key] = [
-            "images" => $images ?? null,
+            "images" => array_values($images) ?? null,
+            "feedback" => array_values($feedback)[0] ?? null,
             "steps" => [$val]
           ];
         }

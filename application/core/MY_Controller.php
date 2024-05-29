@@ -16,6 +16,7 @@ class MY_Controller extends CI_Controller {
 
     $this->log_methods = [
       "create",
+      "create_empty",
       "update",
       "delete"
     ];

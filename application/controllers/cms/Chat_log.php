@@ -144,6 +144,7 @@ class Chat_log extends MY_Controller {
         "additional_data" => (object) $additional_data,
         "reply" => $reply,
       ];
+
     }, $list);
     
     $grouped_message = array_reduce($message, function($obj, $curr) {
@@ -171,6 +172,8 @@ class Chat_log extends MY_Controller {
     echo PHP_EOL;
     ob_flush();
     flush();
+
+    return $list[0];
   }
 
   public function _sse($postData) {
@@ -179,14 +182,24 @@ class Chat_log extends MY_Controller {
     header('Connection: keep-alive');
     set_time_limit(0);
 
+    $latest_message = null;
     $limit = $postData["limit"] ?? 20;
     unset($postData["limit"]);
 
     $i = 0;
     while(true) {
-      $this->_send_message($i, $postData, ["limit" =>  $limit]);
+      $new_message = $this->_send_message($i, $postData, ["limit" =>  $limit]);
       $i++;
       sleep(3);
+
+      if(empty($latest_message)) {
+        $latest_message = $new_message;
+      }
+
+      if($latest_message["id"] !== $new_message["id"]) {
+        $limit = $limit + 1;
+        $latest_message = $new_message;
+      }
     }
   }
   public function sse() {
@@ -443,6 +456,8 @@ class Chat_log extends MY_Controller {
     echo PHP_EOL;
     ob_flush();
     flush();
+
+    return $list[0];
   }
 
   public function _sse_guest($postData) {
@@ -456,9 +471,18 @@ class Chat_log extends MY_Controller {
 
     $i = 0;
     while(true) {
-      $this->_send_message_guest($i, $postData, ["limit" => $limit]);
+      $new_message = $this->_send_message_guest($i, $postData, ["limit" => $limit]);
       $i++;
       sleep(3);
+
+      if(empty($latest_message)) {
+        $latest_message = $new_message;
+      }
+
+      if($latest_message["id"] !== $new_message["id"]) {
+        $limit = $limit + 1;
+        $latest_message = $new_message;
+      }
     }
   }
   public function sse_guest() {

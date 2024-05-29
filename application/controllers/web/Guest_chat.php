@@ -153,6 +153,8 @@ class Guest_chat extends MY_Controller {
     echo PHP_EOL;
     ob_flush();
     flush();
+
+    return $list[0];
   }
 
   public function _sse_guest($postData) {
@@ -161,36 +163,35 @@ class Guest_chat extends MY_Controller {
     header('Connection: keep-alive');
     set_time_limit(0);
 
+    $latest_message = null;
     $limit = $postData["limit"] ?? 20;
     unset($postData["limit"]);
 
     $i = 0;
     while(true) {
-      $this->_send_message_guest($i, $postData, ["limit" => $limit]);
+      $new_message = $this->_send_message_guest($i, $postData, ["limit" => $limit]);
       $i++;
       sleep(3);
+
+      if(empty($latest_message)) {
+        $latest_message = $new_message;
+      }
+
+      if($latest_message["id"] !== $new_message["id"]) {
+        $limit = $limit + 1;
+        $latest_message = $new_message;
+      }
     }
   }
   public function sse_guest() {
     $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
-    $bearer = $this->input->get_request_header('Authorization');
-    $token  = str_replace('Bearer ', '', $bearer);
-    $user = $this->ApiToken->authenticate($token, 'web');
-    $user_id = $user->username;
-
-    $postData["transaction_id"] = $user_id;
 
     $this->_sse_guest($postData);
   }
 //===================================================================================================
   public function _create_guest_chat($postData) {
-    $bearer = $this->input->get_request_header('Authorization');
-    $token  = str_replace('Bearer ', '', $bearer);
-    $user = $this->ApiToken->authenticate($token, 'web');
-    $user_id = $user->username;
-
     $chat = [
-      "transaction_id" => $user_id,
+      "transaction_id" => $postData["transaction_id"] ?? '',
       "comment" => $postData["comment"] ?? '',
       "dir_image" => $postData["dir_image"] ?? '',
       "pic" => $this->get_username()

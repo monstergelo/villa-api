@@ -52,10 +52,11 @@ class Login extends MY_Controller {
       str_repeat("*", strlen($room->guest_email) - 4 - 4), 
       4, -3
     );
-    
+
     return [
-      "data" => $maskedPass,
-      "additional" => [
+      "data" => [
+        "email" => $maskedPass,
+        "guest_name" => $room->guest_name,
         "room_no" => $room->room_no,
         "villa_name" => $room->villa_name,
         "villa_code" => $room->villa_code,

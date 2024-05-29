@@ -11,6 +11,7 @@ class Transaction_maintenance extends MY_Controller {
     $this->load->model('TransactionMaintenanceToDoModel');
     $this->load->model('TransactionMaintenanceImageModel');
     $this->load->model('TransactionMaintenanceFeedbackImageModel');
+    $this->load->model('TransactionMaintenanceFeedbackModel');
     $this->load->model('VillaModel');
     $this->load->model('UserInfoModel');
     $this->load->model('AclModel');
@@ -72,6 +73,15 @@ class Transaction_maintenance extends MY_Controller {
       [
         "name"  => "transaction_maintenance_feedback_image",
         "model" => $this->TransactionMaintenanceFeedbackImageModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "transaction_maintenance_feedback",
+        "model" => $this->TransactionMaintenanceFeedbackModel,
         "type"  => "many",
         "from"  => "parent_id",
         "to"    => "id",
@@ -162,6 +172,7 @@ class Transaction_maintenance extends MY_Controller {
         "transaction_maintenance_to_do" => null,
         "transaction_maintenance_image" => null,
         "transaction_maintenance_feedback_image" => null,
+        "transaction_maintenance_feedback" => null,
       ]
     ];
 	}
@@ -169,6 +180,11 @@ class Transaction_maintenance extends MY_Controller {
   public function _create_empty($postData) {
     $code = $this->_generate_code("m", "transaction_no");
     $postData["transaction_no"] = $code;
+    $postData["log_data"] = [
+      "command_code" => "CHAT_LOG_REQUEST_CREATE",
+      "description" => "request ticket #",
+      "ref_table" => "transaction_maintenance",
+    ];
 
     return parent::_create_empty($postData);
   }
@@ -253,6 +269,7 @@ class Transaction_maintenance extends MY_Controller {
         "command_code" => "CHAT_LOG_REQUEST_ASSIGN",
         "description" => "assign task",
         "ref_table" => "transaction_maintenance",
+        "ref_id" => $postData["id"],
       ];
       $_POST = $postData;
     }
@@ -344,8 +361,18 @@ class Transaction_maintenance extends MY_Controller {
               "dir_image" => $item["dir_image"],
             ];
           }, $images);
+          $feedback = array_filter($detail["transaction_maintenance_feedback"], function($item) use($key) {
+            return $item["category"] == $key;
+          });
+          $feedback = array_map(function($item) {
+            return [
+              "id" => $item["id"],
+              "notes" => $item["notes"],
+            ];
+          }, $feedback);
           $result[$key] = [
-            "images" => $images ?? null,
+            "images" => array_values($images) ?? null,
+            "feedback" => array_values($feedback)[0] ?? null,
             "steps" => [$val]
           ];
         }

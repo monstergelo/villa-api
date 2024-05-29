@@ -55,7 +55,7 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
       CONCAT(
         'request ticket #', 
         r.id,
-        ' has openend' 
+        ' has opennd' 
       ) AS comment,
       null reply_id,	
       null AS reply_type,
@@ -113,7 +113,7 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
                 CONCAT(
                   'request ticket #', 
                   r.id,
-                  ' has openend' 
+                  ' has opened' 
                 ) AS comment,
                 null reply_id,	
                 null AS reply_type,
