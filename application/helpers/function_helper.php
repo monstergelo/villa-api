@@ -104,7 +104,7 @@
   if ( ! function_exists('filter_null')) {
     function filter_null($array) {
       if(!is_array($array)) { return $array; }
-      $array = array_filter($array, function ($value) { return !is_null($value) AND !empty($value);});
+      $array = array_filter($array, function ($value) { return !is_null($value) AND ($value === '0' OR $value === 0 OR !empty($value)) ;});
   
       return $array;
     }
