@@ -11,6 +11,7 @@ class Guest_chat extends MY_Controller {
     $this->load->model('TransactionMaintenanceModel');
     $this->load->model('TransactionVillaGuestChatLogModel'); 
     $this->load->model('TransactionVillaModel'); 
+    $this->load->model('TransactionVillaRequestModel'); 
     $this->load->model('ApiToken'); 
     $this->load->helper('function_helper');
     $this->model = $this->ChatLogModel;
@@ -190,13 +191,27 @@ class Guest_chat extends MY_Controller {
   }
 //===================================================================================================
   public function _create_guest_chat($postData) {
+    $guest = $this->TransactionVillaModel->getOne(["id" => $postData["transaction_id"]]);
     $chat = [
       "transaction_id" => $postData["transaction_id"] ?? '',
       "comment" => $postData["comment"] ?? '',
       "dir_image" => $postData["dir_image"] ?? '',
-      "pic" => $this->get_username()
+      "pic" => $guest['guest_name'].'/'.$guest['room_no']
     ];
+    $check = $this->TransactionVillaRequestModel->getAll(["transaction_id" => $postData["transaction_id"]]);
+    if(empty($check)) {
+      $this->TransactionVillaRequestModel->insert(
+        [
+          "transaction_id" => $postData["transaction_id"],
+          "request_date" => date("Y-m-d H:i:s"),
+          "description" => $postData["comment"],
+          "pic" => $guest['guest_name'].'/'.$guest['room_no']
+        ]
+      );
+    }
+
     $result = $this->TransactionVillaGuestChatLogModel->insert($chat);
+    
 
     return !empty($result);
   }
