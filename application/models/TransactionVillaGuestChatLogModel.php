@@ -72,7 +72,7 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
     ", [
       ":guest_id" => $filter["transaction_id"],
       ":limit" => !empty($option["limit"]) ? intval($option["limit"]) : 20,
-      ":starting_date" => !empty($filter["starting_date"]) ? $filter["starting_date"] : date('Y-m-d h:i:s', strtotime("+1 hours")),
+      ":starting_date" => !empty($filter["starting_date"]) ? $filter["starting_date"] : date('Y-m-d H:i:s', strtotime("+1 hours")),
     ]);
 
     return $query->result_array();
