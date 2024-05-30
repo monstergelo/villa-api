@@ -179,7 +179,13 @@ class Transaction_maintenance extends MY_Controller {
 //======================================================================================
   public function _create_empty($postData) {
     $code = $this->_generate_code("m", "transaction_no");
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+
     $postData["transaction_no"] = $code;
+    $postData["provider_employee_code"] = $employee["employee_code"];
+
     $postData["log_data"] = [
       "command_code" => "CHAT_LOG_REQUEST_CREATE",
       "description" => "request ticket #",
@@ -235,6 +241,15 @@ class Transaction_maintenance extends MY_Controller {
   public function _update($postData) {
     if(empty($postData["id"])) {
       throw new Exception("Id not found");
+    }
+
+    $old_task = $this->model->getOne(["id" => $postData["id"]]); 
+
+    if(empty($old_task["provider_employee_code"])) {
+      $bearer = $this->input->get_request_header('Authorization');
+      $token  = str_replace('Bearer ', '', $bearer);
+      $employee = $this->ApiToken->get_employee_info($token);
+      $postData["provider_employee_code"] = $employee["employee_code"];
     }
 
     if(isset($postData["villa_code"])) {
