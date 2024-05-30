@@ -103,6 +103,7 @@ class Login extends MY_Controller {
     return [
       "data" => $token,
       "additional" => [
+        'id' => $guest->id,
         'user_type' => $role,
         'username' => $username,
       ]
