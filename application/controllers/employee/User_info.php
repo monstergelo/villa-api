@@ -40,10 +40,10 @@ class User_info extends MY_Controller {
     ];
 
     $this->restricted_role = [
-      "housekeeping" => "housekeeping",
-      "engineering" => "engineering",
-      "spv_housekeeping" => "housekeeping",
-      "spv_engineering" => "engineering",
+      "housekeeping" => ["housekeeping"],
+      "engineering" => ["engineering"],
+      "spv_housekeeping" => ["housekeeping", "SPV_Housekeeping"],
+      "spv_engineering" => ["engineering", "SPV_Engineering"],
     ];
 	} 
 //============================================================================

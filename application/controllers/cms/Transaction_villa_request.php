@@ -94,10 +94,10 @@ class Transaction_villa_request extends MY_Controller {
   public function _detail($postData) {
     $detail = parent::_detail($postData);
     $detail = [
-      "villa_name" => $detail["transaction_villa"]["villa"]["name"],
-      "villa_province" => $detail["transaction_villa"]["villa"]["province"],
-      "villa_city" => $detail["transaction_villa"]["villa"]["district"],
-      "villa_num_bedrooms" => $detail["transaction_villa"]["villa"]["num_bedrooms"],
+      "villa_name" => $detail["transaction_villa"]["villa"]["name"] ?? '',
+      "villa_province" => $detail["transaction_villa"]["villa"]["province"] ?? '',
+      "villa_city" => $detail["transaction_villa"]["villa"]["district"] ?? '',
+      "villa_num_bedrooms" => $detail["transaction_villa"]["villa"]["num_bedrooms"] ?? '',
 
       "guest_id" => $detail["transaction_villa"]["id"],
       "guest_name" => $detail["transaction_villa"]["guest_name"],

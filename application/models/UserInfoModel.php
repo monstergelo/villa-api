@@ -20,7 +20,7 @@ class UserInfoModel extends MY_Model {
       "SELECT *
        FROM user_info
        JOIN acl ON acl.id = user_info.acl_id
-       WHERE acl.name = :department
+       WHERE acl.name IN :department
       "
     , 
     [

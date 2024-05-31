@@ -275,7 +275,7 @@ class Transaction_maintenance extends MY_Controller {
       $simplified = [
         "id" => $item["id"],
         "transaction_no" => $item["transaction_no"],
-        "villa_name" => $item["villa"]["name"],
+        "villa_name" => $item["villa"]["name"] ?? '',
         "category" => $item["category"],
         "title" => $item["title"],
         "description" => $item["description"],
