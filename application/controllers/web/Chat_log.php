@@ -500,7 +500,9 @@ class Chat_log extends MY_Controller {
       "transaction_id" => $postData["transaction_id"],
       "comment" => $postData["comment"] ?? '',
       "dir_image" => $postData["dir_image"] ?? '',
-      "pic" => $this->get_username()
+      "pic" => $this->get_username(),
+      "reply_id" => $postData["reply_id"],
+      "reply_type" => $postData["reply_type"],
     ];
     $result = $this->TransactionVillaGuestChatLogModel->insert($chat);
 

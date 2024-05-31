@@ -7,6 +7,8 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
     "transaction_id",
     "dir_image",
     "comment",
+    "reply_id",
+    "reply_type",
   ];
 
   public function get_chat_group($villa_code) {
