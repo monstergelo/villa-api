@@ -95,7 +95,7 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
     $raw = "";
     if($type == "chat") {
       $raw = "SELECT
-                c.id AS message_id,
+                c.id,
                 'chat' AS type,
                 c.dir_image,
                 c.comment,
@@ -109,7 +109,7 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
       ";
     } else if($type == "request") {
       $raw = "SELECT
-                r.id AS message_id,
+                r.id,
                 'request' AS type,
                 '' dir_image,
                 CONCAT(
