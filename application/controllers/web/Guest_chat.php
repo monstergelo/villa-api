@@ -201,8 +201,8 @@ class Guest_chat extends MY_Controller {
       "comment" => $postData["comment"] ?? '',
       "dir_image" => $postData["dir_image"] ?? '',
       "pic" => $guest['guest_name'].'/'.$guest['room_no'],
-      "reply_id" => $postData["reply_id"],
-      "reply_type" => $postData["reply_type"],
+      "reply_id" => $postData["reply_id"] ?? '',
+      "reply_type" => $postData["reply_type"] ?? '',
     ];
     $check = $this->TransactionVillaRequestModel->getAll(["transaction_id" => $postData["transaction_id"]]);
     if(empty($check)) {

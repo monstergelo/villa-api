@@ -177,7 +177,8 @@ class Transaction_maintenance extends MY_Controller {
     ];
 	}
 //======================================================================================
-  public function _create_empty($postData) {
+  public function create_empty() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     $code = $this->_generate_code("m", "transaction_no");
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
@@ -192,7 +193,9 @@ class Transaction_maintenance extends MY_Controller {
       "ref_table" => "transaction_maintenance",
     ];
 
-    return parent::_create_empty($postData);
+    $_POST = $postData;
+
+    return parent::create_empty();
   }
 //======================================================================================
   public function _create($postData) {
@@ -283,6 +286,17 @@ class Transaction_maintenance extends MY_Controller {
       $postData["log_data"] = [
         "command_code" => "CHAT_LOG_REQUEST_ASSIGN",
         "description" => "assign task",
+        "ref_table" => "transaction_maintenance",
+        "ref_id" => $postData["id"],
+      ];
+      $_POST = $postData;
+    }
+
+    if(!empty($postData["status"])) {
+      $new_status = $this->mapping["status"][$postData["status"]];
+      $postData["log_data"] = [
+        "command_code" => "CHAT_LOG_REQUEST_STATUS",
+        "description" => "status chaged to $new_status",
         "ref_table" => "transaction_maintenance",
         "ref_id" => $postData["id"],
       ];
