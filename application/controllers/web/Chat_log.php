@@ -28,7 +28,6 @@ class Chat_log extends MY_Controller {
         "department" => null,
         "villa_code" => null,
         "maintenance_no" => null,
-        "comment" => null,
       ],
       "list" => [
         "type" => null,
@@ -72,6 +71,14 @@ class Chat_log extends MY_Controller {
 
       return "";
     }
+  }
+//===================================================================================================
+  public function _create($postData) {
+    if(empty($postData["comment"]) AND empty($postData["dir_image"])) {
+      throw new Exception("message can't be empty");
+    }
+
+    return parent::_create($postData);
   }
 //===================================================================================================
   public function test() {

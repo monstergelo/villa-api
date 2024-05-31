@@ -191,6 +191,10 @@ class Guest_chat extends MY_Controller {
   }
 //===================================================================================================
   public function _create_guest_chat($postData) {
+    if(empty($postData["comment"]) AND empty($postData["dir_image"])) {
+      throw new Exception("message can't be empty");
+    }
+    
     $guest = $this->TransactionVillaModel->getOne(["id" => $postData["transaction_id"]]);
     $chat = [
       "transaction_id" => $postData["transaction_id"] ?? '',
