@@ -26,6 +26,7 @@ class Villa extends MY_Controller {
       "status" => [
         "1" => "available",
         "2" => "occupied",
+        "0" => "occupied",
         "3" => "maintenance",
       ]
     ];
@@ -205,6 +206,8 @@ class Villa extends MY_Controller {
       $list[$index]["status"] = $value["status"] != 1 
         ? $this->mapping["status"][$value["status"]]
         : $this->mapping["status"][$available[0]["available"]];
+
+      // $list[$index]["status"] = $available;
     }
 
     return $list;
