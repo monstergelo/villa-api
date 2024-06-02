@@ -212,7 +212,15 @@ class Villa extends MY_Controller {
 
   public function _detail($postData) {
     $detail = parent::_detail($postData);
-    $detail["status"] = $this->mapping["status"][$detail["status"]];
+    $today = date('Y-m-d H:i:s');
+    $availability = $this->VillaModel->isAvailable($today, $today);
+    $available = array_filter($availability, function($row) use($detail) { return $row["code"] == $detail["code"];});
+    $available = array_values($available);
+
+    $detail["status"] = $detail["status"] == 0 
+      ? $this->VillaModel->statusMap["9"]
+      : $this->VillaModel->statusMap[$available[0]["available"]];
+    
 
     return $detail;
   }
