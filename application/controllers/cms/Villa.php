@@ -28,7 +28,7 @@ class Villa extends MY_Controller {
         "2" => "occupied",
         "3" => "maintenance",
       ]
-      ];
+    ];
 
     $this->relation = [
       [
@@ -202,9 +202,9 @@ class Villa extends MY_Controller {
       $available = array_filter($availability, function($row) use($value) { return $row["code"] == $value["code"];});
       $available = array_values($available);
 
-      $list[$index]["status"] = $value["status"] == 0 
-        ? $this->VillaModel->statusMap["9"]
-        : $this->VillaModel->statusMap[$available[0]["available"]];
+      $list[$index]["status"] = $value["status"] != 1 
+        ? $this->mapping["status"][$value["status"]]
+        : $this->mapping["status"][$available[0]["available"]];
     }
 
     return $list;
@@ -217,9 +217,9 @@ class Villa extends MY_Controller {
     $available = array_filter($availability, function($row) use($detail) { return $row["code"] == $detail["code"];});
     $available = array_values($available);
 
-    $detail["status"] = $detail["status"] == 0 
-      ? $this->VillaModel->statusMap["9"]
-      : $this->VillaModel->statusMap[$available[0]["available"]];
+    $detail["status"] = $detail["status"] != 1
+      ? $this->mapping["status"][$detail["status"]]
+      : $this->mapping["status"][$available[0]["available"]];
     
 
     return $detail;
