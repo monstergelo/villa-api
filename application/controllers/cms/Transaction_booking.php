@@ -164,8 +164,8 @@ class Transaction_booking extends MY_Controller {
   public function _detail($postData) {
     $detail = parent::_detail($postData);
     $detail["status_string"] = $this->mapping["status"][$detail["status"]];
-    $detail["check_in"] = $detail["transaction_villa"]["check_in"];
-    $detail["check_out"] = $detail["transaction_villa"]["check_out"];
+    $detail["check_in"] = $detail["transaction_villa"]["check_in"] ?? '';
+    $detail["check_out"] = $detail["transaction_villa"]["check_out"] ?? '';
     unset($detail["transaction_villa"]);
     
     return $detail;
