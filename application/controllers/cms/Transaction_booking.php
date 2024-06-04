@@ -43,6 +43,15 @@ class Transaction_booking extends MY_Controller {
         "relation" => [],
         "cascade_delete" => false,
       ],
+      [
+        "name"  => "villa",
+        "model" => $this->VillaModel,
+        "type"  => "single",
+        "from"  => ["code"],
+        "to"    => ["villa_code"],
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->file = [
@@ -74,7 +83,8 @@ class Transaction_booking extends MY_Controller {
         "status" => null,
         "notes" => null,
         "transaction_booking_service" => null,
-        "transaction_villa" => null
+        "transaction_villa" => null,
+        "villa" => null,
       ]
     ];
 	}
@@ -167,6 +177,9 @@ class Transaction_booking extends MY_Controller {
     $detail["check_in"] = $detail["transaction_villa"]["check_in"] ?? '';
     $detail["check_out"] = $detail["transaction_villa"]["check_out"] ?? '';
     unset($detail["transaction_villa"]);
+
+    $detail["villa_id"] = $detail["villa"]["id"] ?? '';
+    unset($detail["villa"]);
     
     return $detail;
   }
