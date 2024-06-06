@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-require APPPATH . 'third_party\google-api-php-client\vendor\autoload.php';
+require APPPATH . 'third_party/google-api-php-client/vendor/autoload.php';
 
 class NotificationTokenModel extends MY_Model {
   public $tablename = 'notification_token';
