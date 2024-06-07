@@ -12,6 +12,8 @@ class Guest_chat extends MY_Controller {
     $this->load->model('TransactionVillaGuestChatLogModel'); 
     $this->load->model('TransactionVillaModel'); 
     $this->load->model('TransactionVillaRequestModel'); 
+    $this->load->model('NotificationMessageModel'); 
+
     $this->load->model('ApiToken'); 
     $this->load->helper('function_helper');
     $this->model = $this->ChatLogModel;
@@ -25,12 +27,6 @@ class Guest_chat extends MY_Controller {
     ];
 
     $this->params = [
-      "create" => [
-        "department" => null,
-        "villa_code" => null,
-        "maintenance_no" => null,
-        "comment" => null,
-      ],
       "list" => [
         "type" => null,
         "task_id" => null,
@@ -65,6 +61,40 @@ class Guest_chat extends MY_Controller {
       }
 
       return $username;
+    } catch (Exception $e) {
+      $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+        "status" => 0,
+        "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+      )));
+
+      return "";
+    }
+  }
+  protected function get_user() {
+    try {
+      $bearer = $this->input->get_request_header('Authorization');
+      $token  = str_replace('Bearer ', '', $bearer);
+
+      $resultAPIToken = $this->ApiToken->authenticate($token, 'web');
+      $user = '';
+      if (!empty($resultAPIToken)) {
+        $user = $this->TransactionVillaModel->getOne(["id" => $resultAPIToken->username]);
+        $user = [
+          "id" => $user["id"],
+          "type" => 2,
+          "pic" => $user["guest_name"].'/'.$user["room_no"],
+        ];
+      } else {
+        $resultAPIToken = $this->ApiToken->authenticate($token);
+        $user = $this->UserInfoModel->getOne(["username" => $resultAPIToken->username]);
+        $user = [
+          "id" => $user["id"],
+          "type" => 1,
+          "pic" => $user["username"],
+        ];
+      }
+
+      return $user;
     } catch (Exception $e) {
       $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
         "status" => 0,
@@ -194,6 +224,16 @@ class Guest_chat extends MY_Controller {
     if(empty($postData["comment"]) AND empty($postData["dir_image"])) {
       throw new Exception("message can't be empty");
     }
+
+    $guest = $this->get_user();
+
+    $this->NotificationMessageModel->guest_chat_push([
+      "username" => $this->get_username(),
+      "user_id" => $guest["id"],
+      "user_type" => 2,
+      "comment" => !empty($postData["comment"]) ? $postData["comment"] : 'image sent',
+      "transaction_id" => $postData["transaction_id"],
+    ]);
     
     $guest = $this->TransactionVillaModel->getOne(["id" => $postData["transaction_id"]]);
     $chat = [

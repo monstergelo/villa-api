@@ -11,7 +11,7 @@ class NotificationTokenModel extends MY_Model {
     "token",
   ];
 
-  private function generate_token()
+  public function generate_token()
   {
     $client = new Google_Client();
     try {
@@ -55,6 +55,62 @@ class NotificationTokenModel extends MY_Model {
       "user_id" => $data["user_id"],
       "user_type" => $data["user_type"],
     ]);
+  }
+
+  public function get_chat_member($filter) {
+    $query = $this->query(
+      "SELECT DISTINCT
+        u.id AS user_id,
+        c.pic,
+        t.token
+      FROM chat_log c
+      JOIN user_info u ON u.username = c.pic
+      JOIN notification_token t ON user_id = u.id
+      WHERE c.department = :department
+      AND c.villa_code = :villa_code
+      AND c.maintenance_no = :maintenance_no
+      AND c.pic <> :username
+      ", [
+        ":department" => $filter["department"],
+        ":villa_code" => $filter["villa_code"],
+        ":maintenance_no" => $filter["maintenance_no"],
+        ":username" => $filter["username"],
+      ]);
+  
+    return $query->result_array();
+  }
+
+  public function get_guest_chat_member($filter) {
+    $query = $this->query(
+      "SELECT DISTINCT
+          u.id AS user_id,
+          c.pic,
+          t.token
+        FROM chat_log c
+        JOIN user_info u ON u.username = c.pic
+        JOIN acl ON acl.id = u.acl_id
+        JOIN notification_token t ON user_id = u.id AND user_type = '1'
+        WHERE acl.name IN ('SPV_Engineering', 'SPV_Housekeeping')
+        AND c.pic <> :username
+
+        UNION
+
+        SELECT DISTINCT
+          c.transaction_id,
+          c.pic,
+          t.token
+        FROM transaction_villa_guest_chat_log c
+        JOIN transaction_villa g ON g.id = c.transaction_id
+        JOIN notification_token t ON user_id = g.id AND user_type = 2
+        WHERE g.id = :transaction_id
+        AND c.pic LIKE '%/%'
+        AND c.pic <> :username
+      ", [
+        ":transaction_id" => $filter["transaction_id"],
+        ":username" => $filter["username"],
+      ]);
+  
+    return $query->result_array();
   }
 }
 

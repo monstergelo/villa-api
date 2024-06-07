@@ -11,8 +11,22 @@ class Notification extends MY_Controller {
     $this->load->model('NotificationTokenModel');
     $this->load->model('UserInfoModel');
     $this->load->model('TransactionVillaModel');
-	}
 
+    $this->model = $this->NotificationTokenModel;
+
+    $this->relation = [
+
+    ];
+
+    $this->file = [
+
+    ];
+
+    $this->params = [
+      
+    ];
+	}
+//=========================================================================================
   protected function get_user() {
     try {
       $bearer = $this->input->get_request_header('Authorization');
@@ -47,7 +61,7 @@ class Notification extends MY_Controller {
       return "";
     }
   }
-
+//=========================================================================================
   public function push() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     $result = $this->NotificationMessageModel->pushMessage([
@@ -61,7 +75,7 @@ class Notification extends MY_Controller {
 
     $this->output->set_output(json_encode($result));
   }
-
+//=========================================================================================
   public function _token($postData) {
     $user = $this->get_user();
 
@@ -82,6 +96,68 @@ class Notification extends MY_Controller {
     ]);
 
     return $result;
+  }
+//=========================================================================================
+  public function _generate_access($postData) {
+    $user = $this->get_user();
+
+    $notification_token = $this->NotificationTokenModel->generate_token();
+
+    return $notification_token;
+  }
+
+  public function generate_access() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $result = $this->FunctionWrapper(array($this, "_generate_access"), [
+      "postData" => $postData
+    ]);
+
+    return $result;
+  }
+//=========================================================================================
+  public function test_push() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $apiurl = 'https://fcm.googleapis.com/v1/projects/nuswapada-5eca2/messages:send';   //replace "your-project-id" with...your project ID
+    $access_token = 'ya29.a0AXooCgtkK2awbRP2wvcmXpP2ffJu_AkUWHCiTkyI6Of7MpyWSIVTPVsmq6jOKzsnCBZZ-zNTQVaFn1Y5f9YA22Po-vPR0_idiztLO33JU5Mqa9H986JFdcttrBjH4dBGntjpxjOgpfLxfAy2xW4YP1YJlV-Qs40Zhgl7aCgYKAV0SARASFQHGX2Mike48T4Jq8E78zt5yLmjkfA0171';
+
+    $headers = [
+      'Authorization: Bearer '. $access_token,
+      'Content-Type: application/json'
+    ];
+    
+    //The $in_app_module array above can be empty - I use this to send variables in to my app when it is opened, so the user sees a popup module with the message additional to the generic task tray notification.
+    
+    $message = [
+      'message' => [
+        'token' => $postData["token"],
+        'notification'  => [
+          'title' => $postData["title"],
+          'body'  => $postData["body"],
+        ],
+
+      ],
+    ];
+  
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $apiurl);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($message));
+   ;
+  
+    $result = curl_exec($ch); dd($result);
+    
+    if ($result === FALSE) {
+      //Failed
+      die('Curl failed: ' . curl_error($ch));
+    } 
+    
+    curl_close($ch);
+    
+    return true;
   }
 }
 

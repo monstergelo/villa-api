@@ -11,6 +11,8 @@ class Chat_log extends MY_Controller {
     $this->load->model('TransactionMaintenanceModel');
     $this->load->model('TransactionVillaGuestChatLogModel'); 
     $this->load->model('TransactionVillaModel'); 
+    $this->load->model('NotificationMessageModel'); 
+
     $this->load->model('ApiToken'); 
     $this->load->helper('function_helper');
     $this->model = $this->ChatLogModel;
@@ -77,6 +79,20 @@ class Chat_log extends MY_Controller {
     if(empty($postData["comment"]) AND empty($postData["dir_image"])) {
       throw new Exception("message can't be empty");
     }
+
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+
+    $this->NotificationMessageModel->chat_push([
+      "username" => $employee["username"],
+      "user_id" => $employee["employee_id"],
+      "user_type" => 1,
+      "comment" => !empty($postData["comment"]) ? $postData["comment"] : 'image sent',
+      "department" => $postData["department"],
+      "villa_code" => $postData["villa_code"],
+      "maintenance_no" => $postData["maintenance_no"],
+    ]);
 
     return parent::_create($postData);
   }
@@ -502,6 +518,14 @@ class Chat_log extends MY_Controller {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
     $employee = $this->ApiToken->get_employee_info($token);
+
+    $this->NotificationMessageModel->guest_chat_push([
+      "username" => $employee["username"],
+      "user_id" => $employee["employee_id"],
+      "user_type" => 1,
+      "comment" => !empty($postData["comment"]) ? $postData["comment"] : 'image sent',
+      "transaction_id" => $postData["transaction_id"],
+    ]);
 
     $chat = [
       "transaction_id" => $postData["transaction_id"],
