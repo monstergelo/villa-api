@@ -15,7 +15,7 @@ class NotificationTokenModel extends MY_Model {
   {
     $client = new Google_Client();
     try {
-      $client->setAuthConfig(APPPATH . 'config\firebase.json');
+      $client->setAuthConfig(APPPATH . 'config/firebase.json');
       $client->addScope(Google_Service_FirebaseCloudMessaging::CLOUD_PLATFORM);
 
       $client->fetchAccessTokenWithAssertion();
