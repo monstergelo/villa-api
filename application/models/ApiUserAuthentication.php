@@ -37,6 +37,18 @@
 			}
 		}
 
+    public function logout($user) {
+			try {
+        $user_token = $this->db->delete('api_token', ["username" => $user["username"]]);  
+        $notification_token = $this->db->delete('notification_token', ["user_id" => $user["user_id"]]);  
+
+				return $user_token AND $notification_token;
+			} 
+			catch(Exception $e) {
+
+			}
+		}
+
 		public function selectInfo($username) {
 			try {
 				$thisDb = $this->load->database('default', TRUE);

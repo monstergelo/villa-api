@@ -18,7 +18,18 @@ class Token extends MY_Controller {
     $check = $this->ApiUserAuthentication->authenticate($username, md5($password));
     if (!empty($check)) {
       if ($this->input->method() == 'post') { 
-        $this->generateToken($username); 
+        $user_info = $this->generateToken($username); 
+
+        $this->output
+          ->set_content_type('application/json')
+          ->set_output(json_encode(array(
+            "status" => 1,
+            "username" => $username,
+            "employee_name" => $user_info->employee_name,
+            "user_role" => $user_info->position_name,
+            "token" => $user_info->token,
+            "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month')))
+        )));
       }
       else {
         $this->output
@@ -38,6 +49,27 @@ class Token extends MY_Controller {
         "message" => "USERNAME ATAU PASSWORD SALAH"
       )));
     }
+  }
+
+  public function logout()
+  {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+
+    if(!empty($employee)) {
+      $check = $this->ApiUserAuthentication->logout([
+        "user_id" => $employee["employee_id"],
+        "username" => $employee["username"],
+      ]);
+    }
+
+    $this->output
+      ->set_content_type('application/json')
+      ->set_output(json_encode(array(
+        "status" => 1,
+        "message" => "Logout berhasil",
+    )));
   }
 
   private function generateToken($username) 
@@ -74,16 +106,8 @@ class Token extends MY_Controller {
       );
       $this->ApiToken->insert_command($data);
 
-      $this->output
-        ->set_content_type('application/json')
-        ->set_output(json_encode(array(
-          "status" => 1,
-          "username" => $username,
-          "employee_name" => $user_info->employee_name,
-          "user_role" => $user_role,
-          "token" => $token,
-          "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month')))
-      )));
+      $user_info->token = $token;
+      return $user_info;
     }
   }
 }
