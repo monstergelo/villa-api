@@ -64,6 +64,29 @@ class User_info extends MY_Controller {
     return $list;
   } 
 //============================================================================
+  protected function _change_password($postData) {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+
+    $update = parent::_update(["id" => $employee["employee_id"], "password" => $postData["password"]]);
+
+    return $update;
+  }
+
+  public function change_password() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    if(isset($postData["password"])) {
+      $postData["password"] = md5($postData["password"]);
+    }
+
+    $result = $this->FunctionWrapper(array($this, "_change_password"), [
+      "postData" => $postData
+    ]);
+
+    return $result;
+  } 
+//============================================================================
   public function create(){
     return;
   }
