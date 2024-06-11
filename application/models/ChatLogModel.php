@@ -225,6 +225,26 @@ public function get_reply($filter) {
 
     return $query->result_array();
   }
+//====================================================================
+  public function get_chat_member($filter) {
+    $query = $this->query(
+      "SELECT DISTINCT
+        u.id AS user_id,
+        u.username,
+        u.employee_name
+      FROM chat_log c
+      JOIN user_info u ON u.username = c.pic
+      WHERE c.department = :department
+      AND c.villa_code = :villa_code
+      AND c.maintenance_no = :maintenance_no
+      ", [
+        ":department" => $filter["department"],
+        ":villa_code" => $filter["villa_code"],
+        ":maintenance_no" => $filter["maintenance_no"],
+      ]);
+  
+    return $query->result_array();
+  }
 }
 
 /* End of file ChatLogModel.php */

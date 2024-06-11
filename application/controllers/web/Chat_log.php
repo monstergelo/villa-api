@@ -564,6 +564,28 @@ class Chat_log extends MY_Controller {
 
     return $result;
   }
+//===================================================================================================
+  public function _list_chat_member($postData) {
+    $filter = [
+      "department" => $postData["department"],
+      "villa_code" => $postData["villa_code"] ?? '',
+      "maintenance_no" => $postData["maintenance_no"] ?? '',
+    ];
+    $result = $this->ChatLogModel->get_chat_member($filter);
+
+    return $result;
+  }
+
+  public function list_chat_member() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_list_chat_member"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
+  }
 }
 
 
