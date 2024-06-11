@@ -14,6 +14,7 @@ class Transaction_maintenance extends MY_Controller {
     $this->load->model('TransactionMaintenanceFeedbackModel');
     $this->load->model('VillaModel');
     $this->load->model('UserInfoModel');
+    $this->load->model('NotificationMessageModel');
     $this->load->model('AclModel');
     $this->load->model('MaintenanceModel');
     $this->load->model('MaintenanceToDoModel');
@@ -283,6 +284,11 @@ class Transaction_maintenance extends MY_Controller {
   public function update() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     if(!empty($postData["receiver_employee_code"])) {
+      $maintenance = $this->TransactionMaintenanceModel->getOne(["id" => $postData["id"]]);
+      $employee = $this->UserInfo->getOne(["employee_code" => $postData["receiver_employee_code"]]);
+
+      dd([$maintenance, $employee]);
+
       $postData["log_data"] = [
         "command_code" => "CHAT_LOG_REQUEST_ASSIGN",
         "description" => "assign task",

@@ -12,6 +12,7 @@ class Transaction_maintenance extends MY_Controller {
     $this->load->model('TransactionMaintenanceImageModel');
     $this->load->model('TransactionMaintenanceFeedbackImageModel');
     $this->load->model('TransactionMaintenanceFeedbackModel');
+    $this->load->model('NotificationMessageModel');
     $this->load->model('VillaModel');
     $this->load->model('UserInfoModel');
     $this->load->model('AclModel');
@@ -261,6 +262,42 @@ class Transaction_maintenance extends MY_Controller {
     }
 
     return parent::_update($postData);
+  }
+
+  public function update() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    if(!empty($postData["receiver_employee_code"])) {
+      $maintenance = $this->TransactionMaintenanceModel->getOne(["id" => $postData["id"]]);
+      $employee = $this->UserInfoModel->getOne(["employee_code" => $postData["receiver_employee_code"]]);
+
+      $this->NotificationMessageModel->task_assign_push([
+        "user_id" => $employee["id"],
+        "task_id" => $maintenance["id"],
+        "description" => $maintenance["description"],
+        "villa_name" => $maintenance["villa_name"],
+      ]);
+
+      $postData["log_data"] = [
+        "command_code" => "CHAT_LOG_REQUEST_ASSIGN",
+        "description" => "assign task",
+        "ref_table" => "transaction_maintenance",
+        "ref_id" => $postData["id"],
+      ];
+      $_POST = $postData;
+    }
+
+    if(!empty($postData["status"])) {
+      $new_status = $this->mapping["status"][$postData["status"]];
+      $postData["log_data"] = [
+        "command_code" => "CHAT_LOG_REQUEST_STATUS",
+        "description" => "status chaged to $new_status",
+        "ref_table" => "transaction_maintenance",
+        "ref_id" => $postData["id"],
+      ];
+      $_POST = $postData;
+    }
+  
+    return parent::update();
   }
 //======================================================================================
   public function _list($postData, $option) {

@@ -62,20 +62,6 @@ class Notification extends MY_Controller {
     }
   }
 //=========================================================================================
-  public function push() {
-    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
-    $result = $this->NotificationMessageModel->pushMessage([
-      "user_id" => $postData["user_id"],
-      "user_type" => $postData["user_type"],
-      "title" => $postData["title"],
-      "body" => $postData["body"],
-      "status" => 1,
-      "pic" => "root",
-    ]);
-
-    $this->output->set_output(json_encode($result));
-  }
-//=========================================================================================
   public function _token($postData) {
     $user = $this->get_user();
 

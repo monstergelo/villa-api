@@ -8,20 +8,28 @@ class NotificationMessageModel extends MY_Model {
   public $field = [
     "user_id",
     "user_type",
-    "token",
+    "type",
+    "title",
+    "body",
+    "data",
+    "status",
   ];
+//=================================================================================
+  public function read_all($user_id) {
+    $data =  [
+      "status" => '0', 
+      "user_id" => $user_id
+    ];
 
-  public function pushMessage($data) {
-    $insert = parent::insert($data);
-    $this->sendMessage($data["user_id"], $data["user_type"]);
-
-    return $insert;
+    $this->db->where('user_id', $user_id);
+    $query = $this->db->update($this->tablename, $data);
+    return $query;
   }
 //=================================================================================
   public function chat_push($data) {
     $this->load->model('NotificationTokenModel');
 
-    $apiurl = 'https://fcm.googleapis.com/v1/projects/nuswapada-5eca2/messages:send';   //replace "your-project-id" with...your project ID
+    $apiurl = 'https://fcm.googleapis.com/v1/projects/nuswapada-5eca2/messages:send';
     $access_token = $this->NotificationTokenModel->generate_token();
     $recipient = $this->NotificationTokenModel->get_chat_member($data);
 
@@ -35,26 +43,36 @@ class NotificationMessageModel extends MY_Model {
       
       //The $in_app_module array above can be empty - I use this to send variables in to my app when it is opened, so the user sees a popup module with the message additional to the generic task tray notification.
       $groupchat = $data["department"];
-      $username = $data["username"];
+      $username = ($data["username"]);
       $message_notes = $data["comment"];
+      $title = "New message from $groupchat";
+      $body = "$username: $message_notes";
+      $message_data = [
+        "type" => "chat",
+        "department" => $data["department"],
+        "villa_code" => $data["villa_code"],
+        "maintenance_no" => $data["maintenance_no"],
+      ];
       $message = [
         'message' => [
           'token' => $device_token,
           'notification'  => [
-            'title' => "New message from $groupchat",
-            'body'  => "$username: $message_notes",
+            'title' => $title,
+            'body'  => $body,
           ],
+          'data' => $message_data
         ],
       ];
 
-      if($data["user_type"] == '1') {
-        $message["message"]["data"] = [
-          "type" => "chat",
-          "department" => $data["department"],
-          "villa_code" => $data["villa_code"],
-          "maintenance_no" => $data["maintenance_no"],
-        ];
-      }
+      $this->insert([
+        "user_id" => $r["user_id"],
+        "user_type" => "1", //1: employee, 2: guest
+        "type" => "1", //1: chat, 2: assigner, 3: overdue
+        "title" => $title,
+        "body" => $body,
+        "data" => json_encode($message_data),
+        "status" => "1",
+      ]);
 
       $ch = curl_init();
       curl_setopt($ch, CURLOPT_URL, $apiurl);
@@ -130,6 +148,71 @@ class NotificationMessageModel extends MY_Model {
       
       curl_close($ch);
     }
+    
+    return $result;
+  }
+//=================================================================================
+  public function task_assign_push($data) {
+    $this->load->model('NotificationTokenModel');
+
+    $apiurl = 'https://fcm.googleapis.com/v1/projects/nuswapada-5eca2/messages:send';   //replace "your-project-id" with...your project ID
+    $access_token = $this->NotificationTokenModel->generate_token();
+    $recipient = $this->NotificationTokenModel->getOne(["user_id" => $data["user_id"], "user_type" => '1']);
+
+    $device_token = $recipient["token"];
+
+    $headers = [
+      'Authorization: Bearer '. $access_token,
+      'Content-Type: application/json'
+    ];
+    
+    //The $in_app_module array above can be empty - I use this to send variables in to my app when it is opened, so the user sees a popup module with the message additional to the generic task tray notification.
+    $title = "New Task Assigned";
+    $description = $data["description"];
+    $villa_name = $data["villa_name"];
+    $body = "$description - $villa_name";
+    $message_data = [
+      "type" => "assigned_task",
+      "task_id" => $data["task_id"],
+    ];
+    $message = [
+      'message' => [
+        'token' => $device_token,
+        'notification'  => [
+          'title' => $title,
+          'body'  => $body,
+        ],
+        'data' => $message_data
+      ],
+    ];
+
+    $this->insert([
+      "user_id" => $recipient["user_id"],
+      "user_type" => "1", //1: employee, 2: guest
+      "type" => "2", //1: chat, 2: assigner, 3: overdue
+      "title" => $title,
+      "body" => $body,
+      "data" => json_encode($message_data),
+      "status" => "1",
+    ]);
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, $apiurl);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($message));
+  ;
+  
+    $result = curl_exec($ch);
+
+    if ($result === FALSE) {
+      //Failed
+      die('Curl failed: ' . curl_error($ch));
+    } 
+    
+    curl_close($ch);
     
     return $result;
   }
