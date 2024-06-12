@@ -203,10 +203,11 @@ class Villa extends MY_Controller {
       $available = array_filter($availability, function($row) use($value) { return $row["code"] == $value["code"];});
       $available = array_values($available);
 
-      $list[$index]["status"] = $value["status"] != 1 
-        ? $this->mapping["status"][$value["status"]]
-        : $this->mapping["status"][$available[0]["available"]];
-
+      if(!empty($value["status"])) {
+        $list[$index]["status"] = $value["status"] != 1 
+          ? $this->mapping["status"][$value["status"]]
+          : $this->mapping["status"][$available[0]["available"]];
+      }
       // $list[$index]["status"] = $available;
     }
 
