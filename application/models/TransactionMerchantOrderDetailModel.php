@@ -8,7 +8,7 @@ class TransactionMerchantOrderDetailModel extends MY_Model {
     "product_code",
     "product_name",
     "qty",
-    "unity",
+    "unit",
     "price",
   ];
 }
