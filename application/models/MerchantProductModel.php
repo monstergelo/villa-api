@@ -6,6 +6,7 @@ class MerchantProductModel extends MY_Model {
   public $field = [
     "type",
     "category",
+    "subcategory",
     "code",
     "name",
     "unit",

@@ -7,9 +7,10 @@ class Villa_inventory_adjustment extends MY_Controller {
 		parent::__construct();
 
     $this->load->helper('function_helper');
-    $this->load->model('VillaPolicyModel');
     $this->load->model('VillaInventoryAdjustmentDetailModel');
     $this->load->model('VillaInventoryAdjustmentModel');
+    $this->load->model('MerchantProductModel');
+    $this->load->model('InventoryLogModel');
     $this->model = $this->VillaInventoryAdjustmentModel;
     $this->model_field = array_to_associative($this->model->field);
 
@@ -19,7 +20,7 @@ class Villa_inventory_adjustment extends MY_Controller {
 
     $this->relation = [
       [
-        "name"  => "villa_adjustment_detail",
+        "name"  => "villa_inventory_adjustment_detail",
         "model" => $this->VillaInventoryAdjustmentDetailModel,
         "type"  => "many",
         "from"  => "parent_id",
@@ -37,7 +38,7 @@ class Villa_inventory_adjustment extends MY_Controller {
         "villa_name" => null,
         "notes" => null,
         "status" => null,
-        "villa_adjustment_detail" => null
+        "villa_inventory_adjustment_detail" => null
       ],
       "detail" => [
         "voucher_no" => null,
@@ -46,17 +47,34 @@ class Villa_inventory_adjustment extends MY_Controller {
         "villa_name" => null,
         "notes" => null,
         "status" => null,
-        "villa_adjustment_detail" => null
+        "villa_inventory_adjustment_detail" => null
       ]
     ];
 	}
 
   public function _create($postData){
     $postData['date_transaction'] = date('Y-m-d h:i:s');
-    $head = "voc";
+    $head = "IN";
     $postData['voucher_no'] = $this->_generate_code($head , 'voucher_no');
+    $postData['villa_code'] = !empty($postData['villa_code']) ? $postData['villa_code'] : '0';
+
+    $postData["villa_inventory_adjustment_detail"] = array_map(function($item) {
+      $product = $this->MerchantProductModel->getOne(["code" => $item["product_code"]]);
+      $inventory = $this->InventoryLogModel->getOne(["product_code" => $item["product_code"]]);
+
+      return [
+        "product_code" => $product["code"],
+        "product_name" => $product["name"],
+        "unit" => $product["unit"],
+        "qty_system" => !empty($item["qty_system"]) ? $item["qty_system"] : $inventory["qty"],
+        "qty" => $item["qty"],
+        "reason" => $item["reason"],
+      ];
+    }, $postData["villa_inventory_adjustment_detail"]);
     
-    return 
-    parent::_create($postData);
+    $inserted_id = parent::_create($postData);
+    $push = $this->model->pushLog($inserted_id);
+    
+    return $inserted_id;
   }
 }

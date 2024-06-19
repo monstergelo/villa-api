@@ -70,8 +70,8 @@ class MY_Model extends CI_Model{
     return (array) $query;
   }
   //=========================================================================================
-  public function getLatest($filter = []) {
-    $query = $this->db->where($filter)->limit(1)->order_by("date_inserted desc")->get($this->tablename)->row(); 
+  public function getLatest($column = "date_inserted desc", $filter = []) {
+    $query = $this->db->where($filter)->limit(1)->order_by($column)->get($this->tablename)->row(); 
     return (array) $query;
   }
   //=========================================================================================
@@ -121,5 +121,32 @@ class MY_Model extends CI_Model{
     $query = $this->db->delete($this->tablename);
 
     return $this->db->affected_rows();    
+  }
+  //=========================================================================================
+  public function generate_code($head, $codeColumn) {
+    $query = $this->getLatest();
+
+    $string = isset($query[$codeColumn]) ? $query[$codeColumn] : null;
+    $pattern = "/w*(\d{2})(\d{2})(\d{4})/";
+    preg_match($pattern, $string, $matches);
+
+    $current_year  = (int)substr(date("Y"), -2);
+    $current_month = (int)date("m");
+
+    $prev_year  = (!empty($matches) and isset($matches[1])) ? (int) $matches[1] : $current_year;
+    $prev_month = (!empty($matches) and isset($matches[2])) ? (int) $matches[2] : $current_month;
+    $prev_count = (!empty($matches) and isset($matches[3])) ? (int) $matches[3] : 0;
+
+    $year = sprintf('%02s', $current_year); 
+    $month = sprintf('%02s', $current_month); 
+    $incrementCode = sprintf('%04s', $prev_count + 1);
+
+    if($current_year > $prev_year or $current_month > $prev_month) {
+      $incrementCode = '0000';
+    } 
+
+    $result = $head.$year.$month.$incrementCode;
+
+    return $result;
   }
 }

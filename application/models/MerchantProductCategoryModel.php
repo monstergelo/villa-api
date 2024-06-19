@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class MerchantProductModel extends MY_Model {
+class MerchantProductCategoryModel extends MY_Model {
   public $tablename = 'merchant_product_category';
   public $field = [
     "code",

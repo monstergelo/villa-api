@@ -6,12 +6,20 @@ class Merchant extends MY_Controller {
 	{
 		parent::__construct();
 
-    // $this->load->model('MerchantChatLogModel');
+    $this->load->model('TransactionMerchantProductModel');
     $this->load->model('MerchantModel');
     $this->model = $this->MerchantModel;
 
     $this->relation = [
-
+  [
+    "name"  => "transaction_merchant_product",
+    "model" => $this->TransactionMerchantProductModel,
+    "type"  => "many",
+    "from"  => "merchant_code",
+    "to"    => "code",
+    "relation" => [],
+    "cascade_delete" => false,
+  ],
     ];
 
     $this->file = [
@@ -23,6 +31,24 @@ class Merchant extends MY_Controller {
     ];
 	}
   
+  public function register() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $postData["code"] = $this->_generate_code("MB", "code");
+    $postData["password"] = md5($postData["password"]);
+    
+    $_POST = $postData;
+    return parent::create();
+  }
+
+  public function update() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    if(!empty($postData["password"])) {
+      $postData["password"] = md5($postData["password"]);
+    }
+    
+    $_POST = $postData;
+    return parent::update();
+  }
 }
 
 

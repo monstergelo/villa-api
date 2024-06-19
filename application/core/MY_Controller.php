@@ -136,7 +136,7 @@ class MY_Controller extends CI_Controller {
   }
 //-----------------------------------------------------------------------
   public function _generate_code($head, $codeColumn) {
-    $query = $this->model->getLatest();
+    $query = $this->model->getLatest("$codeColumn desc");
 
     $string = isset($query[$codeColumn]) ? $query[$codeColumn] : null;
     $pattern = "/w*(\d{2})(\d{2})(\d{4})/";

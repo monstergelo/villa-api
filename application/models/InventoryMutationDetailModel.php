@@ -2,7 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class InventoryMutationDetailModel extends MY_Model {
-  public $tablename = 'inventory_mutation';
+  public $tablename = 'inventory_mutation_detail';
   public $field = [
     "parent_id",
     "product_code",

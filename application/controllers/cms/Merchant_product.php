@@ -22,7 +22,14 @@ class Merchant_product extends MY_Controller {
       
     ];
 	}
-  
+
+  public function create() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $postData["code"] = $this->_generate_code("PM", "code");
+    
+    $_POST = $postData;
+    return parent::create();
+  }
 }
 
 
