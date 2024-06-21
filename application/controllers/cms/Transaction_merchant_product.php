@@ -68,6 +68,12 @@ class Transaction_merchant_product extends MY_Controller {
     $postData["m.province"] = !empty($postData["region"]) ? $postData["region"] : '';
     $postData["m.district"] = !empty($postData["city"]) ? $postData["city"] : '';
 
+    unset($postData["type"]);
+    unset($postData["category"]);
+    unset($postData["subcategory"]);
+    unset($postData["region"]);
+    unset($postData["city"]);
+
     $_POST = $postData;
     return parent::list();
   }

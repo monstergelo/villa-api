@@ -49,8 +49,14 @@ class TransactionMerchantProductModel extends MY_Model {
       ,'left'
     );
 
-    $this->db->where($filter); 
-
+    foreach ($filter as $key => $value) {
+      if(is_array($value)) {
+        $this->db->where_in($key, $value); 
+      } else {
+        $this->db->where([$key => $value]); 
+      }
+    }
+    
     if(!empty($option["limit"])) {
       $limit = $option["limit"] ?? 0;
       $offset = $option["offset"] ?? 0;
