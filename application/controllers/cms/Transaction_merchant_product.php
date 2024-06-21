@@ -7,10 +7,29 @@ class Transaction_merchant_product extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('TransactionMerchantProductModel');
+    $this->load->model('MerchantProductModel');
+    $this->load->model('MerchantModel');
     $this->model = $this->TransactionMerchantProductModel;
 
     $this->relation = [
-
+      [
+        "name"  => "merchant_product",
+        "model" => $this->MerchantProductModel,
+        "type"  => "one",
+        "from"  => "code",
+        "to"    => "code",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "merchant",
+        "model" => $this->MerchantModel,
+        "type"  => "one",
+        "from"  => "code",
+        "to"    => "merchant_code",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->file = [
@@ -18,10 +37,41 @@ class Transaction_merchant_product extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "list" => [
+        "merchant" => null,
+        "merchant_product" => null,
+        "type" => null,
+        "code" => null,
+        "name" => null,
+        "description" => null,
+        "dir_image" => null,
+        "unit" => null,
+        "price" => null,
+        "status" => null,
+      ]
     ];
 	}
-  
+//============================================================================================================
+  public function _list($postData, $option) {
+    $filter = filter_null($postData);
+    $query_option = filter_null($option);
+    $list = $this->model->getSearch($filter, $query_option);
+
+    return $list;
+  }
+
+  public function list() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $postData["t.type"] = !empty($postData["type"]) ? $postData["type"] : '';
+    $postData["t.category"] = !empty($postData["category"]) ? $postData["category"] : '';
+    $postData["t.subcategory"] = !empty($postData["subcategory"]) ? $postData["subcategory"] : '';
+    $postData["m.province"] = !empty($postData["region"]) ? $postData["region"] : '';
+    $postData["m.district"] = !empty($postData["city"]) ? $postData["city"] : '';
+
+    $_POST = $postData;
+    return parent::list();
+  }
+//============================================================================================================
 }
 
 
