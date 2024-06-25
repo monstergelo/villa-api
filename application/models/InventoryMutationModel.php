@@ -10,7 +10,7 @@ class InventoryMutationModel extends MY_Model {
     "sender_villa_name",
     "receiver_villa_code",
     "receiver_villa_name",
-    "notes",
+    "sender_notes",
     "status",
   ];
 
@@ -40,6 +40,118 @@ class InventoryMutationModel extends MY_Model {
     }
   
     return $inserted;
+  }
+
+  public function getLog($refId, $code, $branch) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM inventory_log 
+                     WHERE ref_id = '".$refId."' 
+                     AND product_code = '".$code."' 
+                     AND branch_id = '".$branch."'
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function checkId($id) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM inventory_mutation 
+                     WHERE id = '".$id."' 
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function checkChild($id) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM inventory_mutation_detail 
+                     WHERE id = '".$id."' 
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function getDetail($id) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM inventory_mutation_detail 
+                     WHERE id = '".$id."' 
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function updateBatch($data) {
+          try {
+              $result = $this->db->update_batch('inventory_log', $data, 'id');
+
+              return $result;
+          } catch(Exception $e) {
+
+          }
+  }
+
+  public function delete($id) {
+    try {
+      $this->db->where('id', $id);
+      $this->db->delete('inventory_mutation');
+
+    } catch(Exception $e) {
+
+    }
+  }
+
+  public function deleteChild($id) {
+    try {
+      $this->db->where('id', $id);
+      $this->db->delete('inventory_mutation_detail');
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function deleteAllChild($id) {
+    try {
+      $this->db->where('parent_id', $id);
+      $this->db->delete('inventory_mutation_detail');
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function deleteAllLog($id) {
+    try {
+      $this->db->where('ref_id', $id);
+      $this->db->delete('inventory_log');
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function deleteLog($ref_id, $product) {
+    try {
+      $this->db->where('ref_id', $ref_id);
+      $this->db->where('product_code', $product);
+      $this->db->delete('inventory_log');
+
+    } catch(Exception $e) {
+
+    }
   }
 }
 

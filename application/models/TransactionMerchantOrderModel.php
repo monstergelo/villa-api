@@ -24,6 +24,108 @@ class TransactionMerchantOrderModel extends MY_Model {
     "is_paid",
     "notes",
   ];
+
+  public function getLog($ref_id, $code) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM inventory_log 
+                     WHERE ref_id = '".$ref_id."' 
+                     AND product_code = '".$code."'
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function updateBatch($data) {
+    try {
+        $result = $this->db->update_batch('inventory_log', $data, 'id');
+
+        return $result;
+    } catch(Exception $e) {
+
+    }
+  }
+
+  public function delete($id) {
+    try {
+      $this->db->where('id', $id);
+      $this->db->delete('transaction_merchant_received_order');
+
+    } catch(Exception $e) {
+
+    }
+  }
+
+  public function deleteChild($id) {
+    try {
+      $this->db->where('id', $id);
+      $this->db->delete('inventory_mutation_detail');
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function deleteAllChild($id) {
+    try {
+      $this->db->where('parent_id', $id);
+      $this->db->delete('transaction_merchant_received_order_detail');
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function deleteAllLog($id) {
+    try {
+      $this->db->where('ref_id', $id);
+      $this->db->delete('inventory_log');
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function deleteLog($ref_id, $product) {
+    try {
+      $this->db->where('ref_id', $ref_id);
+      $this->db->where('product_code', $product);
+      $this->db->delete('inventory_log');
+
+    } catch(Exception $e) {
+
+    }
+  }
+
+  public function checkId($id) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM transaction_merchant_received_order 
+                     WHERE id = '".$id."' 
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function checkChild($id) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM transaction_merchant_received_order_detail 
+                     WHERE id = '".$id."' 
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+
+
+
 }
 
 /* End of file TransactionMerchantOrderModel.php */
