@@ -37,15 +37,18 @@ class Transaction_merchant_received_order extends MY_Controller {
 
   public function _create($postData){
     $villa = $this->VillaModel->getOne(["code" => $postData["villa_code"]]);
+    // dd($villa);
     $order = $this->TransactionMerchantOrderModel->getOne(["invoice_no" => $postData["reff_merchant_order_no"]]);
     $log_detail = [];
 
     $head = "RE";
     $postData['invoice_no'] = $this->_generate_code($head , 'invoice_no');
     $postData['invoice_date'] = !empty($postData['invoice_date']) ? $postData['invoice_date'] : date('Y-m-d h:i:s');
-    $postData['villa_name'] = !empty($sender) ? $villa['name'] : '';
+    $postData['villa_name'] = !empty($villa) ? $villa['name'] : '';
     $postData['merchant_code'] = !empty($order) ? $order['merchant_code'] : '';
     $postData['merchant_name'] = !empty($order) ? $order['merchant_name'] : '';
+    $postData['is_approval'] = $postData['status'];
+    unset($postData['status']);
 
     $postData["transaction_merchant_received_order_detail"] = array_map(function($item) use(&$log_detail) {
       $product = $this->MerchantProductModel->getOne(["code" => $item["product_code"]]);
@@ -59,6 +62,8 @@ class Transaction_merchant_received_order extends MY_Controller {
 
       return $detail;
     }, $postData["transaction_merchant_received_order_detail"]);
+
+
     
     $inserted_id = parent::_create($postData);
     $push = $this->model->pushLog([
@@ -70,7 +75,100 @@ class Transaction_merchant_received_order extends MY_Controller {
     
     return $inserted_id;
   }
+  public function _update($postData){
+    parent::_update($postData);
+    
+
+    foreach ($postData['transaction_merchant_received_order_detail'] as $key => $value) {
+
+      $getRefId = $postData['id'];
+      $getProductCode = $value['product_code'];
+
+      $gg = $this->TransactionMerchantOrderModel->getLog($getRefId, $getProductCode);
+      $pushLog[] = [
+        'id' => $gg->id,
+        'qty' => $value['qty'],
+      ];
+
+    }
+
+    if (!empty($pushLog)) {
+      $this->TransactionMerchantOrderModel->updateBatch($pushLog);
+    }
+    return 'update Success';
+
+  }
+
+  public function deleteChild() {
+
+		if ($this->input->method() == 'post') {
+			try {
+					$postData = json_decode(file_get_contents('php://input'), true);
+
+					$id					= $this->db->escape_str(($postData['id']));
+					$filter					= $this->db->escape_str(($postData['filter']));
+
+					if ($id == '') {
+						$this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+							"status" => 0,
+							"message" => "DATA NOT FOUND!"
+						)));
+					} 
+					else {
+            if($filter == ""){
+              $checkId = $this->TransactionMerchantOrderModel->checkId($id);
+            }else if($filter == "1"){
+              $checkId = $this->TransactionMerchantOrderModel->checkChild($id);
+            } 
+
+						if(empty($checkId)) {
+							return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+								"status" => 0,
+								"message" => "DATA NOT FOUND!"
+							)));
+						}else{
+
+              if($filter == ""){
+                // kalau master di delete childnya juga ikut di delete
+                  $this->TransactionMerchantOrderModel->delete($id);
+                  $this->TransactionMerchantOrderModel->deleteAllChild($id);
+                  $this->TransactionMerchantOrderModel->deleteAllLog($id);
+              }else if ($filter == "1"){
+
+                $detailLog = $this->TransactionMerchantOrderModel->getDetail($id);
+                
+                $this->TransactionMerchantOrderModel->deleteChild($id);
+                $this->TransactionMerchantOrderModel->deleteLog($detailLog->parent_id, $detailLog->product_code);
+
+              }
+							
+							$json = [
+								'status' => 1,
+								'data' => 'INVENTORY MUTATION SUCCESSFULL DELETED'
+							];
+
+							$this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
+						}
+					}
+			}
+			catch (Exception $e) {
+				log_message('error', $e->getMessage());
+				$this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+				  "status" => 0,
+				  "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+				)));
+			}
+		}
+        else {
+            $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
+                "status" => 0,
+                "message" => "URL NOT FOUND"
+            )));
+        }
+	}
 }
+
+
 
 //======================================================================
 // CONTOH

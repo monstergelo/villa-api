@@ -31,6 +31,10 @@ class Inventory_mutation extends MY_Controller {
 
     $this->params = [
 
+      "detail" => [
+        'invoice_no' => null,
+        'inventory_mutation_detail' => null]
+
     ];
 	}
 
@@ -69,6 +73,112 @@ class Inventory_mutation extends MY_Controller {
     
     return $inserted_id;
   }
+
+  public function _update($postData){
+    parent::_update($postData);
+    
+    $sender = $this->VillaModel->getOne(["code" => $postData["sender_villa_code"]]);
+    $receiver = $this->VillaModel->getOne(["code" => $postData["receiver_villa_code"]]);
+
+    foreach ($postData['inventory_mutation_detail'] as $key => $value) {
+      $getRefId = $postData['id'];
+      $getProductCode = $value['product_code'];
+
+      $gg = $this->InventoryMutationModel->getLog($getRefId, $getProductCode, $sender['id']);
+      $pushLog[] = [
+        'id' => $gg->id,
+        'branch_id' => $sender['id'],
+        'qty' => '-' . $value['qty'],
+      ];
+    }
+    foreach ($postData['inventory_mutation_detail'] as $key => $value) {
+      $getRefId = $postData['id'];
+      $getProductCode = $value['product_code'];
+
+      $gg = $this->InventoryMutationModel->getLog($getRefId, $getProductCode, $receiver['id']);
+      $pushLog[] = [
+        'id' => $gg->id,
+        'branch_id' => $receiver['id'],
+        'qty' => $value['qty'],
+      ];
+    }
+
+
+    if (!empty($pushLog)) {
+      $this->InventoryMutationModel->updateBatch($pushLog);
+    }
+    return 'update Success';
+
+  }
+
+  public function deleteChild() {
+
+		if ($this->input->method() == 'post') {
+			try {
+					$postData = json_decode(file_get_contents('php://input'), true);
+
+					$id					= $this->db->escape_str(($postData['id']));
+					$filter					= $this->db->escape_str(($postData['filter']));
+
+					if ($id == '') {
+						$this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+							"status" => 0,
+							"message" => "DATA NOT FOUND!"
+						)));
+					} 
+					else {
+            if($filter == ""){
+              $checkId = $this->InventoryMutationModel->checkId($id);
+            }else if($filter == "1"){
+              $checkId = $this->InventoryMutationModel->checkChild($id);
+            } 
+
+						if(empty($checkId)) {
+							return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+								"status" => 0,
+								"message" => "DATA NOT FOUND!"
+							)));
+						}else{
+
+              if($filter == ""){
+                // kalau master di delete childnya juga ikut di delete
+                  $this->InventoryMutationModel->delete($id);
+                  $this->InventoryMutationModel->deleteAllChild($id);
+                  $this->InventoryMutationModel->deleteAllLog($id);
+              }else if ($filter == "1"){
+
+                $detailLog = $this->InventoryMutationModel->getDetail($id);
+                
+                $this->InventoryMutationModel->deleteChild($id);
+                $this->InventoryMutationModel->deleteLog($detailLog->parent_id, $detailLog->product_code);
+
+              }
+							
+							$json = [
+								'status' => 1,
+								'data' => 'INVENTORY MUTATION SUCCESSFULL DELETED'
+							];
+
+							$this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
+						}
+					}
+			}
+			catch (Exception $e) {
+				log_message('error', $e->getMessage());
+				$this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+				  "status" => 0,
+				  "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+				)));
+			}
+		}
+        else {
+            $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
+                "status" => 0,
+                "message" => "URL NOT FOUND"
+            )));
+        }
+	}
+
 }
 
 //======================================================================
