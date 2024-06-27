@@ -80,6 +80,38 @@ class Merchant extends MY_Controller {
     $_POST = $postData;
     return parent::update();
   }
+
+  public function _getFilter() {
+    $region = $this->model->getRegion();
+    $region = array_map(function($item) {
+      return [
+        "region" => $item["province"],
+        "cities" => explode(",",$item["district"])
+      ];
+    }, $region);
+
+    $city = $this->model->getCity();
+    $city = array_map(function($item) {
+      return [
+        "abjad" => $item["head"],
+        "city" => explode(",",$item["district"])
+      ];
+    }, $city);
+    
+    return [
+      "regionalFilterList" => $region,
+      "cityFilterList" => $city,
+    ];
+  }
+
+  public function getFilter(){
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $result = $this->FunctionWrapper(array($this, "_getFilter"), [
+      "postData" => $postData
+    ]);
+
+    return $result;
+  }
 }
 
 

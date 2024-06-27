@@ -42,6 +42,24 @@ class MerchantModel extends MY_Model {
 
     return $query->get()->result_array();
   }
+  
+  public function getRegion(){
+    $this->db->select("province");
+    $this->db->select("GROUP_CONCAT(district) AS district");
+    $this->db->from("merchant");
+    $this->db->group_by("province");
+
+    return $this->db->get()->result_array();
+  }
+
+  public function getCity(){
+    $this->db->select("LOWER(LEFT(district, 1)) AS head");
+    $this->db->select("GROUP_CONCAT(district) AS district");
+    $this->db->from("merchant");
+    $this->db->group_by("LOWER(LEFT(district, 1))");
+
+    return $this->db->get()->result_array();
+  }
 }
 
 /* End of file MerchantModel.php */
