@@ -8,10 +8,19 @@ class Merchant_product extends MY_Controller {
 
     // $this->load->model('MerchantChatLogModel');
     $this->load->model('MerchantProductModel');
+    $this->load->model('TransactionMerchantProductModel');
     $this->model = $this->MerchantProductModel;
 
     $this->relation = [
-
+      [
+        "name"  => "transaction_merchant_product",
+        "model" => $this->TransactionMerchantProductModel,
+        "type"  => "many",
+        "from"  => "code",
+        "to"    => "code",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->file = [
@@ -19,7 +28,16 @@ class Merchant_product extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "detail" => [
+        "type" => null,
+        "category" => null,
+        "subcategory" => null,
+        "code" => null,
+        "name" => null,
+        "unit" => null,
+        "status" => null,
+        "transaction_merchant_product" => null,
+      ]
     ];
 	}
 
