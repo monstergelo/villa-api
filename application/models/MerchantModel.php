@@ -19,6 +19,29 @@ class MerchantModel extends MY_Model {
     "password",
     "notes",
   ];
+
+  public function getAll($filter = [], $option = []) {
+    $this->db->select('m.*');
+    $this->db->select('COUNT(p.id) AS product_count');
+    $this->db->from('merchant m');
+    $this->db->join('transaction_merchant_product p', 'p.merchant_code = m.code', 'left');
+    $this->db->group_by('p.merchant_code');
+    $query = $this->db->where($filter); 
+
+    if(!empty($option["limit"])) {
+      $limit = $option["limit"] ?? 0;
+      $offset = $option["offset"] ?? 0;
+      $this->db->limit($limit, $offset);
+    }
+
+    if(!empty($option["order_by"])) {
+      $order = $option["order"] ?? 'ASC';
+      $order_by = $option["order_by"];
+      $this->db->order_by($order_by, $order);
+    }
+
+    return $query->get()->result_array();
+  }
 }
 
 /* End of file MerchantModel.php */

@@ -11,15 +11,15 @@ class Merchant extends MY_Controller {
     $this->model = $this->MerchantModel;
 
     $this->relation = [
-  [
-    "name"  => "transaction_merchant_product",
-    "model" => $this->TransactionMerchantProductModel,
-    "type"  => "many",
-    "from"  => "merchant_code",
-    "to"    => "code",
-    "relation" => [],
-    "cascade_delete" => false,
-  ],
+      [
+        "name"  => "transaction_merchant_product",
+        "model" => $this->TransactionMerchantProductModel,
+        "type"  => "many",
+        "from"  => "merchant_code",
+        "to"    => "code",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->file = [
@@ -27,7 +27,38 @@ class Merchant extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "list" => [
+        "code" => null,
+        "name" => null,
+        "address" => null,
+        "province" => null,
+        "district" => null,
+        "email" => null,
+        "phone" => null,
+        "owner_name" => null,
+        "wa" => null,
+        "geolocation" => null,
+        "status" => null,
+        "username" => null,
+        "product_count" => null,
+        "notes" => null,
+      ],
+      "detail" => [
+        "code" => null,
+        "name" => null,
+        "address" => null,
+        "province" => null,
+        "district" => null,
+        "email" => null,
+        "phone" => null,
+        "owner_name" => null,
+        "wa" => null,
+        "geolocation" => null,
+        "status" => null,
+        "username" => null,
+        "notes" => null,
+        "transaction_merchant_product" => null,
+      ]
     ];
 	}
   
