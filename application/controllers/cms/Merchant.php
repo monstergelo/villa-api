@@ -8,6 +8,7 @@ class Merchant extends MY_Controller {
 
     $this->load->model('TransactionMerchantProductModel');
     $this->load->model('MerchantModel');
+    $this->load->model('MerchantProductModel');
     $this->model = $this->MerchantModel;
 
     $this->relation = [
@@ -17,7 +18,17 @@ class Merchant extends MY_Controller {
         "type"  => "many",
         "from"  => "merchant_code",
         "to"    => "code",
-        "relation" => [],
+        "relation" => [
+          [
+            "name"  => "merchant_product",
+            "model" => $this->MerchantProductModel,
+            "type"  => "one",
+            "from"  => "code",
+            "to"    => "code",
+            "relation" => [],
+            "cascade_delete" => false,
+          ],
+        ],
         "cascade_delete" => false,
       ],
     ];
