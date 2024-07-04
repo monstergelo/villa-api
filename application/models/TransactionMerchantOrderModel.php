@@ -21,6 +21,7 @@ class TransactionMerchantOrderModel extends MY_Model {
     "discount_percent",
     "grand_total",
     "status",
+    "payment_type",
     "is_paid",
     "notes",
   ];
