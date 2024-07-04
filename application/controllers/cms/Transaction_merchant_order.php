@@ -49,6 +49,7 @@ class Transaction_merchant_order extends MY_Controller {
         "discount_percent" => null,
         "grand_total" => null,
         "status" => null,
+        "payment_type" => null,
         "is_paid" => null,
         "notes" => null,
         "transaction_merchant_order_detail" => null,
