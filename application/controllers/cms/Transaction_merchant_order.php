@@ -21,7 +21,19 @@ class Transaction_merchant_order extends MY_Controller {
         "type"  => "many",
         "from"  => "parent_id",
         "to"    => "id",
-        "relation" => [],
+        "relation" => [
+
+          [
+            "name"  => "merchant_product",
+            "model" => $this->MerchantProductModel,
+            "type"  => "one",
+            "from"  => "code",
+            "to"    => "product_code",
+            "relation" => [],
+            "cascade_delete" => false,
+          ],
+
+        ],
         "cascade_delete" => false,
       ],
     ];
@@ -253,6 +265,7 @@ public function deleteOrder() {
 
     return $list;
   }
+
 //=========================================================================================================
   public function _add_to_cart($postData) {
 
