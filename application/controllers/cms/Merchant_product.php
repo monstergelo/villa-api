@@ -48,6 +48,29 @@ class Merchant_product extends MY_Controller {
     $_POST = $postData;
     return parent::create();
   }
+
+  public function listCategory() {
+    // $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+    $list = $this->MerchantProductModel->listCategory();
+
+    foreach ($list as $key => $value) {
+
+      $sub  = $this->MerchantProductModel->listSub($value['category']);
+      $data[] = [ 
+        'category' => $value['category'],
+        'subcategory' => $sub
+      ] ;
+
+    }
+
+    return $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
+      "status" => 1,
+      "data" => $data
+    )));
+  
+  
+  }
 }
 
 
