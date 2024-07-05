@@ -12,6 +12,7 @@ class Transaction_merchant_order extends MY_Controller {
     $this->load->model('TransactionMerchantOrderDetailModel');
     $this->load->model('VillaModel');
     $this->load->model('MerchantProductModel');
+    $this->load->model('MerchantModel');
     $this->model = $this->TransactionMerchantOrderModel;
 
     $this->relation = [
@@ -32,8 +33,19 @@ class Transaction_merchant_order extends MY_Controller {
             "relation" => [],
             "cascade_delete" => false,
           ],
+         
 
         ],
+
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "merchant",
+        "model" => $this->MerchantModel,
+        "type"  => "one",
+        "from"  => "code",
+        "to"    => "merchant_code",
+        "relation" => [],
         "cascade_delete" => false,
       ],
     ];
@@ -64,6 +76,7 @@ class Transaction_merchant_order extends MY_Controller {
         "payment_type" => null,
         "is_paid" => null,
         "notes" => null,
+        "merchant" => null,
         "transaction_merchant_order_detail" => null,
       ]
     ];
@@ -264,6 +277,50 @@ public function deleteOrder() {
     $list = $this->TransactionMerchantOrderModel->getOne(["status" => '0', "merchant_code" => $merchant_code]);
 
     return $list;
+  }
+//=========================================================================================================
+
+  public function _detail($postData) {
+    
+    $data = parent::_detail($postData);
+
+      $merch = [
+        'id' => $data['id'],
+        'invoice_no' => $data['invoice_no'],
+        'invoice_date' => $data['invoice_date'],
+        'invoice_term' => $data['invoice_term'],
+        'delivery_date' => $data['delivery_date'],
+        'merchant_code' => $data['merchant_code'],
+        'merchant_name' => $data['merchant_name'],
+        'merchant_address' => $data['merchant_address'],
+        'merchant_province' => $data['merchant_province'],
+        'merchant_district' => $data['merchant_district'],
+        'villa_code' => $data['villa_code'],
+        'villa_name' => $data['villa_name'],
+        'total' => $data['total'],
+        'discount_type' => $data['discount_type'],
+        'discount' => $data['discount'],
+        'discount_percent' => $data['discount_percent'],
+        'grand_total' => $data['grand_total'],
+        'status' => $data['status'],
+        'payment_type' => $data['payment_type'],
+        'is_paid' => $data['is_paid'],
+        'notes' => $data['notes'],
+        'whatsapp' => $data['merchant']['wa'],
+        'email' => $data['merchant']['email'],
+        'owner_name' => $data['merchant']['owner_name'],
+        'address' => $data['merchant']['address'],
+      ];
+
+      $aa = $data['transaction_merchant_order_detail'];
+
+      $resp = array_merge(
+              ['status' => 1], 
+              $merch,
+              ['transaction_merchant_order_detail' => $aa]);
+
+      return $resp;
+
   }
 
 //=========================================================================================================
