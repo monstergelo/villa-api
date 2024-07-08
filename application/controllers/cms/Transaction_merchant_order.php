@@ -10,6 +10,9 @@ class Transaction_merchant_order extends MY_Controller {
     $this->load->model('TransactionMerchantProductModel');
     $this->load->model('TransactionMerchantOrderModel');
     $this->load->model('TransactionMerchantOrderDetailModel');
+    $this->load->model('VillaModel');
+    $this->load->model('MerchantProductModel');
+    $this->load->model('MerchantModel');
     $this->model = $this->TransactionMerchantOrderModel;
 
     $this->relation = [
@@ -19,6 +22,29 @@ class Transaction_merchant_order extends MY_Controller {
         "type"  => "many",
         "from"  => "parent_id",
         "to"    => "id",
+        "relation" => [
+
+          [
+            "name"  => "merchant_product",
+            "model" => $this->MerchantProductModel,
+            "type"  => "one",
+            "from"  => "code",
+            "to"    => "product_code",
+            "relation" => [],
+            "cascade_delete" => false,
+          ],
+         
+
+        ],
+
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "merchant",
+        "model" => $this->MerchantModel,
+        "type"  => "one",
+        "from"  => "code",
+        "to"    => "merchant_code",
         "relation" => [],
         "cascade_delete" => false,
       ],
@@ -47,12 +73,176 @@ class Transaction_merchant_order extends MY_Controller {
         "discount_percent" => null,
         "grand_total" => null,
         "status" => null,
+        "payment_type" => null,
         "is_paid" => null,
         "notes" => null,
+        "merchant" => null,
         "transaction_merchant_order_detail" => null,
       ]
     ];
 	}
+//=========================================================================================================
+public function createOrder() {
+  $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+  $code = $this->_generate_code("MO", 'invoice_no');
+
+  $merchant = $this->MerchantModel->getOne(["name" => $postData["merchant_name"]]);
+
+  $pushData = [
+    "invoice_no" => $code,
+    "invoice_date" => date("Y-m-d H:i:s"),
+    "invoice_term" => "",
+    "delivery_date" => "",
+    "merchant_code" => $merchant["code"],
+    "merchant_name" => $merchant["name"],
+    "merchant_address" => $merchant["address"],
+    "merchant_province" => $merchant["province"],
+    "merchant_district" => $merchant["district"],
+    "payment_type"=> $postData['payment_type'],
+    "villa_code" => "",
+    "villa_name" => "",
+    "total" => "",
+    "discount_type" => "",
+    "discount" => "",
+    "discount_percent" => "",
+    "grand_total" => "",
+    "status" => "0",
+    "is_paid" => "0",
+    "notes" => "",
+    
+  ];
+
+  $insert_id = $this->TransactionMerchantOrderModel->insert($pushData);
+  
+  foreach ($postData['transaction_merchant_order_detail'] as $key => $value) {
+    $product = $this->TransactionMerchantProductModel->getOne(["id" => $value["product_id"]]);
+    $merchant = $this->MerchantModel->getOne(["code" => $product["merchant_code"]]);
+
+    $pushDetail[] = [
+      'parent_id' => $insert_id,
+      'product_code' => $product['code'],
+      'product_name' => $product['name'],
+      'qty' => $value['qty'],
+      'unit' => $product['unit'],
+      'price' => $product['price'],
+      'date_inserted' => date('Y-m-d h:i:s'),
+      'date_last_updated' => date('Y-m-d h:i:s'),
+      'pic' => $this->get_username(),
+
+    ];
+  }
+  
+  if(!empty($pushDetail)){
+    $this->TransactionMerchantOrderDetailModel->insert_detail($pushDetail);
+  }
+
+  $result_total = $this->TransactionMerchantOrderDetailModel->getTotal($insert_id);
+  if(!empty($result_total)){
+    
+    $updateData = [
+      'invoice_term' =>$result_total->total,
+      'total' => $result_total->total,
+      'grand_total' => $result_total->total,
+    ];
+
+    $this->TransactionMerchantOrderDetailModel->updateGrandTotal($updateData, $insert_id);
+  }
+
+
+  return $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
+    "status" => 1,
+    "message" => "order created"
+  )));
+
+
+}
+
+//=========================================================================================================
+public function updateOrder() {
+  $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+  $deleteData = [];
+  $updateData = [];
+
+  foreach ($postData as $key => $value) {
+
+
+    $getPrice  =  $this->TransactionMerchantOrderDetailModel->getPrice($value['product_id']);
+    $price = $getPrice->price / $getPrice->qty;
+
+      if ($value['qty'] == 0) {
+
+          $deleteData[] = $value['product_id'];
+      }else{
+
+        $updateData[] = [
+          'id' => $value['product_id'],
+          'qty' => $value['qty'],
+          'price' => $value['qty'] * $price 
+          
+        ];
+      }
+  }
+
+  if(!empty($deleteData)){
+    $this->TransactionMerchantOrderDetailModel->delete_batch($deleteData);
+  }
+  if(!empty($updateData)){
+    $this->TransactionMerchantOrderDetailModel->updateOrder($updateData);
+  }
+
+
+
+  return $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
+    "status" => 1,
+    "message" => "order updated"
+  )));
+
+
+}
+
+
+
+//=========================================================================================================
+
+
+public function deleteOrder() {
+  $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+  $list = $this->TransactionMerchantOrderModel->getOne(['id' => $postData['order_id']]);
+  if(empty($list)){
+    return $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
+      "status" => 0,
+      "message" => "order not found"
+    )));
+  }else{
+
+    if($list['status'] > 1 ){
+      return $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
+        "status" => 0,
+        "message" => "order cannot be deleted"
+      )));
+    }else{
+
+      
+      $this->TransactionMerchantOrderModel->deleteOrder($postData['order_id']);
+      $this->TransactionMerchantOrderModel->deleteProduct($postData['order_id']);
+      
+    }
+  }
+
+  return $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
+    "status" => 1,
+    "id" => $postData['order_id'],
+    "message" => "order deleted"
+  )));
+
+
+}
+
+
+
 //=========================================================================================================
   public function _create_cart($merchant) {
     $code = $this->_generate_code("MO", 'invoice_no');
@@ -89,7 +279,53 @@ class Transaction_merchant_order extends MY_Controller {
     return $list;
   }
 //=========================================================================================================
+
+  public function _detail($postData) {
+    
+    $data = parent::_detail($postData);
+
+      $merch = [
+        'id' => $data['id'],
+        'invoice_no' => $data['invoice_no'],
+        'invoice_date' => $data['invoice_date'],
+        'invoice_term' => $data['invoice_term'],
+        'delivery_date' => $data['delivery_date'],
+        'merchant_code' => $data['merchant_code'],
+        'merchant_name' => $data['merchant_name'],
+        'merchant_address' => $data['merchant_address'],
+        'merchant_province' => $data['merchant_province'],
+        'merchant_district' => $data['merchant_district'],
+        'villa_code' => $data['villa_code'],
+        'villa_name' => $data['villa_name'],
+        'total' => $data['total'],
+        'discount_type' => $data['discount_type'],
+        'discount' => $data['discount'],
+        'discount_percent' => $data['discount_percent'],
+        'grand_total' => $data['grand_total'],
+        'status' => $data['status'],
+        'payment_type' => $data['payment_type'],
+        'is_paid' => $data['is_paid'],
+        'notes' => $data['notes'],
+        'whatsapp' => $data['merchant']['wa'],
+        'email' => $data['merchant']['email'],
+        'owner_name' => $data['merchant']['owner_name'],
+        'address' => $data['merchant']['address'],
+      ];
+
+      $aa = $data['transaction_merchant_order_detail'];
+
+      $resp = array_merge(
+              ['status' => 1], 
+              $merch,
+              ['transaction_merchant_order_detail' => $aa]);
+
+      return $resp;
+
+  }
+
+//=========================================================================================================
   public function _add_to_cart($postData) {
+
     $product = $this->TransactionMerchantProductModel->getOne(["id" => $postData["product_id"]]);
     $merchant = $this->MerchantModel->getOne(["code" => $product["merchant_code"]]);
 
@@ -111,10 +347,33 @@ class Transaction_merchant_order extends MY_Controller {
         "price" => $product["price"],
       ]);
     } else {
-      $this->TransactionMerchantOrderDetailModel->update([
-        "id" => $previous_item["id"],
-        "qty" => $postData["qty"] ?? 1,
-      ]);
+
+      $newQty = $previous_item['qty'] + ($postData["qty"] ?? 1);
+      $newPrice = $newQty * $product['price'];
+
+      $qty = [
+        
+        "qty" => $newQty,
+        "price" => $newPrice,
+        
+      ];
+
+
+
+      $this->TransactionMerchantOrderDetailModel->update($qty, $previous_item["id"]);
+
+      // UPDATE TOTAL PADA TABEL TRANSACTION MERCHANT ORDER
+      
+      $getTotalPayment = $this->TransactionMerchantOrderDetailModel->getTotalPayment($cart['id']);
+      
+      $updateTotal = [
+        'invoice_term' => $getTotalPayment->total,
+        'grand_total' => $getTotalPayment->total,
+      ];
+
+      $this->TransactionMerchantOrderDetailModel->updateOrderTotal($cart['id'], $updateTotal);
+
+
     }
     
     return true;
@@ -182,6 +441,72 @@ class Transaction_merchant_order extends MY_Controller {
       "postData" => ["id" => $cart["id"]]
     ]);
   }
+
+  public function payment() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+    // Upload and fill route to postData
+    $upload = [];
+    foreach ($_FILES as $filename => $value) {
+        $uploaded = $this->uploadimage($this->model->tablename, $filename);
+        if (!isset($uploaded["err"]["file_name"])) {
+            return $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
+                "status" => 0,
+                "message" => "Upload failed"
+            )));
+        }
+
+        $postData[$filename] = "upload/".$this->model->tablename."/".$uploaded["err"]["file_name"];
+    }
+
+    $getTotalPayment = $this->TransactionMerchantOrderDetailModel->getTotalPayment($postData['id']);
+    $checkPayment = $this->TransactionMerchantOrderDetailModel->checkExistPayment($postData['id']);
+
+    if (empty($checkPayment)) {
+        $insertData = [
+            'parent_id' => $postData['id'],
+            'payment_date' => $postData['payment_date'],
+            'payment_coa_type' => $postData['payment_type'],
+            'payment_coa_bank' => ($postData['payment_type'] == 0) ? 0 : 1,
+            'payment_coa_no' => ($postData['payment_type'] == 0) ? 0 : 1,
+            'payment_coa_name' => $postData['received_name'],
+            'payment_status' => $postData['payment_status'],
+            'total' => $getTotalPayment->total,
+            'image_dir' => $postData['image'],
+            'date_inserted' => date('Y-m-d h:i:s'),
+            'date_last_updated' => date('Y-m-d h:i:s'),
+            'pic' => $this->get_username(),
+        ];
+
+        $this->TransactionMerchantOrderModel->insertNew($insertData);
+        return $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
+            "status" => 1,
+            "message" => "Payment inserted successfully"
+        )));
+    } else {
+        $updateData = [
+            'parent_id' => $postData['id'],
+            'payment_date' => $postData['payment_date'],
+            'payment_coa_type' => $postData['payment_type'],
+            'payment_coa_bank' => ($postData['payment_type'] == 0) ? 0 : 1,
+            'payment_coa_no' => ($postData['payment_type'] == 0) ? 0 : 1,
+            'payment_coa_name' => $postData['received_name'],
+            'payment_status' => $postData['payment_status'],
+            'total' => $getTotalPayment->total,
+            'image_dir' => $postData['image'],
+            'date_inserted' => date('Y-m-d h:i:s'),
+            'date_last_updated' => date('Y-m-d h:i:s'),
+            'pic' => $this->get_username(),
+        ];
+
+        $this->TransactionMerchantOrderModel->updatePayment($updateData, $checkPayment->id);
+        return $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
+            "status" => 1,
+            "message" => "Payment updated successfully"
+        )));
+    }
+}
+
 //=========================================================================================================
 }
 

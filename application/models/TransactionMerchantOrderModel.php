@@ -21,6 +21,7 @@ class TransactionMerchantOrderModel extends MY_Model {
     "discount_percent",
     "grand_total",
     "status",
+    "payment_type",
     "is_paid",
     "notes",
   ];
@@ -48,7 +49,6 @@ class TransactionMerchantOrderModel extends MY_Model {
 
     }
   }
-
   public function delete($id) {
     try {
       $this->db->where('id', $id);
@@ -58,7 +58,25 @@ class TransactionMerchantOrderModel extends MY_Model {
 
     }
   }
+  public function deleteOrder($id) {
+    try {
+      $this->db->where('id', $id);
+      $this->db->delete('transaction_merchant_order');
 
+    } catch(Exception $e) {
+
+    }
+  }
+
+  public function deleteProduct($id) {
+    try {
+      $this->db->where('parent_id', $id);
+      $this->db->delete('transaction_merchant_order_detail');
+
+    } catch(Exception $e) {
+
+    }
+  }
   public function deleteChild($id) {
     try {
       $this->db->where('id', $id);
@@ -86,6 +104,15 @@ class TransactionMerchantOrderModel extends MY_Model {
 
     }
   }
+  public function insertNew($data) {
+    try {
+      $this->db->insert('transaction_merchant_order_payment', $data);
+      
+
+    } catch(Exception $e) {
+
+    }
+  }
   public function deleteLog($ref_id, $product) {
     try {
       $this->db->where('ref_id', $ref_id);
@@ -96,6 +123,7 @@ class TransactionMerchantOrderModel extends MY_Model {
 
     }
   }
+
 
   public function checkId($id) {
     try {
@@ -121,6 +149,14 @@ class TransactionMerchantOrderModel extends MY_Model {
 
     } catch(Exception $e) {
 
+    }
+  }
+  public function updatePayment($data, $id){
+    try {
+      $this->db->where('id', $id);
+      $this->db->update('transaction_merchant_order_payment', $data);
+      
+    } catch (Exception $e) {
     }
   }
 
