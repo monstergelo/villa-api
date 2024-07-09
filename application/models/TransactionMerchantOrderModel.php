@@ -40,6 +40,84 @@ class TransactionMerchantOrderModel extends MY_Model {
 
     }
   }
+  public function getList($code) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM transaction_merchant_order 
+                     WHERE merchant_code = '".$code."' 
+                     ");
+      $result = $query->result_array();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function detail($id) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM transaction_merchant_order 
+                     WHERE id = '".$id."' 
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function detailList($id) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM transaction_merchant_order_detail 
+                     WHERE parent_id = '".$id."' 
+                     ");
+      $result = $query->result_array();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function villaDetail($code) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM villa 
+                     WHERE code = '".$code."' 
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function phone() {
+    try {
+      $query = $this->db->query("SELECT description
+                     FROM setting 
+                     WHERE parameter = 'our_email'
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function email() {
+    try {
+      $query = $this->db->query("SELECT description
+                     FROM setting 
+                     WHERE parameter = 'our_phone'
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
   public function updateBatch($data) {
     try {
         $result = $this->db->update_batch('inventory_log', $data, 'id');
@@ -138,6 +216,31 @@ class TransactionMerchantOrderModel extends MY_Model {
 
     }
   }
+  public function cekOrder($id) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM transaction_merchant_order
+                     WHERE id = '".$id."' 
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
+  public function updateStatus($id, $data) {
+    try {
+
+      $this->db->where('id', $id);
+      $this->db->update('transaction_merchant_order', $data);
+      
+      
+
+    } catch(Exception $e) {
+
+    }
+  }
   public function checkChild($id) {
     try {
       $query = $this->db->query("SELECT *
@@ -154,6 +257,14 @@ class TransactionMerchantOrderModel extends MY_Model {
   public function updatePayment($data, $id){
     try {
       $this->db->where('id', $id);
+      $this->db->update('transaction_merchant_order_payment', $data);
+      
+    } catch (Exception $e) {
+    }
+  }
+  public function receivedOrder($data, $id){
+    try {
+      $this->db->where('parent_id', $id);
       $this->db->update('transaction_merchant_order_payment', $data);
       
     } catch (Exception $e) {

@@ -36,6 +36,26 @@
 
 			}
 		}
+		public function merchantAuthenticate($username, $password) {
+      try {
+          $thisDb = $this->load->database('default', TRUE);
+          $query = $thisDb->query("
+              SELECT * FROM merchant 
+              WHERE (username = '".$username."' 
+              OR email = '".$username."' 
+              OR phone = '".$username."')
+              AND password = '".$password."' 
+              AND status = 1 
+              LIMIT 1
+          ");
+          $result = $query->row();
+          return $result;
+      } catch (Exception $e) {
+          log_message('error', $e->getMessage());
+          return null;
+      }
+  }
+  
 
     public function logout($user) {
 			try {
@@ -55,6 +75,22 @@
 				$query = $thisDb->query("SELECT user_info.* , (SELECT name from acl where id = user_info.acl_id) as position_name
 										 FROM user_info 
 										 WHERE username = '".$username."' 
+										 AND status = 1 LIMIT 1");
+				$result = $query->row();
+				return $result;
+			} 
+			catch(Exception $e) {
+
+			}
+		}
+		public function selectInfoMerchant($username) {
+			try {
+				$thisDb = $this->load->database('default', TRUE);
+				$query = $thisDb->query("SELECT * 
+										 FROM merchant 
+										 WHERE (username = '".$username."' 
+                      OR email = '".$username."' 
+                      OR phone = '".$username."')
 										 AND status = 1 LIMIT 1");
 				$result = $query->row();
 				return $result;

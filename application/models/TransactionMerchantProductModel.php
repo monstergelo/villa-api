@@ -95,6 +95,20 @@ class TransactionMerchantProductModel extends MY_Model {
 
     return $list;
   }
+
+  public function getList($code) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM transaction_merchant_product 
+                     WHERE merchant_code = '".$code."' 
+                     ");
+      $result = $query->result_array();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
 }
 
 /* End of file TransactionMerchantOrderDetailModel.php */

@@ -22,8 +22,9 @@ class MY_Controller extends CI_Controller {
     ];
   }
 
-  protected function authorize($apps_name = "") {
-    return true;
+  protected function authorize($apps_name = '') {
+
+    // return true;
     try {
       $this->load->helper('mysql_helper');
 
@@ -31,6 +32,8 @@ class MY_Controller extends CI_Controller {
       $token  = str_replace('Bearer ', '', $bearer);
 
       $user = $this->ApiToken->authenticate($token, $apps_name);
+
+
       if (!empty($user)) {
         return true;
       } else {
@@ -46,6 +49,38 @@ class MY_Controller extends CI_Controller {
       return false;
     }
   }
+
+  protected function authorizeMerchant($apps_name) {
+    try {
+        $this->load->helper('mysql_helper');
+        $this->load->model('ApiToken');
+
+        $bearer = $this->input->get_request_header('Authorization');
+        $token  = str_replace('Bearer ', '', $bearer);
+
+        $resultAPIToken = $this->ApiToken->authenticate($token, $apps_name );
+        if (!empty($resultAPIToken)) {
+          return $resultAPIToken;
+          
+        }else{
+          $this->output->set_status_header(401)->set_content_type('application/json')->set_output(json_encode(array(
+            "status" => 0,
+            "message" => "SESSION FINISH, PLEASE RELOGIN"
+          )));
+
+          return false;
+        }
+          }
+          catch (Exception $e) {
+              log_message('error', $e->getMessage());
+              $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+                "status" => 0,
+                "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+              )));
+
+              return false;
+          }
+    }
 //-----------------------------------------------------------------------
   protected function get_username() {
     try {
@@ -473,6 +508,7 @@ class MY_Controller extends CI_Controller {
 	public function _update($postData)
 	{
     $postData['pic'] = $this->get_username();
+
     $model_field = array_to_associative($this->model->field);
     $data = fill_array_keys($postData, $this->params["create"] ?? $model_field, ["id", "pic"]); 
     $data = filter_array($data); 

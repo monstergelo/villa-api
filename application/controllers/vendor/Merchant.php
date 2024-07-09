@@ -9,6 +9,7 @@ class Merchant extends MY_Controller {
     $this->load->model('TransactionMerchantProductModel');
     $this->load->model('MerchantModel');
     $this->load->model('MerchantProductModel');
+    $this->load->model('ApiUserAuthentication');
     $this->model = $this->MerchantModel;
 
     $this->relation = [
@@ -78,6 +79,83 @@ class Merchant extends MY_Controller {
   //==================================================================
   public function login() {
 
+    $username = isset($_SERVER['PHP_AUTH_USER']) ? $_SERVER['PHP_AUTH_USER'] : '';
+    $password = isset($_SERVER['PHP_AUTH_PW']) ? $_SERVER['PHP_AUTH_PW'] : '';
+
+    $check = $this->ApiUserAuthentication->merchantAuthenticate($username, md5($password));
+
+    if (!empty($check)) {
+      if ($this->input->method() == 'post') { 
+        $user_info = $this->generateToken($username); 
+
+
+        $this->output
+          ->set_content_type('application/json')
+          ->set_output(json_encode(array(
+            "status" => 1,
+            "username" => $username,
+            "merhant_id" => $user_info->id,
+            "name" => $check->name,
+            "email" => $check->email,
+            "token" => $user_info->token,
+            "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month')))
+        )));
+      }
+      else {
+        $this->output
+          ->set_status_header(404)
+          ->set_content_type('application/json')
+          ->set_output(json_encode(array(
+            "status" => 0,
+            "message" => "URL NOT FOUND"
+          )));
+      }
+    } else {
+      $this->output
+      ->set_status_header(401)
+      ->set_content_type('application/json')
+      ->set_output(json_encode(array(
+        "status" => 0,
+        "message" => "USERNAME ATAU PASSWORD SALAH"
+      )));
+    }
+
+  }
+
+  private function generateToken($username) 
+  {
+    $employee_code = '';
+    $employee_name = '';
+    $user_role = '';
+    $user_info     = $this->ApiUserAuthentication->selectInfoMerchant($username);
+
+
+    if (empty($user_info)) {
+      $this->output
+        ->set_status_header(401)
+        ->set_content_type('application/json')
+        ->set_output(json_encode(array(
+            "status" => 0,
+            "message" => "USERNAME TIDAK TERDAFTAR"
+        )));
+    } else {
+      $token = openssl_random_pseudo_bytes(16);
+      $token = bin2hex($token);
+
+      $data = array(
+        'apps_name' => 'Merchant',
+        'user_type' => $user_info->code,
+        'username' => $username,
+        'token' => $token,
+        'date_expired' => date('Y-m-d H:i:s', strtotime('+1 month')),
+        'date_inserted' => date('Y-m-d H:i:s'),
+        'date_last_updated' => date('Y-m-d H:i:s'),
+      );
+      $this->ApiToken->insert_command($data);
+
+      $user_info->token = $token;
+      return $user_info;
+    }
   }
 
   protected function get_merchant() {
@@ -156,6 +234,8 @@ class Merchant extends MY_Controller {
 
     return $result;
   }
+
+  
 }
 
 
