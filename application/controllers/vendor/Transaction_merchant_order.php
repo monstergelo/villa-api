@@ -54,12 +54,267 @@ class Transaction_merchant_order extends MY_Controller {
     ];
 	}
 
-  public function _list($postData, $option) {
-    $list = parent::_list($postData, $option);
+    public function view_list() {
+      try {
+          if ($list = $this->authorizeMerchant('Merchant')) {
 
-    return $list;
+            $list = $this->TransactionMerchantOrderModel->getList($list->user_type);
+            $data = [];
+
+            if(!empty($list)){
+
+              foreach ($list as $key => $value) {
+                $orderStatus = ($value['payment_type'] == 0) ? "CBD" : "COD";
+
+                    $data[] = [
+                      'id' => $value['id'],
+                      'invoice_no' => $value['invoice_no'], 
+                      'payment_status' => $orderStatus,
+                      'status' => $value['status'],
+                      'invoice_date' => $value['invoice_date'],
+                      'order_name' => $value['pic'],
+                      'villa_name' => $value['villa_name'],
+                      'is_paid' => $value['is_paid'],
+                      'total' => $value['total'],
+                    ];
+              }
+
+            }
+                $json = [
+                  'status' => 1,
+                  'data' => $data,
+                ];
+
+              $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
+
+
+          }
+      }catch (Exception $e) {
+          log_message('error', $e->getMessage());
+          $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+            "status" => 0,
+            "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+          )));
+      }
+
+    }
+    
+    public function detail_list() {
+      try {
+          if ($list = $this->authorizeMerchant('Merchant')) {
+
+            $postData = json_decode(file_get_contents('php://input'), true);
+            $id =  $this->db->escape_str(trim($postData['id']));
+
+
+            $list = $this->TransactionMerchantOrderModel->detail($id);
+
+            if(empty($list)){
+              return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+                "status" => 0,
+                "message" => "id not found"
+              )));
+            }
+
+            $detailList = $this->TransactionMerchantOrderModel->detailList($id);
+            $villaDetail = $this->TransactionMerchantOrderModel->villaDetail($list->villa_code);
+            $phone = $this->TransactionMerchantOrderModel->phone();
+            $email = $this->TransactionMerchantOrderModel->email();
+          
+            $data = [];
+            $villa = [];
+            $product = [];
+
+            if(!empty($list)){
+
+                $orderStatus = ($list->payment_type == 0) ? "CBD" : "COD";
+
+                    $data = [
+                      'id' => $list->id,
+                      'invoice_no' => $list->invoice_no, 
+                      'payment_status' => $orderStatus,
+                      'status' => $list->status,
+                      'invoice_date' => $list->invoice_date,
+                      'order_name' => $list->pic,
+                      'villa_name' => $list->villa_name,
+                      'is_paid' => $list->is_paid,
+                      'total' => $list->total,
+                      'grand_total' => $list->grand_total,
+                    ];
+              
+            }
+            if(!empty($villaDetail)){
+
+                    $villa = [
+                      'geolocation' => $villaDetail->geolocation, 
+                      'address' => $villaDetail->geolocation_name, 
+                      'province' => $villaDetail->province,
+                      'district' => $villaDetail->district,
+                      'phone' => $phone->description,
+                      'email' => $email->description,
+                      'order_by' => $list->pic,
+                      
+                    ];
+              
+            }
+            
+            if(!empty($detailList)){
+              foreach ($detailList as $key => $value) {
+
+                $product[] = [
+                  'id' => $value['id'],
+                  'product_code' => $value['product_code'], 
+                  'product_name' => $value['product_name'],
+                  'qty' => $value['qty'],
+                  'unit' => $value['unit'],
+                  'price' => $value['price'],
+                ];
+
+              }
+            }
+
+              $json = [
+                  'status' => 1,
+                  'data' => [
+                    'order_detail' => $data,
+                    'villa_detail' => $villa,
+                    'product_detail' => $product,
+                  ],
+                ];
+
+              $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
+
+
+          }
+      }catch (Exception $e) {
+          log_message('error', $e->getMessage());
+          $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+            "status" => 0,
+            "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+          )));
+      }
+
+    }
+
+    public function update_status() {
+      try {
+          if ($list = $this->authorizeMerchant('Merchant')) {
+
+            $postData = json_decode(file_get_contents('php://input'), true);
+            $id = $this->db->escape_str(trim(isset($postData['id']) ? $postData['id'] : ""));
+            $status = $this->db->escape_str(trim(isset($postData['status']) ? $postData['status'] : ""));
+            $notes = $this->db->escape_str(trim(isset($postData['notes']) ? $postData['notes'] : ""));
+
+
+            $checkOrder = $this->TransactionMerchantOrderModel->cekOrder($id);
+            if (empty($checkOrder)) {
+              return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+                "status" => 0,
+                "message" => "order id not found "
+              )));
+            }else{
+
+              $data = [];
+
+                if($status == 2){
+                  $response = "Approved";
+
+                    $data = [
+                      'status' => $status
+                    ];
+
+                }else{
+                  $response = "Rejected";
+                  $data = [
+                    'status' => $status,
+                    'notes' => $notes,
+                  ];
+                }
+
+                if(!empty($data)){ $this->TransactionMerchantOrderModel->updateStatus($id, $data);}
+              
+
+                $json = [
+                  'status' => 1,
+                  'message' => 'order ' .$response
+                ];
+
+              $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
+            }
+
+
+          }
+      }catch (Exception $e) {
+          log_message('error', $e->getMessage());
+          $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+            "status" => 0,
+            "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+          )));
+      }
+
+    }
+
+    public function recieved_payment() {
+      try {
+          if ($list = $this->authorizeMerchant('Merchant')) {
+
+            $postData = json_decode(file_get_contents('php://input'), true);
+            $id = $this->db->escape_str(trim(isset($postData['id']) ? $postData['id'] : ""));
+
+
+            $checkOrder = $this->TransactionMerchantOrderModel->cekOrder($id);
+            if (empty($checkOrder)) {
+              return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+                "status" => 0,
+                "message" => "order id not found "
+              )));
+            }else{
+
+                $data = [
+                  'payment_status' => 2
+                ];
+
+                if(!empty($data)){ 
+                  $this->TransactionMerchantOrderModel->receivedOrder($data, $id);
+                }
+
+                $json = [
+                  'status' => 1,
+                  'message' => 'received successs'
+                ];
+
+              $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
+            }
+
+
+          }
+      }catch (Exception $e) {
+          log_message('error', $e->getMessage());
+          $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+            "status" => 0,
+            "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+          )));
+      }
+
+    }
+    public function view_pdf() {
+      try {
+          if ($list = $this->authorizeMerchant('Merchant')) {
+
+            echo 'pdf';
+
+
+          }
+      }catch (Exception $e) {
+          log_message('error', $e->getMessage());
+          $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+            "status" => 0,
+            "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+          )));
+      }
+
+    }
   }
-}
 
 
 //======================================================================

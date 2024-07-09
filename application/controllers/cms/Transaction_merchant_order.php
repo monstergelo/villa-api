@@ -167,8 +167,8 @@ public function updateOrder() {
 
   foreach ($postData as $key => $value) {
 
-
     $getPrice  =  $this->TransactionMerchantOrderDetailModel->getPrice($value['product_id']);
+
     $price = $getPrice->price / $getPrice->qty;
 
       if ($value['qty'] == 0) {

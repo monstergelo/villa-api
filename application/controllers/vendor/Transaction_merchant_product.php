@@ -77,6 +77,53 @@ class Transaction_merchant_product extends MY_Controller {
     $_POST = $postData;
     return parent::list();
   }
+
+  public function view_list() {
+    try {
+        if ($list = $this->authorizeMerchant('Merchant')) {
+
+
+          $list = $this->TransactionMerchantProductModel->getList($list->user_type);
+          $data = [];
+
+          if(!empty($list)){
+
+            foreach ($list as $key => $value) {
+
+                  $data[] = [
+                    'id' => $value['id'],
+                    // 'merchant_code' => $value['merchant_code'], 
+                    // 'merchant_name' => $value['merchant_name'], 
+                    'type' => $value['type'], 
+                    'code' => $value['code'], 
+                    'name' => $value['name'], 
+                    'price' => $value['price'],
+                    'unit' => $value['unit'],
+                    'description' => $value['description'],
+                    'status' => $value['status'],
+                  ];
+            }
+
+          }
+          
+              $json = [
+                'status' => 1,
+                'data' => $data,
+              ];
+
+            $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
+
+
+        }
+    }catch (Exception $e) {
+        log_message('error', $e->getMessage());
+        $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+          "status" => 0,
+          "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+        )));
+    }
+
+  }
 //============================================================================================================
 }
 
