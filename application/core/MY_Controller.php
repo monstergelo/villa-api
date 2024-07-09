@@ -31,7 +31,7 @@ class MY_Controller extends CI_Controller {
       $bearer = $this->input->get_request_header('Authorization');
       $token  = str_replace('Bearer ', '', $bearer);
 
-      $user = $this->ApiToken->authenticate($token, $apps_name);
+      $user = $this->ApiToken->authenticate($token, $apps_name); 
 
 
       if (!empty($user)) {
@@ -198,9 +198,11 @@ class MY_Controller extends CI_Controller {
   }
 //-----------------------------------------------------------------------
   protected function FunctionWrapper($callback, $props) {
+    $app_name = !empty($this->app_name) ? $this->app_name : ''; 
+
     if ($this->input->method() == 'post') {
 			try {
-				if ($this->authorize() and $this->checkPrivilege("booking", "WRITE")) {
+				if ($this->authorize($app_name) and $this->checkPrivilege("booking", "WRITE")) {
           $log_data = $props["postData"]["log_data"] ?? [];
           unset($props["postData"]["log_data"]);
 

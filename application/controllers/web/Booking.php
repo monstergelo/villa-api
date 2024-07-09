@@ -14,6 +14,7 @@ class Booking extends MY_Controller {
     $this->load->model('ApiUserAuthentication');
     $this->load->model('ApiToken');
     $this->model = $this->TransactionBookingModel;
+    $this->app_name = "web";
 
     $this->relation = [
       [
@@ -189,7 +190,7 @@ class Booking extends MY_Controller {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
 
     $this->FunctionWrapper(array($this, "_add_to_cart"), [
-      "postData" => $postData
+      "postData" => $postData,
     ]);
   }
 //=========================================================================================================
