@@ -84,7 +84,12 @@ class Transaction_merchant_product extends MY_Controller {
         if ($list = $this->authorizeMerchant('Merchant')) {
 
 
-          $list = $this->TransactionMerchantProductModel->getList($list->user_type);
+          $list = $this->TransactionMerchantProductModel->getSearch(["m.code" => $list->user_type]);
+          $category = $this->MerchantProductCategoryModel->getAll(); 
+          $category = array_combine(array_map(function($item) {
+            return $item["subcategory"];
+          }, $category), array_values($category));
+          $data = []; 
           $data = [];
 
           if(!empty($list)){
@@ -97,10 +102,11 @@ class Transaction_merchant_product extends MY_Controller {
                     // 'merchant_name' => $value['merchant_name'], 
                     'type' => $value['type'], 
                     'code' => $value['code'], 
-                    'name' => $value['name'], 
+                    'name' => $value['product_name'], 
                     'price' => $value['price'],
                     'unit' => $value['unit'],
                     'description' => $value['description'],
+                    'icon_dir' => !empty($category[$value['subcategory']]["image_dir"]) ? $category[$value['subcategory']]["image_dir"] : null,
                     'status' => $value['status'],
                   ];
             }
