@@ -69,6 +69,8 @@ class TransactionMerchantProductModel extends MY_Model {
       $order = $option["order"] ?? 'ASC';
       $order_by = $option["order_by"];
       $this->db->order_by($order_by, $order);
+    } else {
+      $this->db->order_by("p.id");
     }
     
     return $this->db->get()->result_array();

@@ -11,6 +11,7 @@ class Transaction_merchant_product extends MY_Controller {
     $this->load->model('MerchantProductModel');
     $this->load->model('MerchantModel');
     $this->model = $this->TransactionMerchantProductModel;
+    $this->app_name = 'Merchant';
 
     $this->relation = [
       [
@@ -82,14 +83,11 @@ class Transaction_merchant_product extends MY_Controller {
   public function view_list() {
     try {
         if ($list = $this->authorizeMerchant('Merchant')) {
-
-
           $list = $this->TransactionMerchantProductModel->getSearch(["m.code" => $list->user_type]);
           $category = $this->MerchantProductCategoryModel->getAll(); 
           $category = array_combine(array_map(function($item) {
             return $item["subcategory"];
           }, $category), array_values($category));
-          $data = []; 
           $data = [];
 
           if(!empty($list)){
@@ -181,6 +179,16 @@ class Transaction_merchant_product extends MY_Controller {
 
   }
 //============================================================================================================
+  public function _create($postData) {
+    $token = $this->authorizeMerchant('Merchant');
+    $merchant = $this->MerchantModel->getOne(["code" => $token->user_type]);
+    $category = $this->MerchantProductModel->getOne(["code" => $postData["code"]]);
+
+    $postData["merchant_code"] = $merchant["code"];
+    $postData["merchant_name"] = $merchant["name"];
+
+    return parent::_create($postData);
+  }
 }
 
 
