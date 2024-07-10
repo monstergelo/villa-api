@@ -10,6 +10,7 @@ class Experience extends MY_Controller {
     $this->load->model('GroupServiceDescriptionModel');
     $this->load->model('GroupServiceImageModel');
     $this->load->model('ServiceModel');
+    $this->load->model('VillaServiceModel');
     $this->model = $this->GroupServiceModel ;
 
     $this->relation = [
@@ -124,7 +125,31 @@ class Experience extends MY_Controller {
       ->set_content_type('application/json')
       ->set_output(json_encode($res,JSON_UNESCAPED_SLASHES));
   }
+//=========================================================================================================
+  public function villa_list(){
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $limit = $postData["limit"] ?? 0; unset($postData["limit"] );
+    $offset = $postData["offset"] ?? 0; unset($postData["offset"] );
+    $order = $postData["order"] ?? null; unset($postData["order"] );
+    $order_by = $postData["order_by"] ?? null; unset($postData["order_by"] );
 
+    $option =  [
+      "limit" => $limit,
+      "offset" => $offset,
+      "order" => $order,
+      "order_by" => $order_by,
+    ];
+    $list = $this->VillaServiceModel->getAll($postData, $option);
+    $data = array_map(function($item) {
+
+      return $item;
+    }, $list);
+
+    return $this->output
+      ->set_status_header(200)
+      ->set_content_type('application/json')
+      ->set_output(json_encode($data));
+  }
 //=========================================================================================================
   protected function authorize($apps_name = "") {
     return true;
