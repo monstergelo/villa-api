@@ -38,7 +38,7 @@ class Villa_inventory_adjustment extends MY_Controller {
         "villa_name" => null,
         "notes" => null,
         "status" => null,
-        "villa_inventory_adjustment_detail" => null
+        // "villa_inventory_adjustment_detail" => null
       ],
       "detail" => [
         "voucher_no" => null,
