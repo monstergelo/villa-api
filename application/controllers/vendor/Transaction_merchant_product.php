@@ -7,6 +7,7 @@ class Transaction_merchant_product extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('TransactionMerchantProductModel');
+    $this->load->model('MerchantProductCategoryModel');
     $this->load->model('MerchantProductModel');
     $this->load->model('MerchantModel');
     $this->model = $this->TransactionMerchantProductModel;
@@ -130,6 +131,10 @@ class Transaction_merchant_product extends MY_Controller {
 
 
           $list = $this->TransactionMerchantProductModel->getCategory();
+          $category = $this->MerchantProductCategoryModel->getAll(); 
+          $category = array_combine(array_map(function($item) {
+            return $item["subcategory"];
+          }, $category), array_values($category));
           $data = [];
 
           if(!empty($list)){
@@ -144,6 +149,7 @@ class Transaction_merchant_product extends MY_Controller {
                     'code' => $value['code'], 
                     'name' => $value['name'], 
                     'unit' => $value['unit'],
+                    'icon_dir' => !empty($category[$value['subcategory']]["image_dir"]) ? $category[$value['subcategory']]["image_dir"] : null,
                     'status' => $value['status'],
                   ];
             }
