@@ -124,6 +124,50 @@ class Transaction_merchant_product extends MY_Controller {
     }
 
   }
+  public function view_category() {
+    try {
+        if ($list = $this->authorizeMerchant('Merchant')) {
+
+
+          $list = $this->TransactionMerchantProductModel->getCategory();
+          $data = [];
+
+          if(!empty($list)){
+
+            foreach ($list as $key => $value) {
+
+                  $data[] = [
+                    'id' => $value['id'],
+                    'type' => $value['type'], 
+                    'category' => $value['category'], 
+                    'subcategory' => $value['subcategory'], 
+                    'code' => $value['code'], 
+                    'name' => $value['name'], 
+                    'unit' => $value['unit'],
+                    'status' => $value['status'],
+                  ];
+            }
+
+          }
+          
+              $json = [
+                'status' => 1,
+                'data' => $data,
+              ];
+
+            $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
+
+
+        }
+    }catch (Exception $e) {
+        log_message('error', $e->getMessage());
+        $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+          "status" => 0,
+          "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+        )));
+    }
+
+  }
 //============================================================================================================
 }
 
