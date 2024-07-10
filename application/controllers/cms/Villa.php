@@ -229,6 +229,13 @@ class Villa extends MY_Controller {
     return $detail;
   }
 
+  public function _update($postData){
+    
+    if($postData["recommendation"] == '') {
+      $postData["recommendation"] = ' ';
+    }
+    return parent::_update($postData);
+  }
 }
 
 //======================================================================
