@@ -109,6 +109,18 @@ class TransactionMerchantProductModel extends MY_Model {
 
     }
   }
+  public function getCategory() {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM merchant_product 
+                     ");
+      $result = $query->result_array();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
 }
 
 /* End of file TransactionMerchantOrderDetailModel.php */
