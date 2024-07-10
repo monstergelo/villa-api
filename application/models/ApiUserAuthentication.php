@@ -106,14 +106,13 @@
 				$query = $thisDb->query("
           SELECT * FROM transaction_villa
           WHERE guest_email = ?
-            AND room_no = ?
             AND villa_code = ?
             AND check_out > CURRENT_TIMESTAMP
             AND check_in < CURRENT_TIMESTAMP
             AND is_void = 0
           LIMIT 1
-        ", [$email,  $roomNo, $villa_code]);
-				$result = $query->row();
+        ", [$email, $villa_code]);
+				$result = $query->row(); 
 				return $result;
 			} 
 			catch(Exception $e) {

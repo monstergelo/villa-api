@@ -6,11 +6,18 @@ class Experience extends MY_Controller {
 	{
 		parent::__construct();
 
+    $this->load->model('ApiToken');
+    $this->load->model('TransactionVillaModel');
+    $this->load->model('UserInfoModel');
     $this->load->model('GroupServiceModel');
     $this->load->model('GroupServiceDescriptionModel');
     $this->load->model('GroupServiceImageModel');
     $this->load->model('ServiceModel');
     $this->load->model('VillaServiceModel');
+    $this->load->model('VillaGroupServiceModel');
+    $this->load->model('VillaGroupServiceDescriptionModel');
+    $this->load->model('VillaGroupServiceImageModel');
+    $this->load->model('VillaModel');
     $this->model = $this->GroupServiceModel ;
 
     $this->relation = [
@@ -68,41 +75,162 @@ class Experience extends MY_Controller {
     ];
 	}
 
-  public function _detail($postData) {
-    $detail = parent::_detail($postData);
-    $detail["service"][0]["service_description"] = $detail["group_service_description"];
-    $detail["service"][0]["service_image"] = $detail["group_service_image"];
+  protected function get_user() {
+    try {
+      $bearer = $this->input->get_request_header('Authorization');
+      $token  = str_replace('Bearer ', '', $bearer);
 
-    return [
-      "parent_id" => 1,
-      "service_code" => $detail["code"],
-      "price" => 3500000,
-      "unit" => "trip",
-      "content" =>  $detail["content"],
-      "status" =>  $detail["status"],
-      "service" =>  $detail["service"][0],
-      "villa_service_faq" => [],
-    ];
+      $resultAPIToken = $this->ApiToken->authenticate($token, 'web'); 
+      $user = '';
+      if (!empty($resultAPIToken)) {
+        $user = $this->TransactionVillaModel->getOne(["id" => $resultAPIToken->username]);
+        $user = [
+          "id" => $user["id"],
+          "type" => 2,
+          "pic" => $user["guest_name"].'/'.$user["room_no"],
+        ];
+      } else {
+        $resultAPIToken = $this->ApiToken->authenticate($token);
+        if(empty($resultAPIToken)) {
+          throw new Exception("token is invalid");
+        }
+
+        $user = $this->UserInfoModel->getOne(["username" => $resultAPIToken->username]);
+        $user = [
+          "id" => $user["id"],
+          "type" => 1,
+          "pic" => $user["username"],
+        ];
+      }
+
+      return $user;
+    } catch (Exception $e) {
+      $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+        "status" => 0,
+        "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+      )));
+
+      return;
+    }
+  }
+//===================================================================================================
+  public function _detail($postData) {
+    $token = $this->get_user();
+
+    if(!empty($token)) {
+      $guest = $this->TransactionVillaModel->getOne(["id" => $token["id"]]);
+      $villa = $this->VillaModel->getOne(["code" => $guest["villa_code"]]);
+
+      $detail = $this->VillaGroupServiceModel->getOne($postData);
+
+      $filter = [
+        "villa_id" => $detail["parent_id"],
+        "group_service_code" => $detail["group_service_code"],
+      ];
+      $villa_service_description = $this->VillaGroupServiceDescriptionModel->getAll($filter);
+      $villa_service_image = $this->VillaGroupServiceImageModel->getAll($filter);
+      $villa_service = $this->VillaServiceModel->getAll([
+        "parent_id" => $detail["parent_id"],
+        "group_service_code" => $detail["group_service_code"],
+      ]);
+      $detail["group_service_description"] = $villa_service_description;
+      $detail["group_service_image"] = $villa_service_image;
+      $detail["service"] = $villa_service;
+      $detail["code"] = $detail["group_service_code"];
+
+      $has_description = !empty($detail["group_service_description"]);
+      $has_image = !empty($detail["group_service_image"]);
+      $data = [
+        "id" => $detail["id"],
+        "parent_id" => $detail["parent_id"],
+        "name" => $detail["service"][0]["name"],
+        "service_code" => $detail["service"][0]["service_code"],
+        "title" => $has_description ? $detail["group_service_description"][0]["title"] : null,
+        "description" => $detail["content"] ?? null,
+        "first_image" => $has_image ? $detail["group_service_image"][0]["dir_image"] : '',
+      ];
+  
+      return $data;
+    } else { //----------------------------------------------------------------------------
+      $detail = parent::_detail($postData);
+      $detail["service"][0]["service_description"] = $detail["group_service_description"];
+      $detail["service"][0]["service_image"] = $detail["group_service_image"];
+
+      return [
+        "parent_id" => 1,
+        "service_code" => $detail["code"],
+        "price" => 3500000,
+        "unit" => "trip",
+        "content" =>  $detail["content"],
+        "status" =>  $detail["status"],
+        "service" =>  $detail["service"][0],
+        "villa_service_faq" => [],
+      ];
+    }
   }
 
   public function _list($postData, $option = []){
-    $list = parent::_list($postData, $option);
-    $data = array_map(function($item) {
-      $has_description = !empty($item["group_service_description"]);
-      $has_image = !empty($item["group_service_image"]);
-      $villa = $this->model->getVilla($item["code"]);
+    $token = $this->get_user();
 
-      return [
-        "id" => $item["id"],
-        "name" => $item["service"][0]["name"],
-        "title" => $has_description ? $item["group_service_description"][0]["title"] : null,
-        "description" => $item["content"] ?? null,
-        "first_image" => $has_image ? $item["group_service_image"][0] : '',
-        "villa" => $villa,
-      ];
-    }, $list);
+    if(!empty($token)) {
+      $guest = $this->TransactionVillaModel->getOne(["id" => $token["id"]]);
+      $villa = $this->VillaModel->getOne(["code" => $guest["villa_code"]]);
 
-    return $data;
+      $list = $this->VillaGroupServiceModel->getAll(["parent_id" => $villa["id"]]);
+      foreach ($list as $key => $value) {
+        $filter = [
+          "villa_id" => $value["parent_id"],
+          "group_service_code" => $value["group_service_code"],
+        ];
+        $villa_service_description = $this->VillaGroupServiceDescriptionModel->getAll($filter);
+        $villa_service_image = $this->VillaGroupServiceImageModel->getAll($filter);
+        $villa_service = $this->VillaServiceModel->getAll([
+          "parent_id" => $value["parent_id"],
+          "group_service_code" => $value["group_service_code"],
+        ]);
+        $list[$key]["group_service_description"] = $villa_service_description;
+        $list[$key]["group_service_image"] = $villa_service_image;
+        $list[$key]["service"] = $villa_service;
+        $list[$key]["code"] = $value["group_service_code"];
+      }
+
+      $data = array_map(function($item) {
+        $has_description = !empty($item["group_service_description"]);
+        $has_image = !empty($item["group_service_image"]);
+  
+        return [
+          "id" => $item["id"],
+          "parent_id" => $item["parent_id"],
+          "name" => $item["service"][0]["name"],
+          "service_code" => $item["service"][0]["service_code"],
+          "title" => $has_description ? $item["group_service_description"][0]["title"] : null,
+          "description" => $item["content"] ?? null,
+          "first_image" => $has_image ? $item["group_service_image"][0]["dir_image"] : '',
+        ];
+      }, $list);
+  
+      return $data;
+    } else { //------------------------------------------------------------------------------------------------------
+      $list = parent::_list($postData, $option);
+
+      $data = array_map(function($item) {
+        $has_description = !empty($item["group_service_description"]);
+        $has_image = !empty($item["group_service_image"]);
+        $villa = $this->model->getVilla($item["code"]);
+  
+        return [
+          "id" => $item["id"],
+          "parent_id" => $item["parent_id"],
+          "name" => $item["service"][0]["name"],
+          "title" => $has_description ? $item["group_service_description"][0]["title"] : null,
+          "description" => $item["content"] ?? null,
+          "first_image" => $has_image ? $item["group_service_image"][0]["dir_image"] : '',
+          "villa" => $villa,
+        ];
+      }, $list);
+  
+      return $data;
+    }
   }
 
   public function list_code() {
