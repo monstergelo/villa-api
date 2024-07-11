@@ -273,9 +273,8 @@ class Merchant extends MY_Controller {
   }
 
   public function email_redirect($token){
-    $url = "nuswapada_Icatalog:///resetPassword?token=$token";
-    header("Location: $url");
-    die();
+    $data["url"] = "nuswapada_Icatalog://resetPassword?token=$token";
+    $this->load->view('redirect', $data);
   }
 }
 
