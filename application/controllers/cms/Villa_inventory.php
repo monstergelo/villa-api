@@ -1,16 +1,16 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Villa_inventory_adjustment extends MY_Controller {
+class Villa_inventory extends MY_Controller {
 	public function __construct()
 	{
 		parent::__construct();
 
     $this->load->helper('function_helper');
-    $this->load->model('VillaPolicyModel');
     $this->load->model('VillaInventoryModel');
+    $this->load->model('MerchantProductModel');
+    $this->load->model('VillaModel');
     $this->model = $this->VillaInventoryModel;
-    $this->model_field = array_to_associative($this->model->field);
 
     $this->file = [
     
@@ -25,9 +25,41 @@ class Villa_inventory_adjustment extends MY_Controller {
     ];
 	}
 
-  // public function _list($postData){
-  //   throw new Exception("error dari inventory");
+  public function _create($postData) {
+    if(!empty($postData["status"])) {
+      $postData["status"] = '1';
+    }
 
-  //   parent::_list($postData);
-  // }
+    if(!empty($postData["villa_code"])) {
+      $villa = $this->VillaModel->getOne(["code" => $postData["villa_code"]]);
+      $postData["villa_name"] = !empty($villa) ? $villa["name"] : '';
+    }
+
+    if(!empty($postData["code"])) {
+      $product = $this->MerchantProductModel->getOne(["code" => $postData["code"]]);
+      $postData["category"] = !empty($product) ? $product["category"] : '';
+      $postData["subcategory"] = !empty($product) ? $product["subcategory"] : '';
+      $postData["name"] = !empty($product) ? $product["name"] : '';
+      $postData["unit"] = !empty($product) ? $product["unit"] : '';
+    }
+
+    return parent::_create($postData);
+  }
+
+  public function _update($postData) {
+    if(!empty($postData["villa_code"])) {
+      $villa = $this->VillaModel->getOne(["code" => $postData["villa_code"]]);
+      $postData["villa_name"] = !empty($villa) ? $villa["name"] : '';
+    }
+
+    if(!empty($postData["code"])) {
+      $product = $this->MerchantProductModel->getOne(["code" => $postData["code"]]);
+      $postData["category"] = !empty($product) ? $product["category"] : '';
+      $postData["subcategory"] = !empty($product) ? $product["subcategory"] : '';
+      $postData["name"] = !empty($product) ? $product["name"] : '';
+      $postData["unit"] = !empty($product) ? $product["unit"] : '';
+    }
+
+    return parent::_update($postData);
+  }
 }

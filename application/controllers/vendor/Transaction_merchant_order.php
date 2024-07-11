@@ -57,19 +57,27 @@ class Transaction_merchant_order extends MY_Controller {
     public function view_list() {
       try {
           if ($list = $this->authorizeMerchant('Merchant')) {
-
-            $list = $this->TransactionMerchantOrderModel->getList($list->user_type);
+            $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+            $filter = [
+              "order.merchant_code" => $list->user_type,
+              "order.status" => !empty($postData["OrderStatus"]) ? $postData["OrderStatus"] : null,
+              "payment.payment_status" => !empty($postData["PaymentStatus"]) ? $postData["PaymentStatus"] : null,
+              "order.merchant_code" => !empty($postData["PaymentType"]) ? $postData["PaymentType"] : null,
+            ];
+            $filter = filter_null($filter);
+            $search = !empty($postData["SearchValue"]) ? $postData["SearchValue"] : null; 
+            $list = $this->TransactionMerchantOrderModel->getSearch($filter, $search);
             $data = [];
 
             if(!empty($list)){
-
               foreach ($list as $key => $value) {
-                $orderStatus = ($value['payment_type'] == 0) ? "CBD" : "COD";
+                $payment_type = ($value['payment_type'] == 0) ? "CBD" : "COD";
 
                     $data[] = [
                       'id' => $value['id'],
                       'invoice_no' => $value['invoice_no'], 
-                      'payment_status' => $orderStatus,
+                      'payment_status' => $value['payment_status'],
+                      'payment_type' => $payment_type,
                       'status' => $value['status'],
                       'invoice_date' => $value['invoice_date'],
                       'order_name' => $value['pic'],

@@ -6,6 +6,7 @@ class Merchant extends MY_Controller {
 	{
 		parent::__construct();
 
+    $this->load->library('mailer');
     $this->load->model('TransactionMerchantProductModel');
     $this->load->model('MerchantModel');
     $this->load->model('MerchantProductModel');
@@ -235,7 +236,42 @@ class Merchant extends MY_Controller {
     return $result;
   }
 
-  
+  public function forget_password(){
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $merchant = $this->MerchantModel->getOne(["email" => $postData["email"]]);
+
+    if(empty($merchant)) {
+      return $this->output->set_output(json_encode("Email tidak ditemukan di sistem"));
+    }
+    $token = base64_encode(json_encode(["id" => $merchant["id"]]));
+    $link = "nuswapada-icatalog://ResetPassword?token=$token";
+    
+    $mail = $this->mailer->load();
+
+    $mail->isSMTP();                                   
+    $mail->Host = "nuswapada.com";
+    $mail->SMTPAuth = true;                            
+    $mail->Username = "admin@nuswapada.com";                 
+    $mail->Password = "X1vxrR8N?deT";                           
+    $mail->SMTPSecure = "ssl";                           
+    $mail->Port = 465;                                   
+
+    $mail->From = "admin@nuswapada.com";
+    $mail->FromName = "Nuswapada Admin";
+
+    $mail->addAddress($merchant["email"], $merchant["owner_name"]);
+    $mail->isHTML(true);
+
+    $mail->Subject = "Nuswapada Password Reset";
+    $mail->Body = "<html><body>$link</body></html>";
+    $mail->AltBody = "Please follow link to reset password";
+    
+    if(!$mail->send()) {
+      echo "Mailer Error: " . $mail->ErrorInfo;
+    } else {
+      echo "Message has been sent successfully";
+    }
+  }
 }
 
 

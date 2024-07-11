@@ -7,8 +7,11 @@ class VillaInventoryModel extends MY_Model {
     "villa_code",
     "villa_name",
     "category",
+    "subcategory",
+    "code",
     "name",
     "unit",
+    "qty",
     "status",
   ];
 }

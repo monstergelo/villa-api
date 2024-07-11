@@ -26,6 +26,29 @@ class TransactionMerchantOrderModel extends MY_Model {
     "notes",
   ];
 
+  public function getSearch($filter, $search) {
+    $this->db->select('order.*');
+    $this->db->select('payment.payment_status AS payment_status');
+    $this->db->from($this->tablename." order");
+    $this->db->join("transaction_merchant_order_payment payment", "order.id = payment.parent_id", "left");
+    $this->db->where($filter);
+
+    if(!empty($search)) {
+      $this->db->group_start();
+      $this->db->like('order.id', $search);
+      $this->db->or_like('order.invoice_no', $search);
+      $this->db->or_like('order.payment_type', $search);
+      $this->db->or_like('order.status', $search);
+      $this->db->or_like('order.invoice_date', $search);
+      $this->db->or_like('order.pic', $search);
+      $this->db->or_like('order.villa_name', $search);
+      $this->db->or_like('order.total', $search);
+      $this->db->group_end();
+    }
+
+    return $this->db->get()->result_array();
+  }
+
   public function getLog($ref_id, $code) {
     try {
       $query = $this->db->query("SELECT *
