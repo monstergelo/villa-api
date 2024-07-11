@@ -35,7 +35,7 @@ class Transaction_merchant_product extends MY_Controller {
     ];
 
     $this->file = [
-
+      "dir_image" => null
     ];
 
     $this->params = [
