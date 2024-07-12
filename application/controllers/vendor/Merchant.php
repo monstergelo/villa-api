@@ -276,7 +276,10 @@ class Merchant extends MY_Controller {
     if(!$mail->send()) {
       echo "Mailer Error: " . $mail->ErrorInfo;
     } else {
-      echo "Message has been sent successfully";
+      $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
+        "status" => 1,
+        "message" => "Successfully forget password. Please check your email!"
+      )));
     }
   }
 
