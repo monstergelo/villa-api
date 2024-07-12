@@ -26,12 +26,27 @@ class TransactionMerchantOrderModel extends MY_Model {
     "notes",
   ];
 
-  public function getSearch($filter, $search) {
+  public function getSearch($filter, $search, $filter_arr) {
     $this->db->select('order.*');
     $this->db->select('payment.payment_status AS payment_status');
     $this->db->from($this->tablename." order");
     $this->db->join("transaction_merchant_order_payment payment", "order.id = payment.parent_id", "left");
     $this->db->where($filter);
+
+    foreach ($filter_arr as $key => $value) {
+      if($key == "payment.payment_status") {
+        if (in_array(0, $value)) {
+          $this->db->group_start();
+          $this->db->where_in($key, $value);
+          $this->db->or_where("$key is NULL");
+          $this->db->group_end();
+        } else {
+          $this->db->where_in($key, $value);
+        }
+      } else {
+        $this->db->where_in($key, $value);
+      }
+    }
 
     if(!empty($search)) {
       $this->db->group_start();
@@ -46,7 +61,8 @@ class TransactionMerchantOrderModel extends MY_Model {
       $this->db->group_end();
     }
 
-    return $this->db->get()->result_array();
+    $query = $this->db->get()->result_array();
+    return $query;
   }
 
   public function getLog($ref_id, $code) {

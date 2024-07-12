@@ -60,13 +60,16 @@ class Transaction_merchant_order extends MY_Controller {
             $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
             $filter = [
               "order.merchant_code" => $list->user_type,
+            ];
+            $filter_arr = [
               "order.status" => !empty($postData["OrderStatus"]) ? $postData["OrderStatus"] : null,
               "payment.payment_status" => !empty($postData["PaymentStatus"]) ? $postData["PaymentStatus"] : null,
               "order.merchant_code" => !empty($postData["PaymentType"]) ? $postData["PaymentType"] : null,
             ];
             $filter = filter_null($filter);
+            $filter_arr = filter_null($filter_arr);
             $search = !empty($postData["SearchValue"]) ? $postData["SearchValue"] : null; 
-            $list = $this->TransactionMerchantOrderModel->getSearch($filter, $search);
+            $list = $this->TransactionMerchantOrderModel->getSearch($filter, $search, $filter_arr);
             $data = [];
 
             if(!empty($list)){
