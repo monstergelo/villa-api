@@ -184,7 +184,6 @@ class Merchant extends MY_Controller {
     }
   }
   //==================================================================
-  
   public function register() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     $postData["code"] = $this->_generate_code("MB", "code");
@@ -273,8 +272,12 @@ class Merchant extends MY_Controller {
   }
 
   public function email_redirect($token){
-    $data["url"] = "nuswapada_Icatalog://resetPassword?token=$token";
+    $data["url"] = "nuswapada-icatalog://ResetPassword?token=$token";
     $this->load->view('redirect', $data);
+  }
+
+  protected function authorize($apps_name = "") {
+    return true;
   }
 }
 
