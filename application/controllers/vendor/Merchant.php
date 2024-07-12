@@ -190,7 +190,13 @@ class Merchant extends MY_Controller {
     $postData["password"] = md5($postData["password"]);
     
     $_POST = $postData;
-    return parent::create();
+    $result = parent::create();
+    $output = $this->output->get_output();
+    $output = (array) json_decode($output);
+    $output = $output + ["message" => "Successfully create account!"];
+
+    $this->output->set_output(json_encode($output));
+    return $result; 
   }
 
   public function update() {
