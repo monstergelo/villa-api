@@ -62,7 +62,23 @@ class InventoryLogModel extends MY_Model {
 
     $head = $this->db->get()->row_array();
 
-    $detail = $this->db->where($filter)->get($this->tablename)->result_array();
+    $this->db->select('i.*');
+    $this->db->select('COALESCE(m.invoice_no, a.voucher_no, r.invoice_no) AS ref_no');
+    $this->db->from('inventory_log i');
+    $this->db->where($filter);
+    $this->db->join('inventory_mutation m', 'i.ref_table = "inventory_mutation" AND i.ref_id = m.id', 'left');
+    $this->db->join('villa_inventory_adjustment a', 'i.ref_table = "inventory_adjustment" AND i.ref_id = a.id', 'left');
+    $this->db->join('transaction_merchant_received_order r', 'i.ref_table = "received_order" AND i.ref_id = r.id', 'left');
+    $this->db->order_by('i.date DESC');
+    $detail = $this->db->get()->result_array();
+
+    $balance = 0;
+    $length = count($detail) - 1;
+    foreach ($detail as $key => $value) {
+      $index = $length - $key;
+      $balance = $balance + $detail[$index]["qty"];
+      $detail[$index]["balance"] = $balance;
+    }
     $head["log"] = $detail;
 
     return $head;
