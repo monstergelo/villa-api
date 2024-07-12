@@ -99,7 +99,7 @@ class Home extends MY_Controller {
         "price" => $val["price"],
         "num_bedrooms" => $val["num_bedrooms"],
         "num_bathrooms" => $val["num_bathrooms"],
-        "thumbnail" => !empty($val["villa_banner"]) ? $val["villa_banner"][0]["dir_file"] : null,
+        "thumbnail" => !empty($val["villa_banner"][1]) ? $val["villa_banner"][1]["dir_file"] : null,
       ];
     }, $villa);
 
