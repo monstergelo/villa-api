@@ -47,6 +47,7 @@ class InventoryLogModel extends MY_Model {
   }
 
   public function getOne($filter = []) {
+    $this->db->select('Coalesce(v.name, "Central Warehouse") AS warehouse');
     $this->db->select('i.branch_id');
     $this->db->select('i.product_code');
     $this->db->select('p.name AS product_name');
@@ -57,6 +58,7 @@ class InventoryLogModel extends MY_Model {
     $this->db->select('MAX(i.date_last_updated) AS last_updated');
     $this->db->from('inventory_log i');
     $this->db->join('merchant_product p', 'i.product_code = p.code', 'left');
+    $this->db->join('villa v', 'v.id = i.branch_id', 'left');
     $this->db->where($filter);
     $this->db->group_by('i.branch_id, i.product_code');
 
