@@ -225,7 +225,7 @@ class Villa extends MY_Controller {
       return [
         "id" => $item["id"],
         "code" => $item["code"],
-        "first_image" => isset($item["villa_banner"][0]) ? $item["villa_banner"][0]["dir_file"] : null,
+        "first_image" => isset($item["villa_banner"][1]) ? $item["villa_banner"][1]["dir_file"] : null,
         "district" => $item["district"],
         "province" => $item["province"],
         "geolocation_name" => $item["geolocation_name"],
