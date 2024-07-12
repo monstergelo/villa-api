@@ -243,7 +243,9 @@ class Merchant extends MY_Controller {
       return $this->output->set_output(json_encode("Email tidak ditemukan di sistem"));
     }
     $token = base64_encode(json_encode(["id" => $merchant["id"]]));
-    $link = "http://nuswapadaicatalog/resetPassword?token=$token";
+    $base = "https://staging.izzibook.co.id/backend";
+    $link = "/api-nuswapada/vendor/merchant/email_redirect/$token";
+    $url = $base.$link;
     
     $mail = $this->mailer->load();
 
@@ -262,7 +264,7 @@ class Merchant extends MY_Controller {
     $mail->isHTML(true);
 
     $mail->Subject = "Nuswapada Password Reset";
-    $mail->Body = '<a href="intent://path#Intent;scheme=app;package=com.google.app.client.android;end">reset password</a>';
+    $mail->Body = '<a href="'.$url.'">reset password</a>';
     
     if(!$mail->send()) {
       echo "Mailer Error: " . $mail->ErrorInfo;
