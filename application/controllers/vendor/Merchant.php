@@ -207,7 +207,12 @@ class Merchant extends MY_Controller {
     }
     
     $_POST = $postData;
-    return parent::update();
+    $result = parent::update();
+    $output = $this->output->get_output();
+    $output = (array) json_decode($output);
+    $output = $output + ["message" => "Successfully change password!"];
+
+    return $result;
   }
 
   public function _getFilter() {
