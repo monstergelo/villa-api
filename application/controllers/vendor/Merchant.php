@@ -188,6 +188,7 @@ class Merchant extends MY_Controller {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     $postData["code"] = $this->_generate_code("MB", "code");
     $postData["password"] = md5($postData["password"]);
+    $postData["status"] = !empty($postData["status"]) ? $postData["status"] : '1';
     
     $_POST = $postData;
     $result = parent::create();
