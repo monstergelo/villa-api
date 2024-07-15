@@ -300,7 +300,7 @@ class Villa extends MY_Controller {
         $room[] = [
           "floor" => $value["name"],
           "room_name" => $current_room["room_name"],
-          "image" => $current_room["villa_image"][0]["dir_image"]
+          "image" => !empty($current_room["villa_image"]) ? $current_room["villa_image"][0]["dir_image"] : ""
         ];
       }
     }
