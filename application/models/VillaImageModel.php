@@ -6,6 +6,7 @@ class VillaImageModel extends MY_Model {
   public $field = [
     "parent_id",
     "floor_plan_room",
+    "position",
     "type",
     "dir_image",
     "status",

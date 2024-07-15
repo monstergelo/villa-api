@@ -96,7 +96,7 @@ class Villa extends MY_Controller {
               [
                 "name"  => "villa_image",
                 "model" => $this->VillaImageModel,
-                "type"  => "one",
+                "type"  => "many",
                 "from"  => ["parent_id", "floor_plan_room"],
                 "to"    => ["villa_id", "room_name"],
                 "relation" => [],
@@ -288,6 +288,25 @@ class Villa extends MY_Controller {
       "name" => $item["name"],
     ];}, $recommended);
 
+    $i = 0;
+    $roomPick = ["Living Room", "Dining Room"];
+    $room = [];
+    foreach ($item["villa_floor_plan"] as $key => $value) {
+      foreach ($value["villa_floor_plan_room"] as $key2 => $current_room) {
+        usort($current_room["villa_image"], function($a, $b){
+          return $a["position"] > $b["position"];
+        });
+
+        if(in_array($current_room["room_name"], $roomPick)) {
+          $room[] = [
+            "floor" => $value["name"],
+            "room_name" => $current_room["room_name"],
+            "image" => $current_room["villa_image"][0]["dir_image"]
+          ];
+        }
+      }
+    }
+
     $data = [
       "id" => $item["id"],
       "code" => $item["code"],
@@ -318,9 +337,11 @@ class Villa extends MY_Controller {
             "name" => $room["room_name"],
             "x" => $room["pos_x"],
             "y" => $room["pos_y"],
-            "dir_image" => $room["villa_image"]["dir_image"] ?? '',
+            "dir_image" => $room["villa_image"][0]["dir_image"] ?? '',
           ];}, $spec["villa_floor_plan_room"]),
         ];}, $item["villa_floor_plan"]),
+
+      "rooms" => $room,
 
       "facility" => array_map(function($spec) {return [
         "dir_image" => $spec["dir_image"],
