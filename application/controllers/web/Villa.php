@@ -307,12 +307,17 @@ class Villa extends MY_Controller {
 
     $facility = [];
     foreach ($item["villa_facility"] as $key => $value) {
-      $facility[$value["category"]][] = [
-        "dir_image" => $value["dir_image"],
-        "name" => $value["name"],
-        "category" => $value["category"]
-      ];
+      if(empty($facility[$value["category"]]["image"])) {
+        $facility[$value["category"]] = [
+          "type" => $value["category"],
+          "image" => [$value["dir_image"]],
+        ];
+      } else {
+        $facility[$value["category"]]["image"][] = $value["dir_image"];
+      }
+      
     }
+    $facility = array_values($facility);
 
     $data = [
       "id" => $item["id"],
