@@ -231,7 +231,7 @@ class Villa extends MY_Controller {
 
   public function _update($postData){
     
-    if($postData["recommendation"] == '') {
+    if(!empty($postData["recommendation"]) AND $postData["recommendation"] == '') {
       $postData["recommendation"] = ' ';
     }
     return parent::_update($postData);
