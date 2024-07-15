@@ -335,7 +335,7 @@ class Villa extends MY_Controller {
             "name" => $room["room_name"],
             "x" => $room["pos_x"],
             "y" => $room["pos_y"],
-            "dir_image" => $room["villa_image"][0]["dir_image"] ?? '',
+            "dir_image" => $room["villa_image"],
           ];}, $spec["villa_floor_plan_room"]),
         ];}, $item["villa_floor_plan"]),
 
