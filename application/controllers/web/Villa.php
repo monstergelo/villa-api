@@ -305,6 +305,15 @@ class Villa extends MY_Controller {
       }
     }
 
+    $facility = [];
+    foreach ($item["villa_facility"] as $key => $value) {
+      $facility[$value["category"]][] = [
+        "dir_image" => $value["dir_image"],
+        "name" => $value["name"],
+        "category" => $value["category"]
+      ];
+    }
+
     $data = [
       "id" => $item["id"],
       "code" => $item["code"],
@@ -340,12 +349,7 @@ class Villa extends MY_Controller {
         ];}, $item["villa_floor_plan"]),
 
       "rooms" => $room,
-
-      "facility" => array_map(function($spec) {return [
-        "dir_image" => $spec["dir_image"],
-        "name" => $spec["name"],
-        "category" => $spec["category"],
-        ];}, $item["villa_facility"]),
+      "facility" => $facility,
 
       "experience" => $item["villa_group_service"],
       "location" => $item["villa_location"],
