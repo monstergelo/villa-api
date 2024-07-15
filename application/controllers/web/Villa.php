@@ -289,7 +289,7 @@ class Villa extends MY_Controller {
     ];}, $recommended);
 
     $i = 0;
-    $roomPick = ["Living Room", "Dining Room"];
+    // $roomPick = ["Living Room", "Dining Room"];
     $room = [];
     foreach ($item["villa_floor_plan"] as $key => $value) {
       foreach ($value["villa_floor_plan_room"] as $key2 => $current_room) {
@@ -297,13 +297,11 @@ class Villa extends MY_Controller {
           return $a["position"] > $b["position"];
         });
 
-        if(in_array($current_room["room_name"], $roomPick)) {
-          $room[] = [
-            "floor" => $value["name"],
-            "room_name" => $current_room["room_name"],
-            "image" => $current_room["villa_image"][0]["dir_image"]
-          ];
-        }
+        $room[] = [
+          "floor" => $value["name"],
+          "room_name" => $current_room["room_name"],
+          "image" => $current_room["villa_image"][0]["dir_image"]
+        ];
       }
     }
 
