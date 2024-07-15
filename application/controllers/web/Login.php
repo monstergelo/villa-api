@@ -40,8 +40,8 @@ class Login extends MY_Controller {
     ]);
   }
 //=========================================================================================================
-  public function _login_hint($room_no, $villa_code) {
-    $room = $this->ApiUserAuthentication->selectInfoFromMd5($room_no, $villa_code);
+  public function _login_hint($villa_code) {
+    $room = $this->ApiUserAuthentication->selectInfoFromMd5($villa_code);
     
     if(empty($room)) {
       throw new Exception("tidak ada tamu yang sedang menginap");
@@ -57,7 +57,6 @@ class Login extends MY_Controller {
       "data" => [
         "email" => $maskedPass,
         "guest_name" => $room->guest_name,
-        "room_no" => $room->room_no,
         "villa_name" => $room->villa_name,
         "villa_code" => $room->villa_code,
       ]
@@ -66,21 +65,18 @@ class Login extends MY_Controller {
 
   public function login_hint() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
-    $room_no = $postData["room_no"];
     $villa_code = $postData["villa_code"];
 
     $this->FunctionWrapper(array($this, "_login_hint"), [
-      "room_no" => $room_no,
       "villa_code" => $villa_code
     ]);
   }
 //=========================================================================================================
   public function _login($postData) {
     $email = $postData["email"];
-    $room_no = $postData["room_no"];
     $villa_code = $postData["villa_code"];
 
-    $guest = $this->ApiUserAuthentication->authenticateGuest($email, $room_no, $villa_code); 
+    $guest = $this->ApiUserAuthentication->authenticateGuest($email, $villa_code); 
     if(empty($guest)) {
       throw new Exception("email salah");
     }
