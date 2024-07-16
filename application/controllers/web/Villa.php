@@ -319,6 +319,19 @@ class Villa extends MY_Controller {
     }
     $facility = array_values($facility);
 
+    $policy = [];
+    foreach ($item["villa_policy"] as $key => $value) {
+      if(empty($policy[$value["category"]]["description"])) {
+        $policy[$value["category"]] = [
+          "category" => $value["category"],
+          "description" => [$value["description"]],
+        ];
+      } else {
+        $policy[$value["category"]]["description"][] = $value["description"];
+      }
+    }
+    $policy = array_values($policy);
+
     $data = [
       "id" => $item["id"],
       "code" => $item["code"],
@@ -361,7 +374,7 @@ class Villa extends MY_Controller {
       "experience" => $item["villa_group_service"],
       "location" => $item["villa_location"],
       "review" => $item["villa_review"],
-      "policy" => $item["villa_policy"],
+      "policy" => $policy,
       "faq" => $item["villa_faq"],
       "recommended" => $recommended
     ];
