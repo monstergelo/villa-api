@@ -351,6 +351,47 @@ class Transaction_maintenance extends MY_Controller {
       throw new Exception("transaction maintenance not found");
     }
 
+    $todo = array_reduce($detail["transaction_maintenance_to_do"], function($result, $current) use($detail) {
+      $key = $current["category"];
+      $val = [
+        "id" => $current["id"],
+        "position" => $current["position"],
+        "description" => $current["description"],
+        "feedback" => $current["feedback"],
+        "status" => $current["status"],
+      ];
+      if(isset($result[$key])) {
+        $result[$key]["steps"][] = $val;
+      } else {
+        $images = array_filter($detail["transaction_maintenance_feedback_image"], function($item) use($key) {
+          return $item["category"] == $key;
+        });
+        $images = array_map(function($item) {
+          return [
+            "id" => $item["id"],
+            "dir_image" => $item["dir_image"],
+          ];
+        }, $images);
+        $feedback = array_filter($detail["transaction_maintenance_feedback"], function($item) use($key) {
+          return $item["category"] == $key;
+        });
+        $feedback = array_map(function($item) {
+          return [
+            "id" => $item["id"],
+            "notes" => $item["notes"],
+          ];
+        }, $feedback);
+        $result[$key] = [
+          "category" => $current["category"] ?? null,
+          "images" => array_values($images) ?? null,
+          "feedback" => array_values($feedback)[0] ?? null,
+          "steps" => [$val]
+        ];
+      }
+      return $result;
+    }, []);
+    $todo = array_values($todo);
+
     $detail = [
       "id" => $detail["id"],
       "transaction_no" => $detail["transaction_no"],
@@ -375,44 +416,7 @@ class Transaction_maintenance extends MY_Controller {
       "description" => $detail["description"],
       "repeat_type" => $detail["repeat_type"],
       "status" => $this->mapping["status"][$detail["status"]] ?? '',
-      "transaction_maintenance_to_do" => array_reduce($detail["transaction_maintenance_to_do"], function($result, $current) use($detail) {
-        $key = $current["category"];
-        $val = [
-          "id" => $current["id"],
-          "position" => $current["position"],
-          "description" => $current["description"],
-          "feedback" => $current["feedback"],
-          "status" => $current["status"],
-        ];
-        if(isset($result[$key])) {
-          $result[$key]["steps"][] = $val;
-        } else {
-          $images = array_filter($detail["transaction_maintenance_feedback_image"], function($item) use($key) {
-            return $item["category"] == $key;
-          });
-          $images = array_map(function($item) {
-            return [
-              "id" => $item["id"],
-              "dir_image" => $item["dir_image"],
-            ];
-          }, $images);
-          $feedback = array_filter($detail["transaction_maintenance_feedback"], function($item) use($key) {
-            return $item["category"] == $key;
-          });
-          $feedback = array_map(function($item) {
-            return [
-              "id" => $item["id"],
-              "notes" => $item["notes"],
-            ];
-          }, $feedback);
-          $result[$key] = [
-            "images" => array_values($images) ?? null,
-            "feedback" => array_values($feedback)[0] ?? null,
-            "steps" => [$val]
-          ];
-        }
-        return $result;
-      }, []),
+      "transaction_maintenance_to_do" => $todo,
       "transaction_maintenance_image" => array_map(function($item) {
         return [
           "id" => $item["id"],
