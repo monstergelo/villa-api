@@ -20,8 +20,16 @@ class TransactionBookingModel extends MY_Model {
     $this->db->select("GROUP_CONCAT(transaction_booking_service.service_name) AS service_type");
     $this->db->from("transaction_booking");
     $this->db->join("transaction_booking_service", "transaction_booking.id = transaction_booking_service.transaction_id");
-    $this->db->where($filter);
     $this->db->group_by("transaction_booking.id");
+
+    if(!empty($filter["service_type"])) {
+      foreach ($filter["service_type"] as $key => $value) {
+        $this->db->having("GROUP_CONCAT(transaction_booking_service.service_code) LIKE '%".$value."%'");
+      }
+
+      unset($filter["service_type"]);
+    }
+    $this->db->where($filter);
 
     if(!empty($option["limit"])) {
       $limit = $option["limit"] ?? 0;
