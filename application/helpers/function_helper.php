@@ -240,4 +240,10 @@
       return $ipaddress;
     }
   }
+
+  if( ! function_exists('coalesce')) {
+    function coalesce(&$value, $defaultValue = '') {
+      return !empty($value) ? $value : $defaultValue;
+    }
+  }
 ?>
