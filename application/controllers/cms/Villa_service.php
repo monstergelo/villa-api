@@ -8,7 +8,11 @@ class Villa_service extends MY_Controller {
 
     $this->load->model('VillaModel');
     $this->load->model('VillaGroupServiceModel');
+    $this->load->model('VillaGroupServiceDescriptionModel');
+    $this->load->model('VillaGroupServiceFaqModel');
+    $this->load->model('VillaGroupServiceImageModel');
     $this->load->model('VillaServiceModel');
+    $this->load->model('ServiceModel');
     $this->model = $this->VillaServiceModel ;
 
     $this->relation = [
@@ -30,13 +34,51 @@ class Villa_service extends MY_Controller {
         "relation" => [],
         "cascade_delete" => false,
       ],
+      [
+        "name"  => "villa_group_service_description",
+        "model" => $this->VillaGroupServiceDescriptionModel,
+        "type"  => "many",
+        "from"  => ["villa_id", "group_service_code"],
+        "to"    => ["parent_id", "group_service_code"],
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_group_service_faq",
+        "model" => $this->VillaGroupServiceFaqModel,
+        "type"  => "many",
+        "from"  => ["villa_id", "group_service_code"],
+        "to"    => ["parent_id", "group_service_code"],
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "villa_group_service_image",
+        "model" => $this->VillaGroupServiceImageModel,
+        "type"  => "many",
+        "from"  => ["villa_id", "group_service_code"],
+        "to"    => ["parent_id", "group_service_code"],
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->file = [
-
+      "icon" => null
     ];
 
     $this->params = [
+      "list" => [
+        "parent_id" => null,
+        "group_service_code" => null,
+        "service_code" => null,
+        "name" => null,
+        "price" => null,
+        "unit" => null,
+        "status" => null,
+        "villa_group_service" => null,
+        "villa_group_service_image" => null,
+      ],
       "detail" => [
         "parent_id" => null,
         "group_service_code" => null,
@@ -45,9 +87,98 @@ class Villa_service extends MY_Controller {
         "price" => null,
         "unit" => null,
         "status" => null,
+        "villa_group_service" => null,
+        "villa_group_service_description" => null,
+        "villa_group_service_faq" => null,
+        "villa_group_service_image" => null,
       ]
     ];
 	}
+
+  public function _create($postData) {
+    if(!empty($postData["service_code"])) {
+      $service = $this->ServiceModel->getOne(["code" => $postData["service_code"]]);
+      $postData["group_service_code"] = $service["group_code"];
+      $postData["name"] = $service["name"];
+    }
+    if(!empty($postData["status"])) {
+      $postData["status"] = '1';
+    }
+    if(!empty($postData["icon"])) {
+      $icon_data = [
+        "villa_id" => $postData["parent_id"],
+        "group_service_code" => $postData["group_service_code"],
+        "position" => "0",
+        "title" => "icon",
+        "dir_image" => $postData["icon"],
+      ];
+      unset($postData["icon"]);
+      $this->VillaGroupServiceImageModel->insert($icon_data);
+    }
+    $transaction = parent::_create($postData);
+
+    return $transaction;
+  }
+
+  public function _update($postData) {
+    $old_service = $this->model->getOne(["id" => $postData["id"]]);
+    $postData["parent_id"] = $old_service["parent_id"];
+    if(!empty($postData["service_code"])) {
+      $service = $this->ServiceModel->getOne(["code" => $postData["service_code"]]);
+      $postData["group_service_code"] = $service["group_code"];
+      $postData["name"] = $service["name"];
+    } else {
+      $service = $this->ServiceModel->getOne(["code" => $old_service["service_code"]]);
+      $postData["group_service_code"] = $service["group_code"];
+      $postData["name"] = $service["name"];
+    }
+    if(!empty($postData["status"])) {
+      $postData["status"] = '1';
+    }
+    if(!empty($postData["icon"])) {
+      $icon_data = [
+        "villa_id" => $postData["parent_id"],
+        "group_service_code" => $postData["group_service_code"],
+        "position" => "0",
+        "title" => "icon",
+      ];
+      $old_icon = $this->VillaGroupServiceImageModel->getOne($icon_data);
+      $icon_data["dir_image"] = $postData["icon"];
+      unset($postData["icon"]);
+      $this->VillaGroupServiceImageModel->update($icon_data, $old_icon["id"]);
+    }
+    $transaction = parent::_update($postData);
+
+    return $transaction;
+  }
+
+  public function _list($postData, $option) {
+    $list = parent::_list($postData, $option);
+    foreach ($list as $key => $value) {
+      $list[$key]["content"] = coalesce($list[$key]["villa_group_service"]["content"]);
+      unset($list[$key]["villa_group_service"]);
+
+      $icon = array_search("icon", array_map(function($item) {
+        return $item["title"];
+      }, $value["villa_group_service_image"]));
+      $list[$key]["icon"] = $icon === false ? '' : ($list[$key]["villa_group_service_image"][$icon]["dir_image"]);
+      unset($list[$key]["villa_group_service_image"]);
+    }
+    
+    return $list;
+  }
+
+  public function _detail($postData) {
+    $detail = parent::_detail($postData);
+    $detail["content"] = coalesce($detail["villa_group_service"]["content"]);
+
+    $icon = array_search("icon", array_map(function($item) {
+      return $item["title"];
+    }, $detail["villa_group_service_image"]));
+    $detail["icon"] = $icon === false ? '' : ($detail["villa_group_service_image"][$icon]["dir_image"]);
+    
+    return $detail;
+  }
 }
 
 //======================================================================
