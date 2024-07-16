@@ -17,6 +17,8 @@ class Villa extends MY_Controller {
     $this->load->model('VillaFloorPlanModel');
     $this->load->model('VillaFloorPlanRoomModel');
     $this->load->model('VillaGroupServiceModel');
+    $this->load->model('VillaGroupServiceImageModel');
+    $this->load->model('VillaServiceModel');
     $this->load->model('VillaLocationModel');
     $this->load->model('VillaReviewModel');
     $this->load->model('VillaPolicyModel');
@@ -114,7 +116,26 @@ class Villa extends MY_Controller {
         "type"  => "many",
         "from"  => "parent_id",
         "to"    => "id",
-        "relation" => [],
+        "relation" => [
+          [
+            "name"  => "villa_service",
+            "model" => $this->VillaServiceModel,
+            "type"  => "one",
+            "from"  => ["parent_id", "group_service_code"],
+            "to"    => ["parent_id", "group_service_code"],
+            "relation" => [],
+            "cascade_delete" => false,
+          ],
+          [
+            "name"  => "villa_group_service_image",
+            "model" => $this->VillaGroupServiceImageModel,
+            "type"  => "many",
+            "from"  => ["villa_id", "group_service_code"],
+            "to"    => ["parent_id", "group_service_code"],
+            "relation" => [],
+            "cascade_delete" => false,
+          ],
+        ],
         "cascade_delete" => false,
       ],
       [
@@ -332,6 +353,22 @@ class Villa extends MY_Controller {
     }
     $policy = array_values($policy);
 
+    $experience = [];
+    foreach ($item["villa_group_service"] as $key => $value) {
+      $icon = array_search("icon", array_map(function($item) {
+        return $item["title"];
+      }, $value["villa_group_service_image"]));
+
+      $pushData = [
+        "content" => coalesce($value["content"]),
+        "name" => coalesce($value["villa_service"]["name"]),
+        "icon" => $icon === false ? '' : ($value["villa_group_service_image"][$icon]["dir_image"])
+      ];
+
+      $experience[] = $pushData;
+    }
+    $experience = array_values($experience);
+
     $data = [
       "id" => $item["id"],
       "code" => $item["code"],
@@ -371,7 +408,7 @@ class Villa extends MY_Controller {
       "rooms" => $room,
       "facility" => $facility,
 
-      "experience" => $item["villa_group_service"],
+      "experience" => $experience,
       "location" => $item["villa_location"],
       "review" => $item["villa_review"],
       "policy" => $policy,
