@@ -25,7 +25,17 @@ class Villa_inventory_adjustment extends MY_Controller {
         "type"  => "many",
         "from"  => "parent_id",
         "to"    => "id",
-        "relation" => [],
+        "relation" => [
+          [
+            "name"  => "merchant_product",
+            "model" => $this->MerchantProductModel,
+            "type"  => "one",
+            "from"  => "code",
+            "to"    => "product_code",
+            "relation" => [],
+            "cascade_delete" => false,
+          ],
+        ],
         "cascade_delete" => false,
       ],
     ];
@@ -49,7 +59,9 @@ class Villa_inventory_adjustment extends MY_Controller {
         "villa_name" => null,
         "notes" => null,
         "status" => null,
-        "villa_inventory_adjustment_detail" => null
+        "villa_inventory_adjustment_detail" => null,
+        "pic" => null,
+        "date_last_updated" => null,
       ]
     ];
 	}
@@ -78,5 +90,16 @@ class Villa_inventory_adjustment extends MY_Controller {
     $push = $this->model->pushLog($inserted_id);
     
     return $inserted_id;
+  }
+
+  public function _detail($postData){ 
+    $detail = parent::_detail($postData);
+    foreach ($detail["villa_inventory_adjustment_detail"] as $key => $value) {
+      $detail["villa_inventory_adjustment_detail"][$key]["category"] = coalesce($detail["villa_inventory_adjustment_detail"][$key]["merchant_product"]["category"]);
+      $detail["villa_inventory_adjustment_detail"][$key]["subcategory"] = coalesce($detail["villa_inventory_adjustment_detail"][$key]["merchant_product"]["subcategory"]);
+      unset($detail["villa_inventory_adjustment_detail"][$key]["merchant_product"]);
+    }
+
+    return $detail;
   }
 }
