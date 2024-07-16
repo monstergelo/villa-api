@@ -32,9 +32,17 @@ class Inventory_mutation extends MY_Controller {
     $this->params = [
 
       "detail" => [
+        "invoice_date" => null,
+        "sender_villa_code" => null,
+        "sender_villa_name" => null,
+        "receiver_villa_code" => null,
+        "receiver_villa_name" => null,
+        "sender_notes" => null,
+        "status" => null,
         'invoice_no' => null,
-        'inventory_mutation_detail' => null]
-
+        'inventory_mutation_detail' => null,
+        'pic' => null,
+      ]
     ];
 	}
 
