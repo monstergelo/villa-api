@@ -13,6 +13,7 @@ class MaintenanceModel extends MY_Model {
     "repeat_on",
     "priority",
     "description",
+    "status",
   ];
 }
 

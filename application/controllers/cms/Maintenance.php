@@ -49,6 +49,7 @@ class Maintenance extends MY_Controller {
         "repeat_on" => null,
         "priority" => null,
         "description" => null,
+        "status" => null,
         "date_last_updated" => null,
         "pic" => null
       ],
@@ -62,6 +63,7 @@ class Maintenance extends MY_Controller {
         "repeat_on" => null,
         "priority" => null,
         "description" => null,
+        "status" => null,
         "date_last_updated" => null,
         "pic" => null,
         "maintenance_to_do" => null
