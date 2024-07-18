@@ -11,6 +11,7 @@ class Villa_inventory_adjustment extends MY_Controller {
     $this->load->model('VillaInventoryAdjustmentModel');
     $this->load->model('MerchantProductModel');
     $this->load->model('InventoryLogModel');
+    $this->load->model('VillaModel');
     $this->model = $this->VillaInventoryAdjustmentModel;
     $this->model_field = array_to_associative($this->model->field);
 
@@ -67,10 +68,15 @@ class Villa_inventory_adjustment extends MY_Controller {
 	}
 
   public function _create($postData){
-    $postData['date_transaction'] = date('Y-m-d h:i:s');
     $head = "IN";
     $postData['voucher_no'] = $this->_generate_code($head , 'voucher_no');
     $postData['villa_code'] = !empty($postData['villa_code']) ? $postData['villa_code'] : '0';
+    if($postData['villa_code'] != '0') {
+      $villa = $this->VillaModel->getOne(["code" => $postData['villa_code']]);
+      $postData['villa_name'] = coalesce($villa["name"]);
+    } else {!
+      $postData['villa_name'] = "central-warehouse";
+    }
 
     $postData["villa_inventory_adjustment_detail"] = array_map(function($item) {
       $product = $this->MerchantProductModel->getOne(["code" => $item["product_code"]]);
