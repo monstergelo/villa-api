@@ -10,6 +10,7 @@ class MaintenanceModel extends MY_Model {
     "department",
     "category",
     "repeat_type",
+    "repeat_on",
     "priority",
     "description",
   ];

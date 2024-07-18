@@ -39,6 +39,19 @@ class Maintenance extends MY_Controller {
     ];
 
     $this->params = [
+      "list" => [
+        "name" => null,
+        "villa_code" => null,
+        "villa_name" => null,
+        "department" => null,
+        "category" => null,
+        "repeat_type" => null,
+        "repeat_on" => null,
+        "priority" => null,
+        "description" => null,
+        "date_last_updated" => null,
+        "pic" => null
+      ],
       "detail" => [
         "name" => null,
         "villa_code" => null,
@@ -46,9 +59,11 @@ class Maintenance extends MY_Controller {
         "department" => null,
         "category" => null,
         "repeat_type" => null,
+        "repeat_on" => null,
         "priority" => null,
         "description" => null,
-        "villa" => null,
+        "date_last_updated" => null,
+        "pic" => null,
         "maintenance_to_do" => null
       ]
     ];
