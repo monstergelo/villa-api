@@ -31,7 +31,30 @@ class Transaction_merchant_received_order extends MY_Controller {
     ];
 
     $this->params = [
-
+      "list" => [
+        "villa_code" => null,
+        "villa_name" => null,
+        "invoice_no" => null,
+        "invoice_date" => null,
+        "merchant_code" => null,
+        "merchant_name" => null,
+        "reff_merchant_order_no" => null,
+        "notes" => null,
+        "is_approval" => null,
+      ],
+      "detail" => [
+        "villa_code" => null,
+        "villa_name" => null,
+        "invoice_no" => null,
+        "invoice_date" => null,
+        "merchant_code" => null,
+        "merchant_name" => null,
+        "reff_merchant_order_no" => null,
+        "notes" => null,
+        "is_approval" => null,
+        "pic" => null,
+        "transaction_merchant_received_order_detail" => null,
+      ],
     ];
 	}
 
