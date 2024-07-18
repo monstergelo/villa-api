@@ -10,7 +10,10 @@ class InventoryMutationModel extends MY_Model {
     "sender_villa_name",
     "receiver_villa_code",
     "receiver_villa_name",
+    "sender_name",
     "sender_notes",
+    "receiver_name",
+    "receiver_notes",
     "status",
   ];
 
