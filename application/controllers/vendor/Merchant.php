@@ -75,9 +75,7 @@ class Merchant extends MY_Controller {
     ];
 	}
 
-  //==================================================================
-  // TO DO
-  //==================================================================
+//==================================================================
   public function login() {
 
     $username = isset($_SERVER['PHP_AUTH_USER']) ? $_SERVER['PHP_AUTH_USER'] : '';
@@ -120,9 +118,25 @@ class Merchant extends MY_Controller {
         "message" => "USERNAME ATAU PASSWORD SALAH"
       )));
     }
-
   }
+//==================================================================
+  public function _logout() {
+    $login_info = $this->get_merchant();
+    $deleted = $this->ApiToken->delete(["id" => $login_info["id"]]);
 
+    return [
+      "data" => "deleted",
+      "additional" => [
+        "message" => "successfully logged-out"
+      ]
+    ];
+  }
+  public function logout() {
+    $result = $this->FunctionWrapper(array($this, "_logout"), []);
+
+    return $result;
+  }
+//==================================================================
   private function generateToken($username) 
   {
     $employee_code = '';
@@ -158,30 +172,17 @@ class Merchant extends MY_Controller {
       return $user_info;
     }
   }
-
+//==================================================================
   protected function get_merchant() {
-    try {
-      $bearer = $this->input->get_request_header('Authorization');
-      $token  = str_replace('Bearer ', '', $bearer);
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
 
-      $resultAPIToken = $this->ApiToken->authenticate($token, 'vendor');
-      $username = '';
-      if (!empty($resultAPIToken)) {
-        $username = $resultAPIToken->pic;
-      } else {
-        $resultAPIToken = $this->ApiToken->authenticate($token);
-        $username = isset($resultAPIToken->pic) ? $resultAPIToken->username : "";
-      }
-
-      return $username;
-    } catch (Exception $e) {
-      $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
-        "status" => 0,
-        "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
-      )));
-
-      return "";
+    $resultAPIToken = $this->ApiToken->authenticate($token, 'Merchant'); 
+    if(empty($resultAPIToken)) {
+      throw new Exception("Login credential missing");
     }
+
+    return (array) $resultAPIToken;
   }
   //==================================================================
   public function register() {
@@ -199,7 +200,7 @@ class Merchant extends MY_Controller {
     $this->output->set_output(json_encode($output));
     return $result; 
   }
-
+//==================================================================
   public function update() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     if(!empty($postData["password"])) {
@@ -214,7 +215,7 @@ class Merchant extends MY_Controller {
 
     return $result;
   }
-
+//==================================================================
   public function _getFilter() {
     $region = $this->model->getRegion();
     $region = array_map(function($item) {
@@ -246,7 +247,7 @@ class Merchant extends MY_Controller {
 
     return $result;
   }
-
+//==================================================================
   public function forget_password(){
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     $merchant = $this->MerchantModel->getOne(["email" => $postData["email"]]);
@@ -292,7 +293,23 @@ class Merchant extends MY_Controller {
     $data["url"] = "nuswapada-icatalog://ResetPassword?token=$token";
     $this->load->view('redirect', $data);
   }
+//==================================================================
+  public function _get_user() {
+    $login = $this->get_merchant();
+    $merchant = $this->MerchantModel->getOne(["code" => $login["user_type"]]);
+    unset($merchant["password"]);
+    unset($merchant["date_inserted"]);
+    unset($merchant["date_last_updated"]);
+    unset($merchant["pic"]);
 
+    return $merchant;
+  }
+  public function get_user() {
+    $result = $this->FunctionWrapper(array($this, "_get_user"), []);
+
+    return $result;
+  }
+//==================================================================
   protected function authorize($apps_name = "") {
     return true;
   }
