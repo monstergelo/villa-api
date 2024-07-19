@@ -489,31 +489,33 @@ public function deleteOrder() {
         ];
 
         $this->TransactionMerchantOrderModel->insertNew($insertData);
+        $this->_update(["id" => $postData['id'], "status" => "5", "is_paid" => '1']);
         return $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
             "status" => 1,
             "message" => "Payment inserted successfully"
         )));
     } else {
-        $updateData = [
-            'parent_id' => $postData['id'],
-            'payment_date' => $postData['payment_date'],
-            'payment_coa_type' => $postData['payment_type'],
-            'payment_coa_bank' => ($postData['payment_type'] == 0) ? 0 : 1,
-            'payment_coa_no' => ($postData['payment_type'] == 0) ? 0 : 1,
-            'payment_coa_name' => $postData['received_name'],
-            'payment_status' => $postData['payment_status'],
-            'total' => $getTotalPayment->total,
-            'image_dir' => $postData['image'],
-            'date_inserted' => date('Y-m-d h:i:s'),
-            'date_last_updated' => date('Y-m-d h:i:s'),
-            'pic' => $this->get_username(),
-        ];
+      $updateData = [
+          'parent_id' => $postData['id'],
+          'payment_date' => $postData['payment_date'],
+          'payment_coa_type' => $postData['payment_type'],
+          'payment_coa_bank' => ($postData['payment_type'] == 0) ? 0 : 1,
+          'payment_coa_no' => ($postData['payment_type'] == 0) ? 0 : 1,
+          'payment_coa_name' => $postData['received_name'],
+          'payment_status' => $postData['payment_status'],
+          'total' => $getTotalPayment->total,
+          'image_dir' => $postData['image'],
+          'date_inserted' => date('Y-m-d h:i:s'),
+          'date_last_updated' => date('Y-m-d h:i:s'),
+          'pic' => $this->get_username(),
+      ];
 
-        $this->TransactionMerchantOrderModel->updatePayment($updateData, $checkPayment->id);
-        return $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
-            "status" => 1,
-            "message" => "Payment updated successfully"
-        )));
+      $this->TransactionMerchantOrderModel->updatePayment($updateData, $checkPayment->id);  
+      $this->_update(["id" => $postData['id'], "status" => "5", "is_paid" => '1']);
+      return $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode(array(
+          "status" => 1,
+          "message" => "Payment updated successfully"
+      )));
     }
 }
 
