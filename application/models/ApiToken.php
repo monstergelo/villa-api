@@ -1,10 +1,19 @@
 <?php
 	defined('BASEPATH') OR exit('No direct script access allowed');
 
-	class ApiToken extends CI_Model {
+	class ApiToken extends MY_Model {
 		public function __construct() {
 			parent::__construct(); 
-    	}
+    }
+
+    public $tablename = 'api_token';
+    public $field = [
+      "apps_name",
+      "user_type",
+      "username",
+      "token",
+      "date_expired"
+    ];
 
 		public function authenticate($token, $apps_name="") {
 			try {
@@ -14,7 +23,7 @@
           FROM api_token 
           WHERE apps_name = ? 
           AND token = ?
-          AND (?) < date_expired 
+          AND date_expired > ? 
           LIMIT 1
         ", [$apps_name, $token, date('Y-m-d H:i:s')]);
 				$result = $query->row();
