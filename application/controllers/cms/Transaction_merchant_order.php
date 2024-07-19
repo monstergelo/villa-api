@@ -496,19 +496,20 @@ public function deleteOrder() {
         )));
     } else {
       $updateData = [
-          'parent_id' => $postData['id'],
-          'payment_date' => $postData['payment_date'],
-          'payment_coa_type' => $postData['payment_type'],
+          'parent_id' => coalesce($postData['id'], null),
+          'payment_date' => coalesce($postData['payment_date'], null),
+          'payment_coa_type' => coalesce($postData['payment_type'], null),
           'payment_coa_bank' => ($postData['payment_type'] == 0) ? 0 : 1,
           'payment_coa_no' => ($postData['payment_type'] == 0) ? 0 : 1,
-          'payment_coa_name' => $postData['received_name'],
-          'payment_status' => $postData['payment_status'],
+          'payment_coa_name' => coalesce($postData['received_name'], null),
+          'payment_status' => coalesce($postData['payment_status'], null),
           'total' => $getTotalPayment->total,
-          'image_dir' => $postData['image'],
+          'image_dir' => coalesce($postData['image'], null),
           'date_inserted' => date('Y-m-d h:i:s'),
           'date_last_updated' => date('Y-m-d h:i:s'),
           'pic' => $this->get_username(),
       ];
+      $updateData = filter_null($updateData);
 
       $this->TransactionMerchantOrderModel->updatePayment($updateData, $checkPayment->id);  
       $this->_update(["id" => $postData['id'], "status" => "5", "is_paid" => '1']);
