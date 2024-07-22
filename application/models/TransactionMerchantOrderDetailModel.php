@@ -66,6 +66,19 @@ class TransactionMerchantOrderDetailModel extends MY_Model {
 
     }
   }
+  public function getProduct($id) {
+    try {
+      $query = $this->db->query("SELECT *
+                     FROM transaction_merchant_product
+                     WHERE id = '".$id."' 
+                     ");
+      $result = $query->row();
+      return $result;
+
+    } catch(Exception $e) {
+
+    }
+  }
 
   public function updatePayment($data, $id){
     try {
