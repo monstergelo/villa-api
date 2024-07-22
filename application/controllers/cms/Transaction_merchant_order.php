@@ -170,23 +170,43 @@ public function createOrder() {
 }
 
 //=========================================================================================================
+
 public function updateOrder() {
   $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
 
   $deleteData = [];
   $updateData = [];
 
-  foreach ($postData as $key => $value) {
+  $parent_id = $postData['parent_id'];
 
-    $getPrice  =  $this->TransactionMerchantOrderDetailModel->getPrice($value['product_id']);
+  foreach ($postData['order'] as $key => $value) {
 
-    $price = $getPrice->price / $getPrice->qty;
+    if($value['cart_id'] == ""){
 
+      $newItem = $this->TransactionMerchantOrderDetailModel->getProduct($value['product_id']);
+
+      $insertData[] = [
+        'parent_id' => $parent_id,
+        'product_code' => $newItem->code,
+        'product_name' => $newItem->name,
+        'qty' => $value['qty'],
+        'unit' => $newItem->unit,
+        'price' => $newItem->price,
+        'date_inserted' => date('Y-m-d h:i:s'),
+        'date_last_updated' =>  date('Y-m-d h:i:s'),
+        'pic' => $this->get_username(),
+      ];
+      
+
+    }else{
+
+      $getPrice  =  $this->TransactionMerchantOrderDetailModel->getPrice($value['cart_id']);
+      $price = $getPrice->price / $getPrice->qty;
+      
       if ($value['qty'] == 0) {
-
-          $deleteData[] = $value['product_id'];
+        $deleteData[] = $value['product_id'];
       }else{
-
+        
         $updateData[] = [
           'id' => $value['product_id'],
           'qty' => $value['qty'],
@@ -194,8 +214,15 @@ public function updateOrder() {
           
         ];
       }
+    }
   }
 
+
+
+
+  if(!empty($insertData)){
+    $this->TransactionMerchantOrderDetailModel->insert_detail($insertData);
+  }
   if(!empty($deleteData)){
     $this->TransactionMerchantOrderDetailModel->delete_batch($deleteData);
   }
