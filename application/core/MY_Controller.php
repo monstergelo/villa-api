@@ -213,10 +213,8 @@ class MY_Controller extends CI_Controller {
           ];
 
           if(empty($result["additional"]["message"])) {
-            $function_name = !empty($callback[1]) ? $callback[1] : '';
-            $result["additional"] = [
-              "message" => "$function_name is successful"
-            ];
+            $function_name = !empty($callback[1]) ? $callback[1] : ''; 
+            $res["message"] = "$function_name is successful";
           }
 
           if(isset($result["additional"])) {
