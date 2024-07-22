@@ -224,34 +224,33 @@ class Transaction_merchant_order extends MY_Controller {
                 "message" => "order id not found "
               )));
             }else{
-
               $data = [];
 
-                if($status == 2){
-                  $response = "Approved";
+              $data = [
+                'status' => $status,
+                'notes' => $notes,
+              ];
 
-                    $data = [
-                      'status' => $status
-                    ];
+              if(!empty($data)){ $this->TransactionMerchantOrderModel->updateStatus($id, $data);}
+            
+              $status_map = [
+                "0" => "entry", 
+                "1" => "waiting", 
+                "2" => "progress", 
+                "3" => "delivery", 
+                "4" => "receiver", 
+                "5" => "done", 
+                "9" => "reject"
+              ];
+              $status_string = coalesce($status_map[$status]);
 
-                }else{
-                  $response = "Rejected";
-                  $data = [
-                    'status' => $status,
-                    'notes' => $notes,
-                  ];
-                }
+              $json = [
+                'status' => 1,
+                'message' => 'Status Changed to '.$status_string
+              ];
 
-                if(!empty($data)){ $this->TransactionMerchantOrderModel->updateStatus($id, $data);}
-              
-
-                $json = [
-                  'status' => 1,
-                  'message' => 'order ' .$response
-                ];
-
-              $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
-            }
+            $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
+          }
 
 
           }

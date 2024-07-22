@@ -212,6 +212,13 @@ class MY_Controller extends CI_Controller {
             'data' => isset($result["data"]) ? $result["data"] : $result,
           ];
 
+          if(empty($result["additional"]["message"])) {
+            $function_name = !empty($callback[1]) ? $callback[1] : '';
+            $result["additional"] = [
+              "message" => "$function_name is successful"
+            ];
+          }
+
           if(isset($result["additional"])) {
             foreach ($result["additional"] as $key => $value) {
               $res = $res + [$key => $value];
@@ -343,7 +350,12 @@ class MY_Controller extends CI_Controller {
       }
     }
 
-    return $insertId;
+    return [
+      "data" => $insertId,
+      "additional" => [
+        "message" => "Insert Successful"
+      ]
+    ];
 	}
   public function create(){
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
@@ -383,7 +395,12 @@ class MY_Controller extends CI_Controller {
       throw new Exception("Insert failed");
     }
 
-    return $insertId;
+    return [
+      "data" => $insertId,
+      "additional" => [
+        "message" => "Insert Successful"
+      ]
+    ];
 	}
   public function create_empty(){
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
@@ -528,7 +545,12 @@ class MY_Controller extends CI_Controller {
       }
     }
 
-    return $transactionId;
+    return [
+      "data" => $transactionId,
+      "additional" => [
+        "message" => "Update Successful"
+      ]
+    ];
 	}
   public function update(){
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
@@ -617,7 +639,12 @@ class MY_Controller extends CI_Controller {
       }
     }
 
-    return $transactionId;
+    return [
+      "data" => $transactionId,
+      "additional" => [
+        "message" => "Delete Successful"
+      ]
+    ];
 	}
   public function delete(){
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
@@ -627,68 +654,6 @@ class MY_Controller extends CI_Controller {
 
     return $result;
   }
-
-  protected function send_notification_batch($subject, $description, $deviceTokens) {
-		$url = 'https://fcm.googleapis.com/fcm/send';
-		$serverKey = 'AAAAfuZUJJ8:APA91bGTDX-7YIMce6oWpTGeRXDArnsGNNuNmSRSVprjVyJSDdPo_J-v_vluNFNjSOxvdsWkaoQFlgw0vqBy7g_tGlTeTpXxUTYsd37po5wTYPFq7juuhQ-9WQWEZDek2ELqWuv4VSAz';
-	
-		$headers = array(
-			'Authorization: key=' . $serverKey,
-			'Content-Type: application/json',
-		);
-		$data = array(
-			'title' => $subject,
-			'body' => $description,
-		);
-	
-		$notification = array(
-			'registration_ids' => $deviceTokens,
-			'notification' => $data,
-		);
-	
-		$ch = curl_init();
-		curl_setopt($ch, CURLOPT_URL, $url);
-		curl_setopt($ch, CURLOPT_POST, true);
-		curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-		curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($notification));
-	
-		$response = curl_exec($ch);
-	
-		curl_close($ch);
-	}
-
-	protected function send_notification($subject, $description, $deviceToken) {
-	
-		$url = 'https://fcm.googleapis.com/fcm/send';
-		$serverKey = 'AAAAfuZUJJ8:APA91bGTDX-7YIMce6oWpTGeRXDArnsGNNuNmSRSVprjVyJSDdPo_J-v_vluNFNjSOxvdsWkaoQFlgw0vqBy7g_tGlTeTpXxUTYsd37po5wTYPFq7juuhQ-9WQWEZDek2ELqWuv4VSAz'; // 
-	
-		$headers = array(
-			'Authorization: key=' . $serverKey,
-			'Content-Type: application/json',
-		);
-	
-		$notification = array(
-			'to' => $deviceToken,
-			'notification' => array(
-				'title' => $subject,
-				'body' => $description,
-			),
-		);
-	
-		$ch = curl_init();
-		curl_setopt($ch, CURLOPT_URL, $url);
-		curl_setopt($ch, CURLOPT_POST, true);
-		curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-		curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($notification));
-	
-		$response = curl_exec($ch);
-
-		curl_close($ch);
-	}
 }
 
 /* End of file MY_Controller.php */
