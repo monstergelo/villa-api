@@ -80,6 +80,7 @@ class Villa_group_service extends MY_Controller {
     $postData["content"] = "";
 
     $insert_id = parent::_create($postData);
+    $insert_id = !empty($insert_id["data"]) ? $insert_id["data"] : $insert_id;
     $item = parent::_detail(["id" => $insert_id]);
 
     //insert content

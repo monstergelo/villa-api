@@ -90,6 +90,7 @@ class Inventory_mutation extends MY_Controller {
     }, $postData["inventory_mutation_detail"]);
     
     $inserted_id = parent::_create($postData);
+    $inserted_id = !empty($inserted_id["data"]) ? $inserted_id["data"] : $inserted_id;
     $push = $this->model->pushLog([
       "sender" => $sender,
       "receiver" => $receiver,

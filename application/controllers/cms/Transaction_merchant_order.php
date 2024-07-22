@@ -422,12 +422,7 @@ public function deleteOrder() {
       "status" => 1
     ]);
     
-    return [
-      "data" => $result,
-      "additional" => [
-
-      ]
-    ];
+    return $result;
   }
 
   public function submit() {

@@ -93,6 +93,7 @@ class Villa_inventory_adjustment extends MY_Controller {
     }, $postData["villa_inventory_adjustment_detail"]);
     
     $inserted_id = parent::_create($postData);
+    $inserted_id = !empty($inserted_id["data"]) ? $inserted_id["data"] : $inserted_id;
     $push = $this->model->pushLog($inserted_id);
     
     return $inserted_id;

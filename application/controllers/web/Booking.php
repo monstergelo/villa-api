@@ -188,12 +188,7 @@ class Booking extends MY_Controller {
       $result = parent::_create($additionalData + $dbdata);
     }
     
-    return [
-      "data" => $result,
-      "additional" => [
-
-      ]
-    ];
+    return $result;
   }
 
   public function add_to_cart() {
@@ -267,12 +262,7 @@ class Booking extends MY_Controller {
       "status" => 1
     ]);
     
-    return [
-      "data" => $result,
-      "additional" => [
-
-      ]
-    ];
+    return $result;
   }
 
   public function submit() {
