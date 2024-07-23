@@ -108,7 +108,66 @@ class Inventory_mutation extends MY_Controller {
     $sender = $this->VillaModel->getOne(["code" => $postData["sender_villa_code"]]);
     $receiver = $this->VillaModel->getOne(["code" => $postData["receiver_villa_code"]]);
 
+
+    //ini loop untuk memisahkan data baru dan data yang ingin di update 
     foreach ($postData['inventory_mutation_detail'] as $key => $value) {
+
+      if($value['id'] == ''){
+        $newData[] = $value;
+      }else{
+        $update[] = $value;
+      }
+    }
+
+    foreach ($newData as $key => $value) {
+
+      $product = $this->MerchantProductModel->getOne(["code" => $value["product_code"]]);
+
+      $getRefId = $postData['id'];
+      $getProductCode = $value['product_code'];
+
+      $insert[]  = [
+        'parent_id' => $postData['id'],
+        'product_code' => $product['code'],
+        'product_name' => $product['name'],
+        'unit' => $product['unit'],
+        'qty' => $value['qty'],
+        'date_inserted' => date('Y-m-d h:i:s'),
+        'date_last_updated' => date('Y-m-d h:i:s'),
+        'pic' => $this->get_username(),
+      ];
+
+      $insertLog[] = [
+        'branch_id' => $sender['id'],
+        'product_code' => $product['code'],
+        'product_name' => $product['name'],
+        'unit' => $product['unit'],
+        'qty' => '-' . $value['qty'],
+        'ref_table' => $product['unit'],
+        'ref_id' => $product['unit'],
+        'date_inserted' => date('Y-m-d h:i:s'),
+        'date_last_updated' => date('Y-m-d h:i:s'),
+        'pic' => $this->get_username(),
+      ];
+
+      $insertLog[] = [
+        'branch_id' => $receiver['id'],
+        'product_code' => $product['code'],
+        'product_name' => $product['name'],
+        'unit' => $product['unit'],
+        'qty' => $value['qty'],
+        'ref_table' => $product['unit'],
+        'ref_id' => $product['unit'],
+        'date_inserted' => date('Y-m-d h:i:s'),
+        'date_last_updated' => date('Y-m-d h:i:s'),
+        'pic' => $this->get_username(),
+      ];
+
+    } 
+
+
+
+    foreach ($update as $key => $value) {
       $getRefId = $postData['id'];
       $getProductCode = $value['product_code'];
 
@@ -119,7 +178,7 @@ class Inventory_mutation extends MY_Controller {
         'qty' => '-' . $value['qty'],
       ];
     }
-    foreach ($postData['inventory_mutation_detail'] as $key => $value) {
+    foreach ($update as $key => $value) {
       $getRefId = $postData['id'];
       $getProductCode = $value['product_code'];
 
@@ -134,6 +193,12 @@ class Inventory_mutation extends MY_Controller {
 
     if (!empty($pushLog)) {
       $this->InventoryMutationModel->updateBatch($pushLog);
+    }
+    if (!empty($insertLog)) {
+      $this->InventoryMutationModel->insertLog($insertLog);
+    }
+    if (!empty($insert)) {
+      $this->InventoryMutationModel->insertDetail($insert);
     }
     return 'update Success';
 

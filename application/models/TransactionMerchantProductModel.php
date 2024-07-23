@@ -19,6 +19,7 @@ class TransactionMerchantProductModel extends MY_Model {
   public function getSearch($filter = [], $option = []) {
     $this->db->select('p.id');
     $this->db->select('t.type');
+    $this->db->select('t.name');
     $this->db->select('t.code');
     $this->db->select('t.category');
     $this->db->select('t.subcategory');
@@ -34,6 +35,8 @@ class TransactionMerchantProductModel extends MY_Model {
     $this->db->select('p.dir_image');
     $this->db->select('p.unit');
     $this->db->select('p.price');
+    $this->db->select('p.type');
+    $this->db->select('p.status');
     $this->db->select('s.order_count');
     $this->db->select('s.success_count');
     $this->db->from('transaction_merchant_product p');
