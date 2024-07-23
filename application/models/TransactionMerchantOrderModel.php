@@ -166,6 +166,15 @@ class TransactionMerchantOrderModel extends MY_Model {
 
     }
   }
+  public function updateData($data,$id) {
+    try {
+      $this->db->where('id', $id);
+      $this->db->update('transaction_merchant_received_order', $data);
+
+    } catch(Exception $e) {
+
+    }
+  }
   public function delete($id) {
     try {
       $this->db->where('id', $id);
