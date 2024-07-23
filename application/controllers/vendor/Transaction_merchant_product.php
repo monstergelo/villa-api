@@ -161,20 +161,42 @@ class Transaction_merchant_product extends MY_Controller {
           $category = $product['category'];
           $subcategory = $product['subcategory'];
           $name = $product['name'];
-  
+   
+          // Create an entry for type if it doesn't exist
           if (!isset($data[$type])) {
-              $data[$type] = [];
+            $data[$type] = [
+              'type' => $type,
+              'categories' => []
+            ];
           }
-  
-          if (!isset($data[$type][$category])) {
-              $data[$type][$category] = [];
+   
+          // Create an entry for category if it doesn't exist
+          if (!isset($data[$type]['categories'][$category])) {
+            $data[$type]['categories'][$category] = [
+              'category' => $category,
+              'subcategories' => []
+            ];
           }
-  
-          if (!isset($data[$type][$category][$subcategory])) {
-              $data[$type][$category][$subcategory] = [];
+   
+          // Create an entry for subcategory if it doesn't exist
+          if (!isset($data[$type]['categories'][$category]['subcategories'][$subcategory])) {
+            $data[$type]['categories'][$category]['subcategories'][$subcategory] = [
+              'subcategory' => $subcategory,
+              'names' => []
+            ];
           }
-  
-          $data[$type][$category][$subcategory][] = $name;
+   
+          // Add the name to the subcategory
+          $data[$type]['categories'][$category]['subcategories'][$subcategory]['names'][] = $name;
+        }
+   
+        // Reindex array to remove keys
+        $result = array_values($data);
+        foreach ($result as $key => $type_data) {
+          $result[$key]['categories'] = array_values($type_data['categories']);
+          foreach ($result[$key]['categories'] as $cat_key => $category_data) {
+            $result[$key]['categories'][$cat_key]['subcategories'] = array_values($category_data['subcategories']);
+          }
         }
 
         $json = [
