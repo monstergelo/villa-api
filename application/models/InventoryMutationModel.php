@@ -108,6 +108,24 @@ class InventoryMutationModel extends MY_Model {
 
           }
   }
+  public function insertLog($data) {
+          try {
+              $result = $this->db->insert_batch('inventory_log', $data);
+
+              return $result;
+          } catch(Exception $e) {
+
+          }
+  }
+  public function insertDetail($data) {
+          try {
+              $result = $this->db->insert_batch('inventory_mutation_detail', $data);
+
+              return $result;
+          } catch(Exception $e) {
+
+          }
+  }
 
   public function delete($id) {
     try {
