@@ -83,7 +83,9 @@ class Transaction_merchant_product extends MY_Controller {
   public function view_list() {
     try {
         if ($list = $this->authorizeMerchant('Merchant')) {
-          $list = $this->TransactionMerchantProductModel->getSearch(["m.code" => $list->user_type]);
+          $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+          $list = $this->TransactionMerchantProductModel->getSearch(["m.code" => $list->user_type, "p.type" => $postData['type'], "p.status" => $postData['status']]);
           $category = $this->MerchantProductCategoryModel->getAll(); 
           $category = array_combine(array_map(function($item) {
             return $item["subcategory"];
@@ -101,6 +103,7 @@ class Transaction_merchant_product extends MY_Controller {
                     'type' => $value['type'], 
                     'code' => $value['code'], 
                     'name' => $value['product_name'], 
+                    'sub_product' => $value['name'], 
                     'price' => $value['price'],
                     'unit' => $value['unit'],
                     'description' => $value['description'],
