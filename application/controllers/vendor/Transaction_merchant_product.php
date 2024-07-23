@@ -84,8 +84,14 @@ class Transaction_merchant_product extends MY_Controller {
     try {
         if ($list = $this->authorizeMerchant('Merchant')) {
           $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+          $field = 
+          ["m.code" => $list->user_type, 
+            "p.type" => $postData['type'], 
+            "p.status" => $postData['status']
+          ];
+          $field = filter_null($field);
 
-          $list = $this->TransactionMerchantProductModel->getSearch(["m.code" => $list->user_type, "p.type" => $postData['type'], "p.status" => $postData['status']]);
+          $list = $this->TransactionMerchantProductModel->getSearch($field);
           $category = $this->MerchantProductCategoryModel->getAll(); 
           $category = array_combine(array_map(function($item) {
             return $item["subcategory"];
