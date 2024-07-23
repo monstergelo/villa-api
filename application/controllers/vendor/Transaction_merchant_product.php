@@ -50,6 +50,18 @@ class Transaction_merchant_product extends MY_Controller {
         "unit" => null,
         "price" => null,
         "status" => null,
+      ],
+      "detail" => [
+        "merchant" => null,
+        "merchant_product" => null,
+        "type" => null,
+        "code" => null,
+        "name" => null,
+        "description" => null,
+        "dir_image" => null,
+        "unit" => null,
+        "price" => null,
+        "status" => null,
       ]
     ];
 	}
@@ -131,52 +143,64 @@ class Transaction_merchant_product extends MY_Controller {
   }
   public function view_category() {
     try {
-        if ($list = $this->authorizeMerchant('Merchant')) {
+      if ($list = $this->authorizeMerchant('Merchant')) {
+        $list = $this->TransactionMerchantProductModel->getCategory();
+        $category = $this->MerchantProductCategoryModel->getAll();
+        $data = [];
 
+        $type = [];
+        $category = [];
+        $subcategory = [];
+        $name = [];
+        foreach ($list as $key => $value) {
+          //type---------------------------------------------------------------
+          $type[$value["type"]] = [
+            "type" => $value["type"]
+          ];
 
-          $list = $this->TransactionMerchantProductModel->getCategory();
-          $category = $this->MerchantProductCategoryModel->getAll(); 
-          $category = array_combine(array_map(function($item) {
-            return $item["subcategory"];
-          }, $category), array_values($category));
-          $data = [];
+          //category-----------------------------------------------------------
+          $category[$value["type"]][$value["category"]] = [
+            "category" => $value["category"],
+          ];
 
-          if(!empty($list)){
+          //subcategory-----------------------------------------------------------
+          $subcategory[$value["category"]][$value["subcategory"]] = [
+            "subcategory" => $value["subcategory"],
+          ];
 
-            foreach ($list as $key => $value) {
-
-                  $data[] = [
-                    'id' => $value['id'],
-                    'type' => $value['type'], 
-                    'category' => $value['category'], 
-                    'subcategory' => $value['subcategory'], 
-                    'code' => $value['code'], 
-                    'name' => $value['name'], 
-                    'unit' => $value['unit'],
-                    'icon_dir' => !empty($category[$value['subcategory']]["image_dir"]) ? $category[$value['subcategory']]["image_dir"] : null,
-                    'status' => $value['status'],
-                  ];
-            }
-
-          }
-          
-              $json = [
-                'status' => 1,
-                'data' => $data,
-              ];
-
-            $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
-
-
+          //name-----------------------------------------------------------
+          $name[$value["subcategory"]][] = [
+            "name" => $value["name"],
+            "code" => $value["code"],
+            "unit" => $value["unit"],
+          ];
         }
-    }catch (Exception $e) {
-        log_message('error', $e->getMessage());
-        $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
-          "status" => 0,
-          "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
-        )));
-    }
 
+        dd($category);
+        foreach ($category as $key => $value) {
+          $category[$key]["subcategory"] = $subcategory[$key];
+        }
+
+        // foreach ($type as $key => $value) {
+        //   $type[$key]["category"] = $category[$value["type"]];
+        // }
+
+        dd($category);
+        
+        $json = [
+          'status' => 1,
+          'data' => $data,
+        ];
+
+        $this->output->set_status_header(200)->set_content_type('application/json')->set_output(json_encode($json, JSON_UNESCAPED_SLASHES));
+      } 
+    }catch (Exception $e) {
+      log_message('error', $e->getMessage());
+      $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+        "status" => 0,
+        "message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+      )));
+    }
   }
 //============================================================================================================
   public function _create($postData) {
