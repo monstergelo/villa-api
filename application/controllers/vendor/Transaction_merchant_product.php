@@ -174,7 +174,7 @@ class Transaction_merchant_product extends MY_Controller {
               $data[$type][$category][$subcategory] = [];
           }
   
-          $data[$type][$category][$subcategory][] = $name;
+          $data[$type][$category][$subcategory][$name] = $product['code'];;
         }
 
         $json = [
