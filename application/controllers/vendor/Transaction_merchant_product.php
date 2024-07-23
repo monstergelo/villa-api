@@ -154,48 +154,29 @@ class Transaction_merchant_product extends MY_Controller {
     try {
       if ($list = $this->authorizeMerchant('Merchant')) {
         $list = $this->TransactionMerchantProductModel->getCategory();
-        $category = $this->MerchantProductCategoryModel->getAll();
         $data = [];
 
-        $type = [];
-        $category = [];
-        $subcategory = [];
-        $name = [];
-        foreach ($list as $key => $value) {
-          //type---------------------------------------------------------------
-          $type[$value["type"]] = [
-            "type" => $value["type"]
-          ];
-
-          //category-----------------------------------------------------------
-          $category[$value["type"]][$value["category"]] = [
-            "category" => $value["category"],
-          ];
-
-          //subcategory-----------------------------------------------------------
-          $subcategory[$value["category"]][$value["subcategory"]] = [
-            "subcategory" => $value["subcategory"],
-          ];
-
-          //name-----------------------------------------------------------
-          $name[$value["subcategory"]][] = [
-            "name" => $value["name"],
-            "code" => $value["code"],
-            "unit" => $value["unit"],
-          ];
+        foreach ($list as $product) {
+          $type = $product['type'];
+          $category = $product['category'];
+          $subcategory = $product['subcategory'];
+          $name = $product['name'];
+  
+          if (!isset($data[$type])) {
+              $data[$type] = [];
+          }
+  
+          if (!isset($data[$type][$category])) {
+              $data[$type][$category] = [];
+          }
+  
+          if (!isset($data[$type][$category][$subcategory])) {
+              $data[$type][$category][$subcategory] = [];
+          }
+  
+          $data[$type][$category][$subcategory][] = $name;
         }
 
-        dd($category);
-        foreach ($category as $key => $value) {
-          $category[$key]["subcategory"] = $subcategory[$key];
-        }
-
-        // foreach ($type as $key => $value) {
-        //   $type[$key]["category"] = $category[$value["type"]];
-        // }
-
-        dd($category);
-        
         $json = [
           'status' => 1,
           'data' => $data,
