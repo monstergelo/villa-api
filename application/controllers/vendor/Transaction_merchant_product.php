@@ -187,7 +187,9 @@ class Transaction_merchant_product extends MY_Controller {
     $postData["merchant_code"] = $merchant["code"];
     $postData["merchant_name"] = $merchant["name"];
 
-    return parent::_create($postData);
+    $result = parent::_create($postData);
+    $result["additional"]["message"] = "New Product Added";
+    return $result;
   }
 }
 
