@@ -168,41 +168,44 @@ class Inventory_mutation extends MY_Controller {
         } 
         
       }
+      
+      if(!empty($update)){
+        
+        foreach ($update as $key => $value) {
+          $getRefId = $postData['id'];
+          $getProductCode = $value['product_code'];
+          
+          $gg = $this->InventoryMutationModel->getLog($getRefId, $getProductCode, $sender['id']);
+          
+          $pushLog[] = [
+            'id' => $gg->id,
+            'branch_id' => $sender['id'],
+            'qty' => '-' . $value['qty'],
+          ];
+        }
+        foreach ($update as $key => $value) {
+          $getRefId = $postData['id'];
+          $getProductCode = $value['product_code'];
+          
+          $gg = $this->InventoryMutationModel->getLog($getRefId, $getProductCode, $receiver['id']);
+          $pushLog[] = [
+            'id' => $gg->id,
+            'branch_id' => $receiver['id'],
+            'qty' => $value['qty'],
+          ];
+        }
+        
+      }
 
-    foreach ($update as $key => $value) {
-      $getRefId = $postData['id'];
-      $getProductCode = $value['product_code'];
-
-      $gg = $this->InventoryMutationModel->getLog($getRefId, $getProductCode, $sender['id']);
-
-      $pushLog[] = [
-        'id' => $gg->id,
-        'branch_id' => $sender['id'],
-        'qty' => '-' . $value['qty'],
-      ];
-    }
-    foreach ($update as $key => $value) {
-      $getRefId = $postData['id'];
-      $getProductCode = $value['product_code'];
-
-      $gg = $this->InventoryMutationModel->getLog($getRefId, $getProductCode, $receiver['id']);
-      $pushLog[] = [
-        'id' => $gg->id,
-        'branch_id' => $receiver['id'],
-        'qty' => $value['qty'],
-      ];
-    }
-
-
-    if (!empty($pushLog)) {
-      $this->InventoryMutationModel->updateBatch($pushLog);
-    }
-    if (!empty($insertLog)) {
-      $this->InventoryMutationModel->insertLog($insertLog);
-    }
-    if (!empty($insert)) {
-      $this->InventoryMutationModel->insertDetail($insert);
-    }
+        if (!empty($pushLog)) {
+          $this->InventoryMutationModel->updateBatch($pushLog);
+        }
+        if (!empty($insertLog)) {
+          $this->InventoryMutationModel->insertLog($insertLog);
+        }
+        if (!empty($insert)) {
+          $this->InventoryMutationModel->insertDetail($insert);
+        }
     return 'update Success';
 
   }
