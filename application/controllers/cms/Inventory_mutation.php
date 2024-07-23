@@ -10,6 +10,7 @@ class Inventory_mutation extends MY_Controller {
     $this->load->model('VillaModel');
     $this->load->model('InventoryMutationModel');
     $this->load->model('InventoryMutationDetailModel');
+    $this->load->model('InventoryLogModel');
     $this->load->model('MerchantProductModel');
     
     $this->model = $this->InventoryMutationModel;
@@ -172,35 +173,58 @@ class Inventory_mutation extends MY_Controller {
       if(!empty($update)){
         
         foreach ($update as $key => $value) {
+          $product = $this->MerchantProductModel->getOne(["code" => $value["product_code"]]);
           $getRefId = $postData['id'];
           $getProductCode = $value['product_code'];
-          
-          $gg = $this->InventoryMutationModel->getLog($getRefId, $getProductCode, $sender['id']);
-          
-          $pushLog[] = [
-            'id' => $gg->id,
+
+          $insertLog[] = [
             'branch_id' => $sender['id'],
+            'product_code' => $product['code'],
+            'product_name' => $product['name'],
+            'unit' => $product['unit'],
             'qty' => '-' . $value['qty'],
+            'ref_table' => $product['unit'],
+            'ref_id' => $product['unit'],
+            'date_inserted' => date('Y-m-d h:i:s'),
+            'date_last_updated' => date('Y-m-d h:i:s'),
+            'pic' => $this->get_username(),
           ];
-        }
-        foreach ($update as $key => $value) {
-          $getRefId = $postData['id'];
-          $getProductCode = $value['product_code'];
           
-          $gg = $this->InventoryMutationModel->getLog($getRefId, $getProductCode, $receiver['id']);
-          $pushLog[] = [
-            'id' => $gg->id,
+          $insertLog[] = [
             'branch_id' => $receiver['id'],
+            'product_code' => $product['code'],
+            'product_name' => $product['name'],
+            'unit' => $product['unit'],
             'qty' => $value['qty'],
+            'ref_table' => $product['unit'],
+            'ref_id' => $product['unit'],
+            'date_inserted' => date('Y-m-d h:i:s'),
+            'date_last_updated' => date('Y-m-d h:i:s'),
+            'pic' => $this->get_username(),
           ];
         }
+        // foreach ($update as $key => $value) {
+        //   $getRefId = $postData['id'];
+        //   $getProductCode = $value['product_code'];
+          
+        //   $gg = $this->InventoryMutationModel->getLog($getRefId, $getProductCode, $receiver['id']);
+        //   $pushLog[] = [
+        //     'id' => $gg->id,
+        //     'branch_id' => $receiver['id'],
+        //     'qty' => $value['qty'],
+        //   ];
+        // }
         
       }
 
-        if (!empty($pushLog)) {
-          $this->InventoryMutationModel->updateBatch($pushLog);
-        }
+        // if (!empty($pushLog)) {
+        //   $this->InventoryMutationModel->updateBatch($pushLog);
+        // }
         if (!empty($insertLog)) {
+          $this->InventoryLogModel->delete([
+            "ref_table" => "inventory_mutation", 
+            "ref_id" => $postData["id"]
+          ]);
           $this->InventoryMutationModel->insertLog($insertLog);
         }
         if (!empty($insert)) {
