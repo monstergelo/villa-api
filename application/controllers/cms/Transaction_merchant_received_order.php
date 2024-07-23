@@ -101,12 +101,16 @@ class Transaction_merchant_received_order extends MY_Controller {
   }
   public function _update($postData){
     parent::_update($postData);
-    
+
+    $data = [
+      'is_approval' => $postData['status']
+    ];
 
     foreach ($postData['transaction_merchant_received_order_detail'] as $key => $value) {
 
       $getRefId = $postData['id'];
       $getProductCode = $value['product_code'];
+
 
       $gg = $this->TransactionMerchantOrderModel->getLog($getRefId, $getProductCode);
       $pushLog[] = [
@@ -118,6 +122,9 @@ class Transaction_merchant_received_order extends MY_Controller {
 
     if (!empty($pushLog)) {
       $this->TransactionMerchantOrderModel->updateBatch($pushLog);
+    }
+    if (!empty($data)) {
+      $this->TransactionMerchantOrderModel->updateData($data, $postData['id']);
     }
     return 'update Success';
 
