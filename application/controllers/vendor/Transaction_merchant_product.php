@@ -105,7 +105,7 @@ class Transaction_merchant_product extends MY_Controller {
           $field = filter_null($field);
           $search = !empty($postData['SearchValue']) ? $postData['SearchValue'] : '';
 
-          $list = $this->TransactionMerchantProductModel->getSearch($field, [], $search); dd($list);
+          $list = $this->TransactionMerchantProductModel->getSearch($field, [], $search);
           $data = [];
 
           if(!empty($list)){
