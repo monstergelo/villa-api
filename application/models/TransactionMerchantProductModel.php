@@ -16,7 +16,7 @@ class TransactionMerchantProductModel extends MY_Model {
     "status",
   ];
 
-  public function getSearch($filter = [], $option = []) {
+  public function getSearch($filter = [], $option = [], $search = '') {
     $this->db->select('p.id');
     $this->db->select('t.type');
     $this->db->select('t.name');
@@ -61,6 +61,38 @@ class TransactionMerchantProductModel extends MY_Model {
         $this->db->where([$key => $value]); 
       }
     }
+
+    if(!empty($search)) {
+      $fields = [
+        'p.id',
+        't.type',
+        't.name',
+        't.code',
+        't.category',
+        't.subcategory',
+        't.name',
+        'm.name',
+        'm.status',
+        'm.code',
+        'm.address',
+        'm.province',
+        'm.district',
+        'p.name',
+        'p.description',
+        'p.unit',
+        'p.price',
+        'p.type',
+        'p.status',
+        's.order_count',
+        's.success_count',
+      ];
+
+      $this->db->group_start();
+      foreach ($fields as $key => $field) {
+        $this->db->or_like($field, $search);
+      }
+      $this->db->group_end();
+    }
     
     if(!empty($option["limit"])) {
       $limit = $option["limit"] ?? 0;
@@ -75,8 +107,9 @@ class TransactionMerchantProductModel extends MY_Model {
     } else {
       $this->db->order_by("p.id");
     }
-    
-    return $this->db->get()->result_array();
+
+    $query = $this->db->get()->result_array();
+    return $query;
   }
 
   public function getSuccessRate() {

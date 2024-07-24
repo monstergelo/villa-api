@@ -107,8 +107,14 @@ class TransactionMerchantOrderModel extends MY_Model {
   }
   public function detailList($id) {
     try {
-      $query = $this->db->query("SELECT *
-                     FROM transaction_merchant_order_detail 
+      $query = $this->db->query("SELECT d.*, p.dir_image
+                     FROM transaction_merchant_order_detail d
+                     LEFT JOIN transaction_merchant_order o ON o.id = d.parent_id
+                     LEFT JOIN (
+                      SELECT dir_image, merchant_code, code
+                      FROM transaction_merchant_product
+                      GROUP BY merchant_code, code
+                     ) p ON p.merchant_code = o.merchant_code AND p.code = d.product_code
                      WHERE parent_id = '".$id."' 
                      ");
       $result = $query->result_array();

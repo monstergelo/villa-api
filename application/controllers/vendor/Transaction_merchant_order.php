@@ -171,7 +171,6 @@ class Transaction_merchant_order extends MY_Controller {
           
           if(!empty($detailList)){
             foreach ($detailList as $key => $value) {
-
               $product[] = [
                 'id' => $value['id'],
                 'product_code' => $value['product_code'], 
@@ -179,6 +178,7 @@ class Transaction_merchant_order extends MY_Controller {
                 'qty' => $value['qty'],
                 'unit' => $value['unit'],
                 'price' => $value['price'],
+                'dir_image' => $value['dir_image'],
               ];
 
             }
