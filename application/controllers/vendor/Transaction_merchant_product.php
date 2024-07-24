@@ -210,11 +210,11 @@ class Transaction_merchant_product extends MY_Controller {
       unset($detail["merchant"]);
     }
     if(!empty($detail["merchant_product"])) {
-      $detail["merchant_product"] = [
-        "category" => $detail["merchant_product"]["category"],
-        "subcategory" => $detail["merchant_product"]["subcategory"],
-        "name" => $detail["merchant_product"]["name"],
-      ];
+      $detail["category"] = $detail["merchant_product"]["category"];
+      $detail["subcategory"] = $detail["merchant_product"]["subcategory"];
+      $detail["sub_product"] = $detail["merchant_product"]["name"];
+
+      unset($detail["merchant_product"]);
     }
 
     return $detail;
