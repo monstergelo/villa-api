@@ -253,10 +253,11 @@ class MY_Controller extends CI_Controller {
           )));
         }
       } catch (Exception $e) {
+        $error_message = !empty($this->db->error()) ? $this->db->error()["message"] : $e->getMessage();
 				log_message('error', $e->getMessage());
 				return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
 					"status" => 0,
-					"message" => $e->getMessage(),
+					"message" => $error_message,
           "errors" => $e->errors ?? ""
 				)));
 			}

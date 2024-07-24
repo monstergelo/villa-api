@@ -15,6 +15,7 @@ class MY_Model extends CI_Model{
     parent::__construct();
 
     $this->load->helper('function_helper');
+    $this->db->db_debug = false;
   }
 
   final protected function query($sql, $bind=false, $return_object = true){
