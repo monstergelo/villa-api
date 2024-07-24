@@ -170,6 +170,7 @@ class Transaction_merchant_product extends MY_Controller {
   
           $data[$type][$category][$subcategory][] = [
             "label" => $product['name'],
+            "unit" => $product['unit'],
             "value" => $product['code']
           ];
         }
@@ -202,7 +203,24 @@ class Transaction_merchant_product extends MY_Controller {
     $result["additional"]["message"] = "New Product Added";
     return $result;
   }
+//=====================================================================================================
+  public function _detail($postData) {
+    $detail = parent::_detail($postData);
+    if(!empty($detail["merchant"])) {
+      unset($detail["merchant"]);
+    }
+    if(!empty($detail["merchant_product"])) {
+      $detail["merchant_product"] = [
+        "category" => $detail["merchant_product"]["category"],
+        "subcategory" => $detail["merchant_product"]["subcategory"],
+        "name" => $detail["merchant_product"]["name"],
+      ];
+    }
+
+    return $detail;
+  } 
 }
+
 
 
 //======================================================================
