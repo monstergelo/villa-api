@@ -25,7 +25,6 @@ class TransactionMerchantProductModel extends MY_Model {
     $this->db->select('t.subcategory');
     $this->db->select('t.name AS product_type');
     $this->db->select('m.name AS merchant_name');
-    $this->db->select('m.status AS status');
     $this->db->select('m.code AS merchant_code');
     $this->db->select('m.address');
     $this->db->select('m.province');
@@ -36,7 +35,7 @@ class TransactionMerchantProductModel extends MY_Model {
     $this->db->select('p.unit');
     $this->db->select('p.price');
     $this->db->select('p.type');
-    $this->db->select('p.status');
+    $this->db->select('p.status AS status');
     $this->db->select('s.order_count');
     $this->db->select('s.success_count');
     $this->db->from('transaction_merchant_product p');
