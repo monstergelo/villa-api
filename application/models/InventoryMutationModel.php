@@ -18,15 +18,6 @@ class InventoryMutationModel extends MY_Model {
   ];
 //=========================================================================
   public function getAll($filter = [], $option = []) {
-    if(!empty($filter["villa_code"])) {
-      $this->db->group_start();
-      $this->db->or_where("receiver_villa_code", $filter["villa_code"]);
-      $this->db->or_where("sender_villa_code", $filter["villa_code"]);
-      $this->db->group_end();
-
-      unset($filter["villa_code"]);
-    }
-
     $query = $this->db->where($filter); 
 
     if(!empty($option["limit"])) {
