@@ -67,6 +67,21 @@ class Villa_inventory_adjustment extends MY_Controller {
     ];
 	}
 
+  public function _list($postData, $option){
+    $filter = $postData;
+    if(!empty($filter["start_date"])) {
+      $filter["invoice_date >="] = $filter["start_date"];
+      unset($filter["start_date"]);
+    }
+    if(!empty($filter["end_date"])) {
+      $filter["invoice_date <="] = $filter["end_date"];
+      unset($filter["end_date"]);
+    }
+
+    $list = parent::_list($filter, $option);
+    return $list;
+  }
+
   public function _create($postData){
     $head = "IN";
     $postData['voucher_no'] = $this->_generate_code($head , 'voucher_no');
