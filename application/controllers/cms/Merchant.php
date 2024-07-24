@@ -140,21 +140,23 @@ class Merchant extends MY_Controller {
 
     $done = 0;
     $latest = null;
-    $index = 0;
-    foreach ($detail["transaction_merchant_order"] as $key => $value) {
-      if($value["status"] == 5) {
-        $done++;
+    if(!empty($detail["transaction_merchant_order"])) {
+      foreach ($detail["transaction_merchant_order"] as $key => $value) {
+        if($value["status"] == 5) {
+          $done++;
+        }
+  
+        if((strtotime($value["invoice_date"]) > strtotime($latest)) OR empty($latest)) {
+          $latest = $value["invoice_date"];
+        }
+        $index++;
       }
-
-      if((strtotime($value["invoice_date"]) > strtotime($latest)) OR empty($latest)) {
-        $latest = $value["invoice_date"];
-      }
-      $index++;
+  
+      $detail["order_done"] = $done;
+      $detail["order_count"] = count($detail["transaction_merchant_order"]);
+      $detail["latest_order"] = $latest;
     }
-
-    $detail["order_done"] = $done;
-    $detail["order_count"] = count($detail["transaction_merchant_order"]);
-    $detail["latest_order"] = $latest;
+    
 
     return $detail;
   }
