@@ -103,31 +103,25 @@ class Transaction_merchant_product extends MY_Controller {
           ];
           $field = filter_null($field);
 
-          $list = $this->TransactionMerchantProductModel->getSearch($field);
-          $category = $this->MerchantProductCategoryModel->getAll(); 
-          $category = array_combine(array_map(function($item) {
-            return $item["subcategory"];
-          }, $category), array_values($category));
+          $list = $this->TransactionMerchantProductModel->getSearch($field); 
           $data = [];
 
           if(!empty($list)){
-
             foreach ($list as $key => $value) {
-
-                  $data[] = [
-                    'id' => $value['id'],
-                    // 'merchant_code' => $value['merchant_code'], 
-                    // 'merchant_name' => $value['merchant_name'], 
-                    'type' => $value['type'], 
-                    'code' => $value['code'], 
-                    'name' => $value['product_name'], 
-                    'sub_product' => $value['name'], 
-                    'price' => $value['price'],
-                    'unit' => $value['unit'],
-                    'description' => $value['description'],
-                    'icon_dir' => !empty($category[$value['subcategory']]["image_dir"]) ? $category[$value['subcategory']]["image_dir"] : null,
-                    'status' => $value['status'],
-                  ];
+              $data[] = [
+                'id' => $value['id'],
+                // 'merchant_code' => $value['merchant_code'], 
+                // 'merchant_name' => $value['merchant_name'], 
+                'type' => $value['type'], 
+                'code' => $value['code'], 
+                'name' => $value['product_name'], 
+                'sub_product' => $value['name'], 
+                'price' => $value['price'],
+                'unit' => $value['unit'],
+                'description' => $value['description'],
+                'icon_dir' => !empty($value["dir_image"]) ? $value["dir_image"] : null,
+                'status' => $value['status'],
+              ];
             }
 
           }
