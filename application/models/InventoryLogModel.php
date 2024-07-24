@@ -16,6 +16,11 @@ class InventoryLogModel extends MY_Model {
   ];
 
   public function getAll($filter = [], $option = []) {
+    if(!empty($filter["search"])) {
+      $search = $filter["search"];
+      unset($filter["search"]);
+    }
+
     $this->db->select('i.branch_id');
     $this->db->select('i.product_code');
     $this->db->select('p.name AS product_name');
@@ -28,6 +33,23 @@ class InventoryLogModel extends MY_Model {
     $this->db->join('merchant_product p', 'i.product_code = p.code', 'left');
     $this->db->where($filter);
     $this->db->group_by('i.branch_id, i.product_code');
+
+    if(!empty($search)) {
+      $fields = [
+        'i.branch_id',
+        'i.product_code',
+        'p.name',
+        'p.category',
+        'p.subcategory',
+        'p.unit',
+      ];
+
+      $this->db->group_start();
+      foreach ($fields as $key => $field) {
+        $this->db->or_like($field, $search);
+      }
+      $this->db->group_end();
+    }
 
     if(!empty($option["limit"])) {
       $limit = $option["limit"] ?? 0;
