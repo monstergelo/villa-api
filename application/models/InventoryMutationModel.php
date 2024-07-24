@@ -16,7 +16,34 @@ class InventoryMutationModel extends MY_Model {
     "receiver_notes",
     "status",
   ];
+//=========================================================================
+  public function getAll($filter = [], $option = []) {
+    if(!empty($filter["villa_code"])) {
+      $this->db->group_start();
+      $this->db->or_where("receiver_villa_code", $filter["villa_code"]);
+      $this->db->or_where("sender_villa_code", $filter["villa_code"]);
+      $this->db->group_end();
 
+      unset($filter["villa_code"]);
+    }
+
+    $query = $this->db->where($filter); 
+
+    if(!empty($option["limit"])) {
+      $limit = $option["limit"] ?? 0;
+      $offset = $option["offset"] ?? 0;
+      $this->db->limit($limit, $offset);
+    }
+
+    if(!empty($option["order_by"])) {
+      $order = $option["order"] ?? 'ASC';
+      $order_by = $option["order_by"];
+      $this->db->order_by($order_by, $order);
+    }
+
+    return $query->get($this->tablename)->result_array();
+  }
+//=========================================================================
   public function pushLog($data) {
     $inserted = [];
 
@@ -44,7 +71,7 @@ class InventoryMutationModel extends MY_Model {
   
     return $inserted;
   }
-
+//=========================================================================
   public function getLog($refId, $code, $branch) {
     try {
       $query = $this->db->query("SELECT *
@@ -60,6 +87,7 @@ class InventoryMutationModel extends MY_Model {
 
     }
   }
+//=========================================================================
   public function checkId($id) {
     try {
       $query = $this->db->query("SELECT *
@@ -73,6 +101,7 @@ class InventoryMutationModel extends MY_Model {
 
     }
   }
+//=========================================================================
   public function checkChild($id) {
     try {
       $query = $this->db->query("SELECT *
@@ -86,6 +115,7 @@ class InventoryMutationModel extends MY_Model {
 
     }
   }
+//=========================================================================
   public function getDetail($id) {
     try {
       $query = $this->db->query("SELECT *
@@ -99,6 +129,7 @@ class InventoryMutationModel extends MY_Model {
 
     }
   }
+//=========================================================================
   public function updateBatch($data) {
           try {
               $result = $this->db->update_batch('inventory_log', $data, 'id');
@@ -108,6 +139,7 @@ class InventoryMutationModel extends MY_Model {
 
           }
   }
+//=========================================================================
   public function insertLog($data) {
           try {
               $result = $this->db->insert_batch('inventory_log', $data);
@@ -117,6 +149,7 @@ class InventoryMutationModel extends MY_Model {
 
           }
   }
+//=========================================================================
   public function insertDetail($data) {
           try {
               $result = $this->db->insert_batch('inventory_mutation_detail', $data);
@@ -126,7 +159,7 @@ class InventoryMutationModel extends MY_Model {
 
           }
   }
-
+//=========================================================================
   public function delete($id) {
     try {
       $this->db->where('id', $id);
@@ -136,7 +169,7 @@ class InventoryMutationModel extends MY_Model {
 
     }
   }
-
+//=========================================================================
   public function deleteChild($id) {
     try {
       $this->db->where('id', $id);
@@ -146,6 +179,7 @@ class InventoryMutationModel extends MY_Model {
 
     }
   }
+//=========================================================================
   public function deleteAllChild($id) {
     try {
       $this->db->where('parent_id', $id);
@@ -155,6 +189,7 @@ class InventoryMutationModel extends MY_Model {
 
     }
   }
+//=========================================================================
   public function deleteAllLog($id) {
     try {
       $this->db->where('ref_id', $id);
@@ -164,6 +199,7 @@ class InventoryMutationModel extends MY_Model {
 
     }
   }
+//=========================================================================
   public function deleteLog($ref_id, $product) {
     try {
       $this->db->where('ref_id', $ref_id);
