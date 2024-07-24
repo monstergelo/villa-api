@@ -7,6 +7,7 @@ class Merchant extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('TransactionMerchantProductModel');
+    $this->load->model('TransactionMerchantOrderModel');
     $this->load->model('MerchantModel');
     $this->load->model('MerchantProductModel');
     $this->model = $this->MerchantModel;
@@ -29,6 +30,15 @@ class Merchant extends MY_Controller {
             "cascade_delete" => false,
           ],
         ],
+        "cascade_delete" => false,
+      ],
+      [
+        "name"  => "transaction_merchant_order",
+        "model" => $this->TransactionMerchantOrderModel,
+        "type"  => "many",
+        "from"  => "merchant_code",
+        "to"    => "code",
+        "relation" => [],
         "cascade_delete" => false,
       ],
     ];
@@ -69,10 +79,11 @@ class Merchant extends MY_Controller {
         "username" => null,
         "notes" => null,
         "transaction_merchant_product" => null,
+        "transaction_merchant_order" => null,
       ]
     ];
 	}
-  
+//=================================================================================================
   public function register() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     $postData["code"] = $this->_generate_code("MB", "code");
@@ -81,7 +92,7 @@ class Merchant extends MY_Controller {
     $_POST = $postData;
     return parent::create();
   }
-
+//=================================================================================================
   public function update() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     if(!empty($postData["password"])) {
@@ -91,7 +102,7 @@ class Merchant extends MY_Controller {
     $_POST = $postData;
     return parent::update();
   }
-
+//=================================================================================================
   public function _getFilter() {
     $region = $this->model->getRegion();
     $region = array_map(function($item) {
@@ -114,7 +125,7 @@ class Merchant extends MY_Controller {
       "cityFilterList" => $city,
     ];
   }
-
+//=================================================================================================
   public function getFilter(){
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
     $result = $this->FunctionWrapper(array($this, "_getFilter"), [
@@ -122,6 +133,30 @@ class Merchant extends MY_Controller {
     ]);
 
     return $result;
+  }
+//=================================================================================================
+  public function _detail($postData) {
+    $detail = parent::_detail($postData);
+
+    $done = 0;
+    $latest = null;
+    $index = 0;
+    foreach ($detail["transaction_merchant_order"] as $key => $value) {
+      if($value["status"] == 5) {
+        $done++;
+      }
+
+      if((strtotime($value["invoice_date"]) > strtotime($latest)) OR empty($latest)) {
+        $latest = $value["invoice_date"];
+      }
+      $index++;
+    }
+
+    $detail["order_done"] = $done;
+    $detail["order_count"] = count($detail["transaction_merchant_order"]);
+    $detail["latest_order"] = $latest;
+
+    return $detail;
   }
 }
 
