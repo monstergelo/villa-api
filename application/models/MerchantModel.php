@@ -24,6 +24,9 @@ class MerchantModel extends MY_Model {
     if(!empty($filter["status"])) {
       $filter["m.status"] = $filter["status"];
       unset($filter["status"]);
+    } else if ($filter["status"] == '0') {
+      $filter["m.status"] = '';
+      unset($filter["status"]);
     }
 
     $this->db->select('m.*');
