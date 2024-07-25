@@ -57,6 +57,7 @@ class Experience extends MY_Controller {
     $this->params = [
       "list" => [
         "id" => null,
+        "parent_id" => null,
         "code" => null,
         "service" => null,
         "content" => null,
