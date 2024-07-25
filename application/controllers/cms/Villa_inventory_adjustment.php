@@ -124,4 +124,16 @@ class Villa_inventory_adjustment extends MY_Controller {
 
     return $detail;
   }
+
+  public function _update($postData) {
+    if(!empty($postData["villa_inventory_adjustment_detail"])) {
+      foreach ($postData["villa_inventory_adjustment_detail"] as $key => $value) {
+        if(empty($value["id"])) {
+          unset($postData["villa_inventory_adjustment_detail"][$key]["id"]);
+        }
+      }
+    }
+
+    return parent::_update($postData);
+  }
 }
