@@ -149,7 +149,6 @@ class Merchant extends MY_Controller {
         if((strtotime($value["invoice_date"]) > strtotime($latest)) OR empty($latest)) {
           $latest = $value["invoice_date"];
         }
-        $index++;
       }
   
       $detail["order_done"] = $done;
