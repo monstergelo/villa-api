@@ -24,7 +24,7 @@ class MerchantModel extends MY_Model {
     if(!empty($filter["status"])) {
       $filter["m.status"] = $filter["status"];
       unset($filter["status"]);
-    } else if (!empty($filter["status"]) AND $filter["status"] == '0') {
+    } else if (isset($filter["status"]) AND $filter["status"] == '0') {
       $filter["m.status"] = '';
       unset($filter["status"]);
     }
