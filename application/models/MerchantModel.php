@@ -21,6 +21,11 @@ class MerchantModel extends MY_Model {
   ];
 
   public function getAll($filter = [], $option = []) {
+    if(!empty($filter["status"])) {
+      $filter["m.status"] = $filter["status"];
+      unset($filter["status"]);
+    }
+
     $this->db->select('m.*');
     $this->db->select('COUNT(p.id) AS product_count');
     $this->db->from('merchant m');
@@ -40,7 +45,8 @@ class MerchantModel extends MY_Model {
       $this->db->order_by($order_by, $order);
     }
 
-    return $query->get()->result_array();
+    $result = $this->db->get()->result_array(); 
+    return $result;
   }
   
   public function getRegion(){
