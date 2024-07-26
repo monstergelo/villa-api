@@ -217,12 +217,17 @@ class Guest_chat extends MY_Controller {
   }
   public function sse() {
     $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
-    $guest = $this->get_user();
+    $result = $this->ApiToken->authenticate($postData["token"], 'web');
+    if(empty($result)) {
+      throw new Exception("please login");
+    } 
+
+    $guest = $this->TransactionVillaModel->getOne(["id" => $result->username]);
     if(empty($guest)) {
       throw new Exception("please login");
-    } else {
-      $postData["transaction_id"] = $guest["id"];
-    }
+    } 
+
+    $postData["transaction_id"] = $guest["id"];
 
     $this->_sse_guest($postData);
   }
