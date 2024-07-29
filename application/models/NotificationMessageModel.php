@@ -159,6 +159,9 @@ class NotificationMessageModel extends MY_Model {
     $apiurl = 'https://fcm.googleapis.com/v1/projects/nuswapada-5eca2/messages:send';   //replace "your-project-id" with...your project ID
     $access_token = $this->NotificationTokenModel->generate_token();
     $recipient = $this->NotificationTokenModel->getOne(["user_id" => $data["user_id"], "user_type" => '1']);
+    if(empty($recipient)) {
+      return true;
+    }
 
     $device_token = $recipient["token"];
 
@@ -187,15 +190,7 @@ class NotificationMessageModel extends MY_Model {
       ],
     ];
 
-    $this->insert([
-      "user_id" => $recipient["user_id"],
-      "user_type" => "1", //1: employee, 2: guest
-      "type" => "2", //1: chat, 2: assigner, 3: overdue
-      "title" => $title,
-      "body" => $body,
-      "data" => json_encode($message_data),
-      "status" => "1",
-    ]);
+    
 
     $ch = curl_init();
     curl_setopt($ch, CURLOPT_URL, $apiurl);
@@ -204,7 +199,6 @@ class NotificationMessageModel extends MY_Model {
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($message));
-  ;
   
     $result = curl_exec($ch);
 
@@ -216,6 +210,7 @@ class NotificationMessageModel extends MY_Model {
     curl_close($ch);
     
     return $result;
+
   }
 }
 
