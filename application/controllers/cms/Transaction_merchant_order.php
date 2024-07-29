@@ -95,9 +95,7 @@ class Transaction_merchant_order extends MY_Controller {
 //=========================================================================================================
 public function createOrder() {
   $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
-
   $code = $this->_generate_code("MO", 'invoice_no');
-
   $merchant = $this->MerchantModel->getOne(["name" => $postData["merchant_name"]]);
 
   $pushData = [
@@ -111,8 +109,8 @@ public function createOrder() {
     "merchant_province" => $merchant["province"],
     "merchant_district" => $merchant["district"],
     "payment_type"=> $postData['payment_type'],
-    "villa_code" => "",
-    "villa_name" => "",
+    "villa_code" => $postData['villa_code'],
+    "villa_name" => $postData['villa_name'],
     "total" => "",
     "discount_type" => "",
     "discount" => "",
@@ -170,7 +168,6 @@ public function createOrder() {
 }
 
 //=========================================================================================================
-
 public function updateOrder() {
   $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
 
@@ -216,9 +213,6 @@ public function updateOrder() {
       }
     }
   }
-
-
-
 
   if(!empty($insertData)){
     $this->TransactionMerchantOrderDetailModel->insert_detail($insertData);
@@ -443,37 +437,6 @@ public function deleteOrder() {
     ]);
   }
 //=========================================================================================================
-  public function _submit($postData) {
-    $result = parent::_update([
-      "id" => $postData["id"],
-      "status" => 1
-    ]);
-    
-    return $result;
-  }
-
-  public function submit() {
-    $bearer = $this->input->get_request_header('Authorization');
-    $token  = str_replace('Bearer ', '', $bearer);
-
-    //guest ambil dari token
-    $acl = $this->ApiToken->authenticate($token, "web");
-    $guest = $this->TransactionVillaModel->getOne(["id" => $acl->username]); 
-
-    $cart = parent::_detail([
-      "guest_email" => $guest["guest_email"],
-      "villa_code" => $guest["villa_code"],
-      "room_no" => $guest["room_no"],
-      "status" => 0,
-      "transaction_date > " => $guest["check_in"],
-      "transaction_date < " => $guest["check_out"],
-    ]); 
-
-    $this->FunctionWrapper(array($this, "_submit"), [
-      "postData" => ["id" => $cart["id"]]
-    ]);
-  }
-
   public function payment() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
 
@@ -540,9 +503,49 @@ public function deleteOrder() {
           "message" => "Payment updated successfully"
       )));
     }
-}
+  }
+//=========================================================================================================
+  public function _update($postData) {
+    if(isset($postData["villa_code"]) AND $postData["villa_code"] == 0) {
+      $postData["villa_name"] = "Central Warehouse";
+    }
+
+    if(empty($postData["id"])) {
+      throw new Exception("missing ID");
+    }
+
+    $order = $this->model->getOne(["id" => $postData["id"]]);
+    if(!empty($postData["status"])){
+      $not_empty = ["villa_code", "villa_name"];
+      foreach ($not_empty as $key => $value) {
+        if(isset($order[$value]) AND empty($order[$value])) {
+          throw new Exception("$value value is missing");
+        }
+      }
+    }
+
+    return parent::_update($postData);
+  }
 
 //=========================================================================================================
+  public function _list_villa() {
+    $list = $this->VillaModel->getAll(["status <>" => 0]);
+    array_unshift($list, [
+      "id" => "0",
+      "code" => "0",
+      "name" => "Central Warehouse",
+      "geolocation_name" => "",
+      "status" => ""
+    ]);
+
+    return $list;
+  }
+
+  public function list_villa() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+    $this->FunctionWrapper(array($this, "_list_villa"), []);
+  }
 }
 
 
