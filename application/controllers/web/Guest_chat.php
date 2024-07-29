@@ -17,6 +17,7 @@ class Guest_chat extends MY_Controller {
     $this->load->model('ApiToken'); 
     $this->load->helper('function_helper');
     $this->model = $this->ChatLogModel;
+    $this->app_name = "web";
 
     $this->relation = [
 
@@ -214,8 +215,19 @@ class Guest_chat extends MY_Controller {
       }
     }
   }
-  public function sse_guest() {
+  public function sse() {
     $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
+    $result = $this->ApiToken->authenticate($postData["token"], 'web');
+    if(empty($result)) {
+      throw new Exception("please login");
+    } 
+
+    $guest = $this->TransactionVillaModel->getOne(["id" => $result->username]);
+    if(empty($guest)) {
+      throw new Exception("please login");
+    } 
+
+    $postData["transaction_id"] = $guest["id"];
 
     $this->_sse_guest($postData);
   }
@@ -226,29 +238,29 @@ class Guest_chat extends MY_Controller {
     }
 
     $guest = $this->get_user();
-
     $this->NotificationMessageModel->guest_chat_push([
       "username" => $this->get_username(),
       "user_id" => $guest["id"],
       "user_type" => 2,
       "comment" => !empty($postData["comment"]) ? $postData["comment"] : 'image sent',
-      "transaction_id" => $postData["transaction_id"],
+      "transaction_id" => $guest["id"],
     ]);
     
-    $guest = $this->TransactionVillaModel->getOne(["id" => $postData["transaction_id"]]);
+    $guest = $this->TransactionVillaModel->getOne(["id" => $guest["id"]]);
     $chat = [
-      "transaction_id" => $postData["transaction_id"] ?? '',
+      "transaction_id" => $guest["id"] ?? '',
       "comment" => $postData["comment"] ?? '',
       "dir_image" => $postData["dir_image"] ?? '',
       "pic" => $guest['guest_name'].'/'.$guest['room_no'],
       "reply_id" => $postData["reply_id"] ?? '',
       "reply_type" => $postData["reply_type"] ?? '',
     ];
-    $check = $this->TransactionVillaRequestModel->getAll(["transaction_id" => $postData["transaction_id"]]);
+    
+    $check = $this->TransactionVillaRequestModel->getAll(["transaction_id" => $guest["id"]]);
     if(empty($check)) {
       $this->TransactionVillaRequestModel->insert(
         [
-          "transaction_id" => $postData["transaction_id"],
+          "transaction_id" => $guest["id"],
           "request_date" => date("Y-m-d H:i:s"),
           "description" => $postData["comment"],
           "pic" => $guest['guest_name'].'/'.$guest['room_no']
@@ -262,7 +274,7 @@ class Guest_chat extends MY_Controller {
     return !empty($result);
   }
 
-  public function create_guest_chat() {
+  public function create() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
 
     //upload and fill route to postData
