@@ -29,7 +29,6 @@ class User_info extends MY_Controller {
     $this->params = [
       "list" => [
         "acl" => null,
-        "company_code" => null,
         "username" => null,
         "employee_code" => null,
         "employee_name" => null,

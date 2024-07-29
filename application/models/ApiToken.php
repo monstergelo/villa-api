@@ -41,7 +41,6 @@
           t.user_type AS department,
           u.id as employee_id,
           u.employee_code,
-          u.company_code,
           u.acl_id,
           v.code AS villa_code,
           v.name AS villa_name

@@ -5,7 +5,6 @@ class UserInfoModel extends MY_Model {
   public $tablename = 'user_info';
   public $field = [
     "acl_id",
-    "company_code",
     "username",
     "password",
     "employee_code",
