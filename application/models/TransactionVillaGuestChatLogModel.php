@@ -171,6 +171,25 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
     ]);
     return (array) $query->row();
   }
+
+  public function get($filter) {
+    $query = $this->db->where($filter); 
+
+    if(!empty($option["limit"])) {
+      $limit = $option["limit"] ?? 0;
+      $offset = $option["offset"] ?? 0;
+      $this->db->limit($limit, $offset);
+    }
+
+    if(!empty($option["order_by"])) {
+      $order = $option["order"] ?? 'ASC';
+      $order_by = $option["order_by"];
+      $this->db->order_by($order_by, $order);
+    }
+
+    $result = $query->get($this->tablename)->result_array();
+    return $result;
+  }
 }
 
 /* End of file VillaModel.php */

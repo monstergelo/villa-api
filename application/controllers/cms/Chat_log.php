@@ -586,6 +586,59 @@ class Chat_log extends MY_Controller {
 
     return $result;
   }
+  //===================================================================================================
+  public function _list_image($postData) {
+    $filter = [
+      "department" => $postData["department"],
+      "villa_code" => $postData["villa_code"] ?? '',
+      "maintenance_no" => $postData["maintenance_no"] ?? '',
+      "pic" => $postData["pic"] ?? '',
+    ];
+    $filter = filter_null($filter);
+    $filter["dir_image <>"] = '';
+    $result = $this->ChatLogModel->get($filter);
+    $images = array_map(function($item) {
+      return $item["dir_image"];
+    }, $result);
+
+    return $images;
+  }
+
+  public function list_image() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_list_image"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
+  }
+//===================================================================================================
+  public function _list_guest_image($postData) {
+    $filter = [
+      "transaction_id" => $postData["transaction_id"],
+    ];
+    $filter = filter_null($filter);
+    $filter["dir_image <>"] = '';
+    $result = $this->TransactionVillaGuestChatLogModel->get($filter);
+    $images = array_map(function($item) {
+      return $item["dir_image"];
+    }, $result);
+
+    return $images;
+  }
+
+  public function list_guest_image() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_list_guest_image"), [
+      "postData" => $postData,
+      "option" => []
+    ]);
+
+    return $result;
+  }
 }
 
 
