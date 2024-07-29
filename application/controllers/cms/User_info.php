@@ -68,6 +68,7 @@ class User_info extends MY_Controller {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
     $employee = $this->ApiToken->get_employee_info($token);
+    $employee['dir_image'] = "https://randomuser.me/api/portraits/men/4.jpg";
 
     return $this->output
     ->set_status_header(200)
