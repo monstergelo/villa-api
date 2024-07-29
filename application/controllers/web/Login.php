@@ -92,7 +92,7 @@ class Login extends MY_Controller {
       'username' => $guest->id,
       'token' => $token,
       'date_expired' => date('Y-m-d H:i:s', strtotime('+1 month')),
-      'pic' => $username
+      'pic' => $username,
     );
     $result = $this->ApiToken->insert_command($data);
 
@@ -102,6 +102,7 @@ class Login extends MY_Controller {
         'id' => $guest->id,
         'user_type' => $role,
         'username' => $username,
+        'dir_image' => "https://randomuser.me/api/portraits/men/4.jpg"
       ]
     ];
   }

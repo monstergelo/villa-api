@@ -97,7 +97,8 @@ class Merchant extends MY_Controller {
             "name" => $check->name,
             "email" => $check->email,
             "token" => $user_info->token,
-            "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month')))
+            "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month'))),
+            'dir_image' => "https://randomuser.me/api/portraits/men/4.jpg"
         )));
       }
       else {

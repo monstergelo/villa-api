@@ -28,7 +28,8 @@ class Token extends MY_Controller {
             "employee_name" => $user_info->employee_name,
             "user_role" => $user_info->position_name,
             "token" => $user_info->token,
-            "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month')))
+            "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month'))),
+            'dir_image' => "https://randomuser.me/api/portraits/men/4.jpg"
         )));
       }
       else {
