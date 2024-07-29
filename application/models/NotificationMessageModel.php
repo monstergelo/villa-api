@@ -102,6 +102,7 @@ class NotificationMessageModel extends MY_Model {
     $apiurl = 'https://fcm.googleapis.com/v1/projects/nuswapada-5eca2/messages:send';   //replace "your-project-id" with...your project ID
     $access_token = $this->NotificationTokenModel->generate_token();
     $recipient = $this->NotificationTokenModel->get_guest_chat_member($data);
+    $result = null;
 
     foreach ($recipient as $key => $r) {
       $device_token = $r["token"];
