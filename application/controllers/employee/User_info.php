@@ -42,8 +42,8 @@ class User_info extends MY_Controller {
     $this->restricted_role = [
       "housekeeping" => ["housekeeping"],
       "engineering" => ["engineering"],
-      "spv_housekeeping" => ["housekeeping", "SPV_Housekeeping"],
-      "spv_engineering" => ["engineering", "SPV_Engineering"],
+      "spv housekeeping" => ["housekeeping", "SPV Housekeeping"],
+      "spv engineering" => ["engineering", "SPV Engineering"],
     ];
 	} 
 //============================================================================
@@ -57,7 +57,7 @@ class User_info extends MY_Controller {
 
   public function _list($postData, $option) {
     $employee = $this->get_login_employee();
-    $department = $this->restricted_role[strtolower($employee["department"])];
+    $department = coalesce($this->restricted_role[strtolower($employee["department"])], ["housekeeping", "engineering", "SPV Housekeeping"]);
 
     // $list = parent::_list($postData, $option);
     $list = $this->model->department_get($department); 
