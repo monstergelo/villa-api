@@ -205,8 +205,10 @@ class Transaction_maintenance extends MY_Controller {
     $token  = str_replace('Bearer ', '', $bearer);
     $employee = $this->ApiToken->get_employee_info($token);
     $villa = $this->VillaModel->getOne(["code" => $postData["villa_code"]]);
-    $maintenance_template = $this->MaintenanceToDoModel->getAll(["parent_id" => $postData["template_id"]]);
-    $maintenance = $this->MaintenanceModel->getOne(["id" => $postData["template_id"]]);
+
+    if(empty($postData["template_id"]) AND coalesce($postData["type"]) == '1') {
+      throw new Exception("backlog missing");
+    }
 
     $postData["transaction_no"] = $code;
     $postData["transaction_date"] = date('Y-m-d h:i:s');
@@ -216,16 +218,21 @@ class Transaction_maintenance extends MY_Controller {
     $postData["department"] = $postData["category"];
     $postData["repeat_type"] = "";
     $postData["cost"] = "0";
-    $postData["task_name"] = coalesce($maintenance['name']);
-    $postData["transaction_maintenance_to_do"] = array_map(function($item) {
-      return [
-        "position" => $item["position"],
-        "category" => $item["category"],
-        "description" => $item["description"],
-        "feedback" => "",
-        "status" => 0
-      ];
-    }, $maintenance_template);
+    if(!empty($postData["template_id"])) {
+      $maintenance_template = $this->MaintenanceToDoModel->getAll(["parent_id" => $postData["template_id"]]);
+      $maintenance = $this->MaintenanceModel->getOne(["id" => $postData["template_id"]]);
+
+      $postData["task_name"] = coalesce($maintenance['name']);
+      $postData["transaction_maintenance_to_do"] = array_map(function($item) {
+        return [
+          "position" => $item["position"],
+          "category" => $item["category"],
+          "description" => $item["description"],
+          "feedback" => "",
+          "status" => 0
+        ];
+      }, $maintenance_template);
+    }
 
     return parent::_create($postData);
   }

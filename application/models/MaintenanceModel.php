@@ -16,6 +16,17 @@ class MaintenanceModel extends MY_Model {
     "description",
     "status",
   ];
+
+  public function getCategory() {
+    $this->db->select("LOWER(category) as category");
+    $this->db->from("schedule_maintenance");
+    $this->db->where("category <>", "");
+    $this->db->group_by("LOWER(category)");
+
+    $query = $this->db->get()->result_array();
+
+    return $query;
+  }
 }
 
 /* End of file VillaModel.php */

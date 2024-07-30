@@ -79,6 +79,28 @@ class Maintenance extends MY_Controller {
 
     return parent::_create($postData);
   }
+//======================================================================
+  public function _list_category($postData) {
+    $list = $this->model->getCategory();
+
+    $data = [];
+    foreach ($list as $key => $value) {
+      $data[$value["category"]] = $value["category"];
+    }
+    $data = array_values($data);
+
+    return $data;
+  }
+
+  public function list_category(){
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+    $result = $this->FunctionWrapper(array($this, "_list_category"), [
+      "postData" => $postData
+    ]);
+
+    return $result;
+  }
 }
 
 //======================================================================
