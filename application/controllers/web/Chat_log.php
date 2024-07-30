@@ -12,6 +12,7 @@ class Chat_log extends MY_Controller {
     $this->load->model('TransactionVillaGuestChatLogModel'); 
     $this->load->model('TransactionVillaModel'); 
     $this->load->model('NotificationMessageModel'); 
+    $this->load->model('AclModel'); 
 
     $this->load->model('ApiToken'); 
     $this->load->helper('function_helper');
