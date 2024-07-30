@@ -5,7 +5,8 @@ class Guest extends MY_Controller {
 	public function __construct()
 	{
 		parent::__construct();
-		$this->load->model('GuestModel','GuestModel');
+		$this->load->model('GuestModel');
+		$this->load->model('VillaModel');
 		// $this->load->helper('function_helper');
     $this->load->library('SimpleXLSX_lib');
 	}
@@ -102,10 +103,8 @@ class Guest extends MY_Controller {
             "transaction_date",
             "phone_number",
             "villa_code",
-            "villa_name",
             "guest_email",
             "guest_name",
-            "room_no",
             "check_in",
             "check_out",
             "is_void",
@@ -132,19 +131,23 @@ class Guest extends MY_Controller {
           array_shift($rowData); //remove header
 
           foreach ($rowData as $key => $value) {
+            $villa = $this->VillaModel->getOne(["code" => $value[2]]);
+            if(empty($villa)) {
+              continue;
+            }
+
             //insert data
             $data = [
-              'transaction_date' 	=> coalesce_value($value[0] ?? ''),
-              'guest_phone_number' 	=> coalesce_value($value[1] ?? ''),
-              'villa_code' 	=> coalesce_value($value[2] ?? ''),
-              'villa_name' 	=> coalesce_value($value[3] ?? ''),
-              'guest_email' 			=> coalesce_value($value[4] ?? ''),
-              'guest_name' 				=> coalesce_value($value[5] ?? ''),
-              'room_no' 					=> coalesce_value($value[6] ?? ''),
-              'check_in' 					=> coalesce_value($value[7] ?? ''),
-              'check_out' 			  => coalesce_value($value[8] ?? ''),
-              'is_void' 					=> coalesce_value($value[9] ?? ''),
-              'total_cost' 					=> coalesce_value($value[10] ?? ''),
+              'transaction_date' 	=> coalesce($value[0]),
+              'guest_phone_number' 	=> coalesce($value[1]),
+              'villa_code' 	=> coalesce($villa["code"]),
+              'villa_name' 	=> coalesce($villa["name"]),
+              'guest_email' 			=> coalesce($value[3]),
+              'guest_name' 				=> coalesce($value[4]),
+              'check_in' 					=> coalesce($value[5]),
+              'check_out' 			  => coalesce($value[6]),
+              'is_void' 					=> coalesce($value[7]),
+              'total_cost' 					=> coalesce($value[8]),
               'pic' 							=> $pic
             ];
 
