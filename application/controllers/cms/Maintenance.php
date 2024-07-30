@@ -41,6 +41,7 @@ class Maintenance extends MY_Controller {
     $this->params = [
       "list" => [
         "name" => null,
+        "code" => null,
         "villa_code" => null,
         "villa_name" => null,
         "department" => null,
@@ -55,6 +56,7 @@ class Maintenance extends MY_Controller {
       ],
       "detail" => [
         "name" => null,
+        "code" => null,
         "villa_code" => null,
         "villa_name" => null,
         "department" => null,
@@ -70,6 +72,13 @@ class Maintenance extends MY_Controller {
       ]
     ];
 	}
+
+  public function _create($postData) {
+    $code = $this->_generate_code("sm", "code");
+    $postData["code"] = $code;
+
+    return parent::_create($postData);
+  }
 }
 
 //======================================================================

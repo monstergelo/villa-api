@@ -5,6 +5,7 @@ class MaintenanceModel extends MY_Model {
   public $tablename = 'schedule_maintenance';
   public $field = [
     "name",
+    "code",
     "villa_code",
     "villa_name",
     "department",
