@@ -105,7 +105,14 @@
     function filter_null($array) {
       if(!is_array($array)) { return $array; }
       $array = array_filter($array, function ($value) { return !is_null($value) AND ($value === '0' OR $value === 0 OR !empty($value)) ;});
-  
+      $array = array_map(function($item){
+        if($item === 'NULL') {
+          return "";
+        } else {
+          return $item;
+        }
+      }, $array);
+
       return $array;
     }
   }

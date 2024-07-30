@@ -272,11 +272,11 @@ class Transaction_maintenance extends MY_Controller {
       $postData["department"] = $postData["category"];
     }
     
-    if(isset($postData["template_id"])) {
+    if(!empty($postData["template_id"])) {
       $this->TransactionMaintenanceToDoModel->delete(["parent_id" => $postData["id"]]);
 
       $maintenance_template = $this->MaintenanceToDoModel->getAll(["parent_id" => $postData["template_id"]]);
-      $maintenance = $this->MaintenanceModel->getOne(["id" => $postData["template_id"]]);
+      $maintenance = $this->MaintenanceModel->getOne(["id" => $postData["template_id"]]); dd($maintenance_template);
       $postData["transaction_maintenance_to_do"] = array_map(function($item) {
         return [
           "position" => $item["position"],
@@ -287,6 +287,10 @@ class Transaction_maintenance extends MY_Controller {
         ];
       }, $maintenance_template);
       $postData["task_name"] = $maintenance['name'];
+    }
+
+    if(isset($postData["repeat_type"]) AND empty($postData["repeat_type"])) {
+      $postData["repeat_type"] = 'NULL';
     }
 
     return parent::_update($postData);
