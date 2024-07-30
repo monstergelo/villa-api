@@ -327,12 +327,11 @@ class Chat_log extends MY_Controller {
     $this->_sse_group_chat($postData);
   }
 //===================================================================================================
-  public function _list_guest_chat() {
-    $bearer = $this->input->get_request_header('Authorization');
-    $token  = str_replace('Bearer ', '', $bearer);
-
-    $employee = $this->ApiToken->get_employee_info($token);
-    $chat_group = $this->TransactionVillaGuestChatLogModel->get_chat_group($employee["villa_code"]);
+  public function _list_guest_chat($postData) {
+    // $bearer = $this->input->get_request_header('Authorization');
+    // $token  = str_replace('Bearer ', '', $bearer);
+    // $employee = $this->ApiToken->get_employee_info($token); 
+    $chat_group = $this->TransactionVillaGuestChatLogModel->get_chat_group($postData["villa_code"]);
 
     foreach ($chat_group as $key => $value) {
       $last_read = $this->ChatReadLogModel->getOne([

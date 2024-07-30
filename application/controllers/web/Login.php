@@ -83,7 +83,7 @@ class Login extends MY_Controller {
 
     $token = openssl_random_pseudo_bytes(16);
     $token = bin2hex($token);
-    $username = $guest->guest_name."/".$guest->room_no;
+    $username = $guest->guest_name;
     $role = 'GUEST';
 
     $data = array(
