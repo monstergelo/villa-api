@@ -163,6 +163,8 @@ class Transaction_booking extends MY_Controller {
     $list = array_map(function($item) {
       $item["status_string"] = $this->mapping["status"][$item["status"]];
       $item["guest_phone_number"] = $item["transaction_villa"]["guest_phone_number"] ?? "";
+      $item["check_in"] = $item["transaction_villa"]["check_in"] ?? "";
+      $item["check_out"] = $item["transaction_villa"]["check_out"] ?? "";
       unset($item["transaction_villa"]);
       
       return $item;
