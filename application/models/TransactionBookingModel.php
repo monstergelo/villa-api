@@ -22,6 +22,28 @@ class TransactionBookingModel extends MY_Model {
     $this->db->join("transaction_booking_service", "transaction_booking.id = transaction_booking_service.transaction_id");
     $this->db->group_by("transaction_booking.id");
 
+    if(!empty($filter["search"])) {
+      $fields = [
+        'transaction_booking.transaction_date',
+        'transaction_booking.transaction_no',
+        'transaction_booking.guest_email',
+        'transaction_booking.guest_name',
+        'transaction_booking.villa_code',
+        'transaction_booking.villa_name',
+        'transaction_booking.room_no',
+        'transaction_booking.notes',
+        'transaction_booking_service.service_name',
+      ];
+
+      $this->db->group_start();
+      foreach ($fields as $key => $field) {
+        $this->db->or_like($field, $filter["search"]);
+      }
+      $this->db->group_end();
+
+      unset($filter["search"]);
+    }
+
     if(!empty($filter["service_type"])) {
       foreach ($filter["service_type"] as $key => $value) {
         $this->db->having("GROUP_CONCAT(transaction_booking_service.service_code) LIKE '%".$value."%'");
