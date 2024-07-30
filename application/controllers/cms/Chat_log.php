@@ -12,6 +12,7 @@ class Chat_log extends MY_Controller {
     $this->load->model('TransactionVillaGuestChatLogModel'); 
     $this->load->model('TransactionVillaModel'); 
     $this->load->model('NotificationMessageModel'); 
+    $this->load->model('AclModel'); 
 
     $this->load->model('ApiToken'); 
     $this->load->helper('function_helper');
@@ -42,13 +43,51 @@ class Chat_log extends MY_Controller {
       ]
     ];
 
-    $this->restricted_role = [
-      "housekeeping" => "housekeeping",
-      "engineering" => "engineering",
-      "spv_housekeeping" => "housekeeping",
-      "spv_engineering" => "engineering",
+    $this->all_roles = [
+      "0" => "engineering",
+      "1" => "housekeeping",
+      "2" => "purchasing",
+      "3" => "spv_engineering",
+      "4" => "spv_housekeeping",
+      "5" => "finance",
+      "6" => "customer_service",
+      "7" => "general_manager",
+      "8" => "owner"
+    ];
+
+    $this->department_by_role = [
+      "engineering" => [
+        $this->all_roles[0]
+      ],
+      "housekeeping" => [
+        $this->all_roles[1]
+      ],
+      "spv_engineering" => [
+        $this->all_roles[0],
+        $this->all_roles[1],
+      ],
+      "spv_housekeeping" => [
+        $this->all_roles[0],
+        $this->all_roles[1],
+      ],
+      "customer_service" => [
+        $this->all_roles[0],
+        $this->all_roles[1],
+      ],
+      "admin" => array_values($this->all_roles)
     ];
 	}
+//===================================================================================================
+  public function get_all_room() {
+    $list = $this->AclModel->getAll([]);
+    $list = array_map(function($item){
+      return strtolower($item["name"]);
+    }, $list);
+    unset($list[0]); //remove superadmin
+    $list = array_values($list);
+
+    echo json_encode($list);
+  }
 //===================================================================================================
   protected function get_username() {
     try {
@@ -235,38 +274,25 @@ class Chat_log extends MY_Controller {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
     $employee = $this->ApiToken->get_employee_info($token);
-    $special_department = ["superadmin"];
-
-    if(in_array($employee["department"], $special_department)) {
-      $chat_group = $this->ChatLogModel->get_chat_group([
-        // "villa_code" => $employee["villa_code"]
-      ]);
-    } else {
-      $chat_group = $this->ChatLogModel->get_chat_group([
-        "department" => $this->restricted_role[strtolower($employee["department"])], 
-        // "villa_code" => $employee["villa_code"]
-      ]);
-    }
+    $role = $this->AclModel->getOne(["id" => $employee["acl_id"]]);
+    $role_name = strtolower(coalesce($role["name"]));
+    $chat_list = coalesce($this->department_by_role[$role_name], $this->department_by_role["admin"]);
+    $chat_list[] = "team";
 
     //add team-chat
-    $chat_group[] = [
-      "department" => "team",
-      "villa_code" => "1",
-      "maintenance_no" => "1",
-      "description" => "public chat"
-    ];
+    $result = [];
 
-    foreach ($chat_group as $key => $value) {
+    foreach ($chat_list as $i => $department) {
       $last_read = $this->ChatReadLogModel->getOne([
-        "department" => $value["department"],
-        "villa_code" => $value["villa_code"],
-        "maintenance_no" => $value["maintenance_no"],
+        "department" => $department,
+        "villa_code" => 1,
+        "maintenance_no" => 1,
         "pic" => $this->get_username(),
       ]);
       $latest_message = $this->ChatLogModel->getAll([
-        "department" => $value["department"],
-        "villa_code" => $value["villa_code"],
-        "maintenance_no" => $value["maintenance_no"],
+        "department" => $department,
+        "villa_code" => 1,
+        "maintenance_no" => 1,
       ], [
         "limit" => 20,
       ]);
@@ -281,13 +307,19 @@ class Chat_log extends MY_Controller {
 
       $unread_count = $unread_count >= 20 ? '20+' : strval($unread_count);
 
-      $chat_group[$key]['latest_message'] = $latest_message[0]["comment"] ?? null;
-      $chat_group[$key]['sender'] = $latest_message[0]["pic"] ?? null;
-      $chat_group[$key]['latest_date'] = $latest_message[0]["date_inserted"] ?? null;
-      $chat_group[$key]['unread_count'] = $unread_count;
+      $result[] = [
+        "department" => $department,
+        "villa_code" => "1",
+        "maintenance_no" => "1",
+        "description" => "$department chat",
+        "latest_message" => $latest_message[0]["comment"] ?? null,
+        "sender" => $latest_message[0]["pic"] ?? null,
+        "latest_date" => $latest_message[0]["date_inserted"] ?? null,
+        "unread_count" => $unread_count,
+      ];
     }
     
-    return $chat_group;
+    return $result;
   }
 
   public function list_group_chat() {
