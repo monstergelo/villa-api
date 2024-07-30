@@ -8,6 +8,7 @@ class Villa_inventory extends MY_Controller {
 
     $this->load->helper('function_helper');
     $this->load->model('VillaInventoryModel');
+    $this->load->model('VillaInventoryLogModel');
     $this->load->model('MerchantProductModel');
     $this->load->model('VillaModel');
     $this->model = $this->VillaInventoryModel;
@@ -17,7 +18,15 @@ class Villa_inventory extends MY_Controller {
     ];
 
     $this->relation = [
-     
+      [
+        "name"  => "villa_inventory_log",
+        "model" => $this->VillaInventoryLogModel,
+        "type"  => "many",
+        "from"  => "parent_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->params = [
@@ -44,6 +53,7 @@ class Villa_inventory extends MY_Controller {
         "qty" => null,
         "status" => null,
         "date_last_updated" => null,
+        "villa_inventory_log" => null,
       ],
     ];
 	}
