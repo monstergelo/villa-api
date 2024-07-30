@@ -21,7 +21,30 @@ class Villa_inventory extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "list" => [
+        "villa_code" => null,
+        "villa_name" => null,
+        "category" => null,
+        "subcategory" => null,
+        "code" => null,
+        "name" => null,
+        "unit" => null,
+        "qty" => null,
+        "status" => null,
+        "date_last_updated" => null,
+      ],
+      "detail" => [
+        "villa_code" => null,
+        "villa_name" => null,
+        "category" => null,
+        "subcategory" => null,
+        "code" => null,
+        "name" => null,
+        "unit" => null,
+        "qty" => null,
+        "status" => null,
+        "date_last_updated" => null,
+      ],
     ];
 	}
 
