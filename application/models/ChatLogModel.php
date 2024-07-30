@@ -75,7 +75,7 @@ class ChatLogModel extends MY_Model {
     JOIN transaction_maintenance m ON m.id = l.ref_id
     LEFT JOIN user_info receiver ON m.receiver_employee_code = receiver.employee_code
     LEFT JOIN user_info provider ON m.provider_employee_code = provider.employee_code
-    WHERE (m.department = :department OR :department = 'team')
+    WHERE (LOWER(m.category) = :department OR LOWER(m.department) = :department OR :department = 'team')
     AND (
       l.command_code = 'CHAT_LOG_REQUEST_ASSIGN'
       OR l.command_code = 'CHAT_LOG_REQUEST_CREATE'

@@ -196,7 +196,7 @@ class Chat_log extends MY_Controller {
     ob_flush();
     flush();
 
-    return $list[0];
+    return coalesce($list[0]);
   }
 
   public function _sse($postData) {

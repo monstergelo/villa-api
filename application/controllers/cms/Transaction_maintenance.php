@@ -216,7 +216,7 @@ class Transaction_maintenance extends MY_Controller {
     $postData["department"] = $postData["category"];
     $postData["repeat_type"] = "";
     $postData["cost"] = "0";
-    $postData["task_name"] = $maintenance['name'];
+    $postData["task_name"] = coalesce($maintenance['name']);
     $postData["transaction_maintenance_to_do"] = array_map(function($item) {
       return [
         "position" => $item["position"],
@@ -260,6 +260,10 @@ class Transaction_maintenance extends MY_Controller {
       $villa = $this->VillaModel->getOne(["code" => $postData["villa_code"]]);
       $postData["villa_name"] = $villa["name"];
     }
+
+    if(isset($postData["category"])) {
+      $postData["department"] = $postData["category"];
+    }
     
     if(isset($postData["template_id"])) {
       $this->TransactionMaintenanceToDoModel->delete(["parent_id" => $postData["id"]]);
@@ -286,8 +290,6 @@ class Transaction_maintenance extends MY_Controller {
     if(!empty($postData["receiver_employee_code"])) {
       $maintenance = $this->TransactionMaintenanceModel->getOne(["id" => $postData["id"]]);
       $employee = $this->UserInfo->getOne(["employee_code" => $postData["receiver_employee_code"]]);
-
-      dd([$maintenance, $employee]);
 
       $postData["log_data"] = [
         "command_code" => "CHAT_LOG_REQUEST_ASSIGN",

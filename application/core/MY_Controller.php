@@ -237,7 +237,7 @@ class MY_Controller extends CI_Controller {
               "request_body"  => $log_data["request_body"]  ?? json_encode($props),
               "description"   => $log_data["description"]   ?? "",
               "ref_table"     => $log_data["ref_table"]     ?? "",
-              "ref_id"        => $log_data["ref_id"]        ?? (json_encode($result)),
+              "ref_id"        => $log_data["ref_id"]        ?? json_encode(coalesce($result["data"], $result)),
             ];
             $logging = $this->UserLogModel->insert($log);
           }          
