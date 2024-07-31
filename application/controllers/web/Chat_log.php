@@ -307,7 +307,10 @@ class Chat_log extends MY_Controller {
         "unread_count" => $unread_count,
       ];
     }
-    
+    usort($result, function($a, $b) {
+      return $a["latest_date"] < $b["latest_date"];
+    });
+
     return $result;
   }
 
@@ -385,6 +388,9 @@ class Chat_log extends MY_Controller {
       $chat_group[$key]['latest_date'] = !empty($latest_message[0]["date_inserted"]) ? local_time($latest_message[0]["date_inserted"]) : null;
       $chat_group[$key]['unread_count'] = $unread_count;
     }
+    usort($chat_group, function($a, $b) {
+      return $a["latest_date"] < $b["latest_date"];
+    });
     
     return $chat_group;
   }

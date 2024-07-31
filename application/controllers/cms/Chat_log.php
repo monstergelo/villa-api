@@ -318,6 +318,9 @@ class Chat_log extends MY_Controller {
         "unread_count" => $unread_count,
       ];
     }
+    usort($result, function($a, $b) {
+      return $a["latest_date"] < $b["latest_date"];
+    });
     
     return $result;
   }
@@ -367,6 +370,8 @@ class Chat_log extends MY_Controller {
       $transaction = $this->TransactionVillaModel->getOne(["id" => $postData["transaction_id"]]);
       $postData["villa_code"] = $transaction["villa_code"];
       unset($postData["transaction_id"]);
+    } else if(empty($postData["villa_code"])) {
+      $postData["villa_code"] = "";
     }
     $chat_group = $this->TransactionVillaGuestChatLogModel->get_chat_group($postData["villa_code"]);
 
@@ -396,6 +401,9 @@ class Chat_log extends MY_Controller {
       $chat_group[$key]['latest_date'] = !empty($latest_message[0]["date_inserted"]) ? local_time($latest_message[0]["date_inserted"]) : null;
       $chat_group[$key]['unread_count'] = $unread_count;
     }
+    usort($chat_group, function($a, $b) {
+      return $a["latest_date"] < $b["latest_date"];
+    });
     
     return $chat_group;
   }
