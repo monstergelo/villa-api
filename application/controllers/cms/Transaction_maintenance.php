@@ -287,6 +287,8 @@ class Transaction_maintenance extends MY_Controller {
         ];
       }, $maintenance_template);
       $postData["task_name"] = $maintenance['name'];
+    } else if(isset($postData["template_id"]) AND empty($postData["template_id"])) {
+      $this->TransactionMaintenanceToDoModel->delete(["parent_id" => $postData["id"]]);
     }
 
     if(isset($postData["repeat_type"]) AND empty($postData["repeat_type"])) {
