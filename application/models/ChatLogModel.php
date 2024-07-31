@@ -58,11 +58,17 @@ class ChatLogModel extends MY_Model {
               m.id,
               ' has opened' 
             )
+        WHEN l.command_code = 'CHAT_LOG_REQUEST_STATUS' THEN CONCAT(
+              'request ticket #', 
+              m.id,
+              ' ',
+              l.description
+            )
       END AS comment,
 
       '' AS reply_id,
       '' AS reply_type,
-      m.date_last_updated AS date_inserted,
+      l.date_transaction AS date_inserted,
       m.pic AS pic,
       CONCAT(
         receiver.username,
@@ -79,6 +85,7 @@ class ChatLogModel extends MY_Model {
     AND (
       l.command_code = 'CHAT_LOG_REQUEST_ASSIGN'
       OR l.command_code = 'CHAT_LOG_REQUEST_CREATE'
+      OR l.command_code = 'CHAT_LOG_REQUEST_STATUS'
     )
     AND m.date_last_updated < :starting_date
     AND (
