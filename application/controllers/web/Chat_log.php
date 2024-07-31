@@ -303,7 +303,7 @@ class Chat_log extends MY_Controller {
         "description" => "$department chat",
         "latest_message" => $latest_message[0]["comment"] ?? null,
         "sender" => $latest_message[0]["pic"] ?? null,
-        "latest_date" => $latest_message[0]["date_inserted"] ?? null,
+        "latest_date" => local_time($latest_message[0]["date_inserted"]) ?? null,
         "unread_count" => $unread_count,
       ];
     }

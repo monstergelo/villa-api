@@ -239,9 +239,9 @@ class Chat_log extends MY_Controller {
   }
 
   public function _sse($postData) {
-    // header('Content-Type: text/event-stream');
-    // header('Cache-Control: no-cache');
-    // header('Connection: keep-alive');
+    header('Content-Type: text/event-stream');
+    header('Cache-Control: no-cache');
+    header('Connection: keep-alive');
     set_time_limit(0);
 
     $latest_message = null;
@@ -314,7 +314,7 @@ class Chat_log extends MY_Controller {
         "description" => "$department chat",
         "latest_message" => $latest_message[0]["comment"] ?? null,
         "sender" => $latest_message[0]["pic"] ?? null,
-        "latest_date" => $latest_message[0]["date_inserted"] ?? null,
+        "latest_date" => local_time($latest_message[0]["date_inserted"]) ?? null,
         "unread_count" => $unread_count,
       ];
     }
