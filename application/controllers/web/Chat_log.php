@@ -437,6 +437,11 @@ class Chat_log extends MY_Controller {
     if(!empty($filter["starting_date"])) {
       $filter["starting_date"] = server_time($filter["starting_date"]);
     }
+    if(!empty($filter["transaction_id"])) {
+      $transaction = $this->TransactionVillaModel->getOne(["id" => $filter["transaction_id"]]);
+      $filter["villa_code"] = $transaction["villa_code"];
+      unset($filter["transaction_id"]);
+    }
     $option = [
       "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
     ];
