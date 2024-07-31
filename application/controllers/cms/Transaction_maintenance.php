@@ -276,7 +276,7 @@ class Transaction_maintenance extends MY_Controller {
       $this->TransactionMaintenanceToDoModel->delete(["parent_id" => $postData["id"]]);
 
       $maintenance_template = $this->MaintenanceToDoModel->getAll(["parent_id" => $postData["template_id"]]);
-      $maintenance = $this->MaintenanceModel->getOne(["id" => $postData["template_id"]]); dd($maintenance_template);
+      $maintenance = $this->MaintenanceModel->getOne(["id" => $postData["template_id"]]);
       $postData["transaction_maintenance_to_do"] = array_map(function($item) {
         return [
           "position" => $item["position"],
