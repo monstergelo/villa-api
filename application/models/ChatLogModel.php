@@ -41,6 +41,7 @@ class ChatLogModel extends MY_Model {
       CASE 
         WHEN l.command_code = 'CHAT_LOG_REQUEST_ASSIGN' THEN 'task' 
         WHEN l.command_code = 'CHAT_LOG_REQUEST_CREATE' THEN 'request'
+        WHEN l.command_code = 'CHAT_LOG_REQUEST_STATUS' THEN 'request'
       END AS type,
 
       NULL AS dir_image,
