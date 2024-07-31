@@ -228,6 +228,7 @@ class Guest_chat extends MY_Controller {
     }
 
     $postData["transaction_id"] = $guest["id"];
+    $postData["villa_code"] = $guest["villa_code"];
     $this->_sse_guest($postData);
   }
 //===================================================================================================
