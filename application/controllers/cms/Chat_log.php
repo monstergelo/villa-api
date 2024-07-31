@@ -239,9 +239,9 @@ class Chat_log extends MY_Controller {
   }
 
   public function _sse($postData) {
-    header('Content-Type: text/event-stream');
-    header('Cache-Control: no-cache');
-    header('Connection: keep-alive');
+    // header('Content-Type: text/event-stream');
+    // header('Cache-Control: no-cache');
+    // header('Connection: keep-alive');
     set_time_limit(0);
 
     $latest_message = null;
