@@ -363,6 +363,11 @@ class Chat_log extends MY_Controller {
     // $bearer = $this->input->get_request_header('Authorization');
     // $token  = str_replace('Bearer ', '', $bearer);
     // $employee = $this->ApiToken->get_employee_info($token); 
+    if(!empty($postData["transaction_id"])) {
+      $transaction = $this->TransactionVillaModel->getOne(["id" => $postData["transaction_id"]]);
+      $postData["villa_code"] = $transaction["villa_code"];
+      unset($postData["transaction_id"]);
+    }
     $chat_group = $this->TransactionVillaGuestChatLogModel->get_chat_group($postData["villa_code"]);
 
     foreach ($chat_group as $key => $value) {
@@ -371,7 +376,7 @@ class Chat_log extends MY_Controller {
         "pic" => $this->get_username(),
       ]);
       $latest_message = $this->TransactionVillaGuestChatLogModel->getAll([
-        "transaction_id" => $value["transaction_id"],
+        "villa_code" => $value["villa_code"],
       ], [
         "limit" => 20,
       ]);
@@ -413,7 +418,7 @@ class Chat_log extends MY_Controller {
 
     $i = 0;
     while(true) {
-      $data = $this->_list_guest_chat();
+      $data = $this->_list_guest_chat($postData);
 
       echo "id: " . $i . PHP_EOL;
       echo "data: " . json_encode($data) . PHP_EOL;
@@ -427,6 +432,7 @@ class Chat_log extends MY_Controller {
   }
   public function sse_guest_chat() {
     $postData = !empty($_GET) ? $_GET : json_decode(file_get_contents('php://input'), true);
+    // dd($postData);
 
     $this->_sse_guest_chat($postData);
   }
@@ -441,6 +447,11 @@ class Chat_log extends MY_Controller {
     $filter = $postData; $filter = filter_null($filter);
     if(!empty($filter["starting_date"])) {
       $filter["starting_date"] = server_time($filter["starting_date"]);
+    }
+    if(!empty($filter["transaction_id"])) {
+      $transaction = $this->TransactionVillaModel->getOne(["id" => $filter["transaction_id"]]);
+      $filter["villa_code"] = $transaction["villa_code"];
+      unset($filter["transaction_id"]);
     }
     $option = [
       "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,

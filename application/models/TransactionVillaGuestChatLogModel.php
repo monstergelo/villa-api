@@ -20,16 +20,26 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
     $this->db->select('t.check_in');
     $this->db->select('t.check_out');
     $this->db->from('transaction_villa_guest_chat_log c');
-    $this->db->join('transaction_villa t', 't.id = c.transaction_id', 'left');
+    $this->db->join('transaction_villa t', 't.id = c.transaction_id');
+    $this->db->join('(
+      SELECT
+        id,
+        villa_code,
+        MAX(check_in) AS check_in
+      FROM transaction_villa
+      GROUP BY villa_code
+    ) t2', 't2.check_in = t.check_in AND t2.villa_code = t.villa_code');
   
     $filter = [
-      "villa_code" => $villa_code
+      "t.villa_code" => $villa_code
     ]; $filter = filter_null($filter);
     $this->db->where($filter);
 	
-    $this->db->group_by(["c.transaction_id"]);
+    $this->db->group_by(["t.villa_code"]);
+    $this->db->order_by("t.check_in", "DESC");
     
-    return $this->db->get()->result_array();
+    $query = $this->db->get()->result_array();
+    return $query;
   }
 
   public function getAll($filter = [], $option = []) {
@@ -45,8 +55,10 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
         c.pic AS pic,
         '' AS additional_data
     FROM transaction_villa_guest_chat_log c
-    WHERE c.transaction_id = :guest_id
-    AND c.date_inserted < :starting_date
+    JOIN transaction_villa t 
+      ON t.id = c.transaction_id
+      AND t.villa_code = :villa_code
+    WHERE c.date_inserted < :starting_date
       
     UNION ALL
       
@@ -80,17 +92,14 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
         '' AS additional_data
     FROM user_log l
     LEFT JOIN transaction_maintenance m ON l.ref_id = m.id
-    LEFT JOIN transaction_villa t 
-      ON t.villa_code = m.villa_code
-      AND t.id = :guest_id
     WHERE command_code <> ''
-    AND t.id = :guest_id
+    AND m.villa_code = :villa_code
     AND l.date_transaction < :starting_date
     
     ORDER BY date_inserted DESC
     LIMIT :limit
     ", [
-      ":guest_id" => $filter["transaction_id"],
+      ":villa_code" => $filter["villa_code"],
       ":limit" => !empty($option["limit"]) ? intval($option["limit"]) : 20,
       ":starting_date" => !empty($filter["starting_date"]) ? $filter["starting_date"] : date('Y-m-d H:i:s', strtotime("+1 hours")),
     ]);
@@ -158,7 +167,6 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
               LEFT JOIN transaction_maintenance m ON l.ref_id = m.id
               LEFT JOIN transaction_villa t 
                 ON t.villa_code = m.villa_code
-                AND t.id = :guest_id
               WHERE command_code <> ''
               AND l.id = :id
               LIMIT 1
