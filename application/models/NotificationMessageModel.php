@@ -88,6 +88,8 @@ class NotificationMessageModel extends MY_Model {
       if ($result === FALSE) {
         //Failed
         // die('Curl failed: ' . curl_error($ch));
+
+        return true;
       } 
       
       curl_close($ch);
@@ -145,6 +147,8 @@ class NotificationMessageModel extends MY_Model {
       if ($result === FALSE) {
         //Failed
         // die('Curl failed: ' . curl_error($ch));
+
+        return true;
       } 
       
       curl_close($ch);
@@ -205,6 +209,8 @@ class NotificationMessageModel extends MY_Model {
     if ($result === FALSE) {
       //Failed
       // die('Curl failed: ' . curl_error($ch));
+
+      return true;
     } 
     
     curl_close($ch);
