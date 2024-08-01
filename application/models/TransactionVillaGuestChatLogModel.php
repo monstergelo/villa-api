@@ -42,6 +42,74 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
     return $query;
   }
 
+  public function getPersonal($filter = [], $option = []) {
+    $query = $this->query(
+    "SELECT
+        c.id AS id,
+        'chat' AS type,
+        c.dir_image,
+        c.comment,
+        c.reply_id,
+        c.reply_type,
+        c.date_inserted,
+        c.pic AS pic,
+        '' AS additional_data
+    FROM transaction_villa_guest_chat_log c
+    JOIN transaction_villa t 
+      ON t.id = c.transaction_id
+    WHERE c.date_inserted < :starting_date
+    AND t.id = :transaction_id
+      
+    UNION ALL
+      
+    SELECT
+        l.id,
+        'request' AS type,
+        '' dir_image,
+        CASE
+          WHEN l.command_code = 'CHAT_LOG_REQUEST_CREATE' THEN CONCAT(
+              'request ticket #', 
+              m.id,
+              ' has opened' 
+            )
+        WHEN l.command_code = 'CHAT_LOG_REQUEST_ASSIGN' THEN CONCAT(
+              'request ticket #', 
+              m.id,
+              ' has been assigned' 
+            )
+        WHEN l.command_code = 'CHAT_LOG_REQUEST_STATUS' THEN CONCAT(
+            'request ticket #', 
+              m.id,
+              ' ', 
+              l.description
+            )
+      END AS COMMENT,
+        
+        null reply_id,	
+        null AS reply_type,
+        l.date_transaction AS date_inserted,
+        l.username AS pic,
+        '' AS additional_data
+    FROM user_log l
+    LEFT JOIN transaction_maintenance m ON l.ref_id = m.id
+    LEFT JOIN transaction_villa t 
+      ON t.villa_code = m.villa_code
+      AND t.check_in < m.transaction_date
+    WHERE command_code <> ''
+    AND t.id = :transaction_id
+    AND l.date_transaction < :starting_date
+    
+    ORDER BY date_inserted DESC
+    LIMIT :limit
+    ", [
+      ":transaction_id" => $filter["transaction_id"],
+      ":limit" => !empty($option["limit"]) ? intval($option["limit"]) : 20,
+      ":starting_date" => !empty($filter["starting_date"]) ? $filter["starting_date"] : date('Y-m-d H:i:s', strtotime("+1 hours")),
+    ]);
+
+    return $query->result_array();
+  }
+
   public function getAll($filter = [], $option = []) {
     $query = $this->query(
     "SELECT

@@ -127,7 +127,7 @@ class Guest_chat extends MY_Controller {
       empty($postData["starting_date"]) ? date("Y-m-d H:i:s") : $postData["starting_date"]
     );
 
-    $list = $this->TransactionVillaGuestChatLogModel->getAll($filter, $option);  
+    $list = $this->TransactionVillaGuestChatLogModel->getPersonal($filter, $option);  
     $message = array_map(function($item) {
       $reply = null;
       if(!empty($item["reply_id"]) AND !empty($item["reply_type"])) {
@@ -226,7 +226,6 @@ class Guest_chat extends MY_Controller {
     } else {
       $guest = $this->TransactionVillaModel->getOne(["id" => $result->username]);
     }
-
     $postData["transaction_id"] = $guest["id"];
     $postData["villa_code"] = $guest["villa_code"];
     $this->_sse_guest($postData);
