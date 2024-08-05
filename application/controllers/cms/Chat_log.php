@@ -64,10 +64,10 @@ class Chat_log extends MY_Controller {
       ],
       "spv_engineering" => [
         $this->all_roles[0],
-        $this->all_roles[1],
+        // $this->all_roles[1],
       ],
       "spv_housekeeping" => [
-        $this->all_roles[0],
+        // $this->all_roles[0],
         $this->all_roles[1],
       ],
       "customer_service" => [
