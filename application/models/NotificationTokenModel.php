@@ -112,6 +112,37 @@ class NotificationTokenModel extends MY_Model {
   
     return $query->result_array();
   }
+
+  public function get_merchant_chat_member($filter) {
+    $query = $this->query(
+      "SELECT DISTINCT
+        u.id AS user_id,
+        c.pic,
+        t.token
+      FROM merchant_chat_log c
+      JOIN merchant u ON u.username = c.pic
+      JOIN notification_token t ON t.user_id = u.id AND t.user_type = '3'
+      WHERE c.merchant_id = :merchant_id
+      AND c.pic <> :username
+
+      UNION ALL
+
+      SELECT DISTINCT
+        u.id AS user_id,
+        c.pic,
+        t.token
+      FROM merchant_chat_log c
+      JOIN user_info u ON u.username = c.pic
+      JOIN notification_token t ON user_id = u.id AND user_type = '1'
+      WHERE c.merchant_id = :merchant_id
+      AND c.pic <> :username
+      ", [
+        ":merchant_id" => $filter["merchant_id"],
+        ":username" => $filter["username"],
+      ]);
+  
+    return $query->result_array();
+  }
 }
 
 /* End of file VillaModel.php */

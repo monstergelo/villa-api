@@ -218,6 +218,63 @@ class NotificationMessageModel extends MY_Model {
     return $result;
 
   }
+//=================================================================================
+  public function merchant_chat_push($data) {
+    $this->load->model('NotificationTokenModel');
+
+    $apiurl = 'https://fcm.googleapis.com/v1/projects/nuswapada-5eca2/messages:send';   //replace "your-project-id" with...your project ID
+    $access_token = $this->NotificationTokenModel->generate_token();
+    $recipient = $this->NotificationTokenModel->get_merchant_chat_member($data);
+    $result = null;
+
+    foreach ($recipient as $key => $r) {
+      $device_token = $r["token"];
+
+      $headers = [
+        'Authorization: Bearer '. $access_token,
+        'Content-Type: application/json'
+      ];
+      
+      $username = $data["username"];
+      $message_notes = $data["comment"];
+      $message = [
+        'message' => [
+          'token' => $device_token,
+          'notification'  => [
+            'title' => "New message from Vendor Chat",
+            'body'  => "$username: $message_notes",
+          ],
+        ],
+      ];
+
+      $message["message"]["data"] = [
+        "type" => "merchant_chat",
+        "merchant_id" => $data["merchant_id"],
+      ];
+
+      $ch = curl_init();
+      curl_setopt($ch, CURLOPT_URL, $apiurl);
+      curl_setopt($ch, CURLOPT_POST, true);
+      curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+      curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+      curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+      curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($message));
+    ;
+    
+      $result = curl_exec($ch);
+
+      if ($result === FALSE) {
+        //Failed
+        // die('Curl failed: ' . curl_error($ch));
+
+        return true;
+      } 
+      
+      curl_close($ch);
+    }
+    
+    return $result;
+  }
 }
 
 /* End of file VillaModel.php */
