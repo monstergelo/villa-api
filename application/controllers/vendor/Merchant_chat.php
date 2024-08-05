@@ -117,6 +117,8 @@ class Merchant_chat extends MY_Controller {
     }
     $option = [
       "limit"    => isset($custom_option["limit"]) ? $custom_option["limit"] : 20,
+      "order_by" => "date_inserted",
+      "order" => "desc"
     ];
     
     $this->MerchantChatReadLogModel->log_read(

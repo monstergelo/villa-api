@@ -38,9 +38,8 @@ class MerchantChatLogModel extends MY_Model {
     $this->db->select("*");
     $this->db->from($this->tablename);
     $this->db->group_by("merchant_id");
-    $this->db->get();
 
-    $query = $this->db->result_array();
+    $query = $this->db->get()->result_array();
     return $query;
   }
 }
