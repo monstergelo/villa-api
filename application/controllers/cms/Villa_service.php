@@ -135,7 +135,7 @@ class Villa_service extends MY_Controller {
     if(!empty($postData["icon"])) {
       $icon_data = [
         "villa_id" => $postData["parent_id"],
-        "group_service_code" => $postData["group_service_code"],
+        "group_service_code" => $old_service["group_service_code"],
         "position" => "0",
         "title" => "icon",
       ];
