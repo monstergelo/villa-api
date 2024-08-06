@@ -49,7 +49,18 @@ class MY_Model extends CI_Model{
   }
   //=========================================================================================
   public function getAll($filter = [], $option = []) {
-    $query = $this->db->where($filter); 
+    if(!empty($filter["search"])) {
+      $fields = $this->field;
+
+      $this->db->group_start();
+      foreach ($fields as $key => $field) {
+        $this->db->or_like($field, $filter["search"]);
+      }
+      $this->db->group_end();
+      unset($filter["search"]);
+    }
+
+    $this->db->where($filter); 
 
     if(!empty($option["limit"])) {
       $limit = $option["limit"] ?? 0;
@@ -63,7 +74,7 @@ class MY_Model extends CI_Model{
       $this->db->order_by($order_by, $order);
     }
 
-    return $query->get($this->tablename)->result_array();
+    return $this->db->get($this->tablename)->result_array();
   }
   //=========================================================================================
   public function getOne($filter = []) {
