@@ -618,16 +618,18 @@ class MY_Controller extends CI_Controller {
 	{
     $filter = [];
     foreach ($postData as $key => $value) {
-      $filter = is_array($value) 
-        ? $filter + [$key => $value] 
-        : $filter + [$key => [$value]]; 
+      if(!empty($value)) {
+        $filter = is_array($value) 
+          ? $filter + [$key => $value] 
+          : $filter + [$key => [$value]]; 
+      }
     }
     
     $transactionId = $this->model->delete($filter);
 
-    if(empty($transactionId)) {
-      throw new Exception("Delete Failed");
-    }
+    // if(empty($transactionId)) {
+    //   throw new Exception("Delete Failed");
+    // }
 
     // cascade-delete
     if(!empty($this->relation)) {
