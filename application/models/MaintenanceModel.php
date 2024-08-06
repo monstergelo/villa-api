@@ -27,6 +27,16 @@ class MaintenanceModel extends MY_Model {
 
     return $query;
   }
+
+  public function getScheduled() {
+    $this->db->select("*");
+    $this->db->from("schedule_maintenance");
+    $this->db->where("repeat_type IS NOT NULL");
+    $this->db->where("repeat_type <>", "");
+
+    $query = $this->db->get()->result_array();
+    return $query;
+  }
 }
 
 /* End of file VillaModel.php */
