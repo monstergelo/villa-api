@@ -127,8 +127,16 @@ class Villa_service extends MY_Controller {
       $service = $this->ServiceModel->getOne(["code" => $postData["service_code"]]);
       $postData["group_service_code"] = $service["group_code"];
       $postData["name"] = $service["name"];
-    } 
+    }
     
+    if(!empty($postData["content"])) {
+      $group_service = $this->VillaGroupServiceModel->getOne([
+        "parent_id" => $old_service["parent_id"], 
+        "group_service_code" => $old_service["group_service_code"], 
+      ]);
+      $this->VillaGroupServiceModel->update(["content" => $postData["content"]], $group_service["id"]);
+      unset($postData["content"]);
+    }
     if(!empty($postData["status"])) {
       $postData["status"] = '1';
     }
