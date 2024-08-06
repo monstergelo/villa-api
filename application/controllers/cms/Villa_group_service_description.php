@@ -9,7 +9,7 @@ class Villa_group_service_description extends MY_Controller {
     $this->load->model('VillaGroupServiceDescriptionModel');
     $this->load->model('VillaModel');
     $this->load->model('VillaGroupServiceModel');
-    $this->model = $this->VillaServiceDescriptionModel ;
+    $this->model = $this->VillaGroupServiceDescriptionModel;
 
     $this->relation = [
       [
