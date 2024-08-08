@@ -332,6 +332,7 @@ class Transaction_maintenance extends MY_Controller {
     $list = array_map(function($item) {
       $simplified = [
         "id" => $item["id"],
+        "transaction_date" => $item["transaction_date"],
         "transaction_no" => $item["transaction_no"],
         "villa_name" => $item["villa"]["name"]  ?? '',
         "category" => $item["category"],
@@ -409,6 +410,7 @@ class Transaction_maintenance extends MY_Controller {
 
     $detail = [
       "id" => $detail["id"],
+      "transaction_date" => $detail["transaction_date"],
       "transaction_no" => $detail["transaction_no"],
       "category" => $detail["category"],
       "priority" => $this->mapping["priority"][$detail["priority"]] ?? '',
