@@ -158,10 +158,12 @@ class Villa_service extends MY_Controller {
   }
 
   public function _list($postData, $option) {
-    $villa = $this->VillaModel->getOne(["code" => $postData["villa_code"]]);
-    if(!empty($villa)) {
-      $postData["parent_id"] = $villa["id"];
-      unset($postData["villa_code"]);
+    if(!empty($postData["villa_code"])) {
+      $villa = $this->VillaModel->getOne(["code" => $postData["villa_code"]]);
+      if(!empty($villa)) {
+        $postData["parent_id"] = $villa["id"];
+        unset($postData["villa_code"]);
+      }
     }
 
     $list = parent::_list($postData, $option);
