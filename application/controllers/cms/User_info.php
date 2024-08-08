@@ -35,7 +35,16 @@ class User_info extends MY_Controller {
         "email" => null,
         "status" => null,
         "date_inserted" => null,
-      ]
+      ],
+      "detail" => [
+        "acl" => null,
+        "username" => null,
+        "employee_code" => null,
+        "employee_name" => null,
+        "email" => null,
+        "status" => null,
+        "date_inserted" => null,
+      ],
     ];
 	}
 
