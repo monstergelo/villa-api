@@ -33,10 +33,12 @@ class Acl extends MY_Controller {
       "list" => [
         "name" => null,
         "acl_detail" => null,
+        "approval_term" => null,
       ],
       "detail" => [
         "name" => null,
         "acl_detail" => null,
+        "approval_term" => null,
       ],
     ];
 	}
@@ -53,6 +55,11 @@ class Acl extends MY_Controller {
           "status" => $value
         ];
       }
+    }
+
+    if(!empty($postData["status"])) {
+      $postData["approval_term"] = $postData["status"];
+      unset($postData["status"]);
     }
 
     $postData["acl_detail"] = $arr;
@@ -72,6 +79,11 @@ class Acl extends MY_Controller {
           "status" => $value
         ];
       }
+    }
+
+    if(!empty($postData["status"])) {
+      $postData["approval_term"] = $postData["status"];
+      unset($postData["status"]);
     }
 
     $postData["acl_detail"] = $arr;
@@ -104,8 +116,10 @@ class Acl extends MY_Controller {
         }
         $list[$key]["acl_detail"] = $customProp;
       }
-    }
 
+      $list[$key]["status"] = $list[$key]["approval_term"];
+      unset($list[$key]["approval_term"]);
+    }
     return $list;
   }
 //=================================================================
@@ -120,6 +134,8 @@ class Acl extends MY_Controller {
       $detail["acl_detail"] = $customProp;
     }
 
+    $detail["status"] = $detail["approval_term"];
+    unset($detail["approval_term"]);
     return $detail;
   }
 }
