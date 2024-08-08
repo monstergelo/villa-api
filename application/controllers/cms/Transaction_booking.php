@@ -113,7 +113,6 @@ class Transaction_booking extends MY_Controller {
         $postData["transaction_booking_service"][$key]["unit"] = $service["unit"];
         $postData["transaction_booking_service"][$key]["price"] = $service["price"];
 
-        unset($postData["transaction_booking_service"][$key]["service_code"]);
       }
     }
 
@@ -151,7 +150,6 @@ class Transaction_booking extends MY_Controller {
           $postData["transaction_booking_service"][$key]["unit"] = $service["unit"];
           $postData["transaction_booking_service"][$key]["price"] = $service["price"];
 
-          unset($postData["transaction_booking_service"][$key]["service_code"]);
         }
         
       }
