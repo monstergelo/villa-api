@@ -105,15 +105,15 @@ class Transaction_booking extends MY_Controller {
 
     if(!empty($postData["transaction_booking_service"])) {
       foreach ($postData["transaction_booking_service"] as $key => $value) {
-        $service_id = $postData["transaction_booking_service"][$key]["villa_service_id"];
-        $service = $this->VillaServiceModel->getOne(["id" => $service_id]);
+        $service_code = $postData["transaction_booking_service"][$key]["service_code"];
+        $service = $this->VillaServiceModel->getOne(["parent_id" => $villa["id"], "service_code" => $service_code]);
 
         $postData["transaction_booking_service"][$key]["service_code"] = $service["service_code"];
         $postData["transaction_booking_service"][$key]["service_name"] = $service["name"];
         $postData["transaction_booking_service"][$key]["unit"] = $service["unit"];
         $postData["transaction_booking_service"][$key]["price"] = $service["price"];
 
-        unset($postData["transaction_booking_service"][$key]["villa_service_id"]);
+        unset($postData["transaction_booking_service"][$key]["service_code"]);
       }
     }
 
@@ -124,6 +124,8 @@ class Transaction_booking extends MY_Controller {
     if(empty($postData["id"])) {
       throw new Exception("Id not found");
     }
+    $oldData = $this->model->getOne(["id" => $postData["id"]]);
+    $villa = $this->VillaModel->getOne(["code" => $oldData["villa_code"]]);
 
     if(isset($postData["villa_code"])) {
       $villa = $this->VillaModel->getOne(["code" => $postData["villa_code"]]);
@@ -140,16 +142,16 @@ class Transaction_booking extends MY_Controller {
     
     if(!empty($postData["transaction_booking_service"])) {
       foreach ($postData["transaction_booking_service"] as $key => $value) {
-        $service_id = $postData["transaction_booking_service"][$key]["villa_service_id"] ?? '';
-        if(!empty($service_id)) {
-          $service = $this->VillaServiceModel->getOne(["id" => $service_id]);
+        $service_code = $postData["transaction_booking_service"][$key]["service_code"] ?? '';
+        if(!empty($service_code)) {
+          $service = $this->VillaServiceModel->getOne(["parent_id" => $villa["id"], "service_code" => $service_code]);
 
           $postData["transaction_booking_service"][$key]["service_code"] = $service["service_code"];
           $postData["transaction_booking_service"][$key]["service_name"] = $service["name"];
           $postData["transaction_booking_service"][$key]["unit"] = $service["unit"];
           $postData["transaction_booking_service"][$key]["price"] = $service["price"];
 
-          unset($postData["transaction_booking_service"][$key]["villa_service_id"]);
+          unset($postData["transaction_booking_service"][$key]["service_code"]);
         }
         
       }
