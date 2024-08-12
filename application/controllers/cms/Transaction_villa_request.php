@@ -85,6 +85,15 @@ class Transaction_villa_request extends MY_Controller {
 
   public function _list($postData = [], $option = []) {
     $model_field = array_to_associative($this->model->field);
+
+		if(!empty($postData["villa_code"])) {
+			$postData["v.code"] = $postData["villa_code"];
+			unset($postData["villa_code"]);
+		}
+		if(!empty($postData["villa_id"])) {
+			$postData["v.id"] = $postData["villa_id"];
+			unset($postData["villa_id"]);
+		}
     $filter = $postData ?? [];
     $filter = filter_null($filter);
     $list = $this->TransactionVillaRequestModel->getList($postData, $option);

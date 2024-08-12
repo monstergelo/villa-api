@@ -22,6 +22,7 @@ class TransactionVillaRequestModel extends MY_Model {
     $this->db->select('COUNT(r.status) AS request_count');
     $this->db->from('transaction_villa_request r');
     $this->db->join('transaction_villa t', 't.id = r.transaction_id', 'left');
+    $this->db->join('villa v', 't.villa_code = v.code', 'left');
 
     $this->db->where($filter ?? []); 
     $this->db->group_by('t.id'); 
