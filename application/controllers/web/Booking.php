@@ -154,6 +154,7 @@ class Booking extends MY_Controller {
 						AND strtotime($post_value["service_date"]) == strtotime($db_value["service_date"])
 					) {
             $postData["transaction_booking_service"][$key2]["id"] = $db_value["id"];
+            $postData["transaction_booking_service"][$key2]["qty"] = $db_value["qty"] + $post_value["qty"];
           }
         }
       }
