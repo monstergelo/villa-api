@@ -45,6 +45,7 @@ class Merchant_product_category extends MY_Controller {
 				];
 			} else {
 				$nested[$value["category"]] = [
+					"type" => $value["type"],
 					"category" => $value["category"],
 					"data" =>	[
 						[
@@ -108,6 +109,7 @@ class Merchant_product_category extends MY_Controller {
     //insert
     foreach ($insert_data as $key => $value) {
       $value["category"] = $postData["category"];
+      $value["type"] = $postData["type"];
 			$value["code"] = $this->_generate_code("PC", "code");
       $result["insert_id"][] = $this->model->insert($value);
     }
