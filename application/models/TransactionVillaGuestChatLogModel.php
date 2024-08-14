@@ -33,7 +33,14 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
     $filter = [
       "t.villa_code" => $villa_code
     ]; $filter = filter_null($filter);
-    $this->db->where($filter);
+
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
 	
     $this->db->group_by(["t.villa_code"]);
     $this->db->order_by("t.check_in", "DESC");

@@ -363,17 +363,33 @@ class Chat_log extends MY_Controller {
   }
 //===================================================================================================
   public function _list_guest_chat($postData) {
-    // $bearer = $this->input->get_request_header('Authorization');
-    // $token  = str_replace('Bearer ', '', $bearer);
-    // $employee = $this->ApiToken->get_employee_info($token); 
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+
     if(!empty($postData["transaction_id"])) {
       $transaction = $this->TransactionVillaModel->getOne(["id" => $postData["transaction_id"]]);
       $postData["villa_code"] = $transaction["villa_code"];
       unset($postData["transaction_id"]);
-    } else if(empty($postData["villa_code"])) {
-      $postData["villa_code"] = "";
-    }
-    $chat_group = $this->TransactionVillaGuestChatLogModel->get_chat_group($postData["villa_code"]);
+    } else if (strtolower($employee["department"]) != 'customer_service') {
+			$my_task = $this->TransactionMaintenanceModel->getAll([
+				"receiver_employee_code" => $employee["employee_code"],
+				"check_out >" => date("Y-m-d") 
+			]);
+
+			$villa_list = [];
+			foreach ($my_task as $key => $value) {
+				$villa_list[$value["villa_code"]] = true;
+			}
+			$villa_list = array_keys($villa_list);
+			$postData["villa_code"] = $villa_list;
+		}
+		
+		if(isset($villa_list) AND empty($villa_list)) {
+			$chat_group = [];
+		} else {
+			$chat_group = $this->TransactionVillaGuestChatLogModel->get_chat_group(coalesce($postData["villa_code"]));
+		}
 
     foreach ($chat_group as $key => $value) {
       $last_read = $this->ChatReadLogModel->getOne([
