@@ -182,6 +182,12 @@ class Booking extends MY_Controller {
         ];
       }, $postData["transaction_booking_service"])
     ];
+		$deleteData = array_filter($dbdata["transaction_booking_service"], function($item) {
+			return !empty($item["id"]) AND $item["qty"] <= 0;
+		});
+		$dbdata["transaction_booking_service"] = array_filter($dbdata["transaction_booking_service"], function($item) {
+			return $item["qty"] >= 0;
+		});
 
     $result;
     if(!empty($cart)) {
@@ -195,6 +201,12 @@ class Booking extends MY_Controller {
       $result = parent::_create($additionalData + $dbdata);
     }
     
+		if(!empty($deleteData)) {
+			foreach ($deleteData as $key => $value) {
+				$this->_remove_from_cart($value);
+			}
+		}
+
     return $result;
   }
 
