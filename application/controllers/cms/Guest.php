@@ -136,18 +136,25 @@ class Guest extends MY_Controller {
               continue;
             }
 
+						if(
+							strtotime($value[0]) > strtotime($value[5])
+							OR strtotime($value[5]) > strtotime($value[6])
+						) {
+							continue;
+						}
+
             //insert data
             $data = [
               'transaction_date' 	=> coalesce($value[0]),
-              'guest_phone_number' 	=> coalesce($value[1]),
-              'villa_code' 	=> coalesce($villa["code"]),
-              'villa_name' 	=> coalesce($villa["name"]),
+              'guest_phone_number'=> coalesce($value[1]),
+              'villa_code' 				=> coalesce($villa["code"]),
+              'villa_name' 				=> coalesce($villa["name"]),
               'guest_email' 			=> coalesce($value[3]),
               'guest_name' 				=> coalesce($value[4]),
               'check_in' 					=> coalesce($value[5]),
               'check_out' 			  => coalesce($value[6]),
               'is_void' 					=> coalesce($value[7]),
-              'total_cost' 					=> coalesce($value[8]),
+              'total_cost' 				=> coalesce($value[8]),
               'pic' 							=> $pic
             ];
 
