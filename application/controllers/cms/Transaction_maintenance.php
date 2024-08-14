@@ -186,6 +186,7 @@ class Transaction_maintenance extends MY_Controller {
     $employee = $this->ApiToken->get_employee_info($token);
 
     $postData["transaction_no"] = $code;
+		$postData["transaction_date"] = date('Y-m-d h:i:s');
     $postData["provider_employee_code"] = $employee["employee_code"];
 
     $postData["log_data"] = [
