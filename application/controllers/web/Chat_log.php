@@ -360,7 +360,7 @@ class Chat_log extends MY_Controller {
       $transaction = $this->TransactionVillaModel->getOne(["id" => $postData["transaction_id"]]);
       $postData["villa_code"] = $transaction["villa_code"];
       unset($postData["transaction_id"]);
-    } else if (strtolower($employee["department"]) != 'customer_service') {
+    } else if (strtolower($employee["department"]) != 'customer_service' AND strtolower($employee["department"]) != 'superadmin') {
 			$my_task = $this->TransactionMaintenanceModel->getAll([
 				"receiver_employee_code" => $employee["employee_code"],
 				"check_out >" => date("Y-m-d") 

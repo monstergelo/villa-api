@@ -130,6 +130,7 @@ class Guest extends MY_Controller {
 
           array_shift($rowData); //remove header
 
+					$data = [];
           foreach ($rowData as $key => $value) {
             $villa = $this->VillaModel->getOne(["code" => $value[2]]);
             if(empty($villa)) {
@@ -140,11 +141,12 @@ class Guest extends MY_Controller {
 							strtotime($value[0]) > strtotime($value[5])
 							OR strtotime($value[5]) > strtotime($value[6])
 						) {
-							continue;
+							$row_index = $key + 1;
+							throw new Exception("There is an invalid data inputed on column 'check-in' at row $row_index");
 						}
 
             //insert data
-            $data = [
+            $data[] = [
               'transaction_date' 	=> coalesce($value[0]),
               'guest_phone_number'=> coalesce($value[1]),
               'villa_code' 				=> coalesce($villa["code"]),
@@ -157,10 +159,13 @@ class Guest extends MY_Controller {
               'total_cost' 				=> coalesce($value[8]),
               'pic' 							=> $pic
             ];
-
-
-            $transactionId = $this->GuestModel->insert($data);
           }
+
+					if(!empty($data)) {
+						foreach ($data as $key => $value) {
+							$transactionId = $this->GuestModel->insert($value);
+						}
+					}
 
           // $this->GuestModel->insert_missing_room([$pic]);
 
@@ -184,7 +189,7 @@ class Guest extends MY_Controller {
 				log_message('error', $e->getMessage());
 				return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
 					"status" => 0,
-					"message" => "AN ERROR HAS OCCURRED IN THE SYSTEM"
+					"message" => $e->getMessage()
 				)));
 			}
 		} else {
