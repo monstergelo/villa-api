@@ -165,6 +165,7 @@ class Transaction_booking extends MY_Controller {
       $item["guest_phone_number"] = $item["transaction_villa"]["guest_phone_number"] ?? "";
       $item["check_in"] = $item["transaction_villa"]["check_in"] ?? "";
       $item["check_out"] = $item["transaction_villa"]["check_out"] ?? "";
+      $item["transaction_date"] = local_time($item["transaction_date"]);
       unset($item["transaction_villa"]);
       
       return $item;
