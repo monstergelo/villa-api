@@ -119,7 +119,7 @@ public function createOrder() {
     "status" => "0",
     "is_paid" => "0",
     "notes" => "",
-    
+    'pic' => $this->get_username(),
   ];
 
   $insert_id = $this->TransactionMerchantOrderModel->insert($pushData);
