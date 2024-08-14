@@ -311,6 +311,7 @@ class Booking extends MY_Controller {
     $list = parent::_list($postData, $option);
 
     foreach ($list as $i => $booking) {
+			$total = 0;
       foreach ($booking["transaction_booking_service"] as $j => $value) {
         $villa = $this->VillaModel->getOne(["code" => $booking["villa_code"]]);
         $villa_service = $this->VillaServiceModel->getOne([
@@ -319,9 +320,10 @@ class Booking extends MY_Controller {
         ]);
   
         $list[$i]["transaction_booking_service"][$j]["villa_service"] = $villa_service;
+				$total += $list[$i]["transaction_booking_service"][$j]["price"] * $list[$i]["transaction_booking_service"][$j]["qty"];
       }
+			$list[$i]["estimated_total_price"] = $total;
     }
-
     return $list;
   }
 
@@ -341,9 +343,8 @@ class Booking extends MY_Controller {
     $filter = [
       "guest_email" => $guest["guest_email"],
       "villa_code" => $guest["villa_code"],
-      "room_no" => $guest["room_no"],
-      "transaction_date > " => $guest["check_in"],
-      "transaction_date < " => $guest["check_out"],
+      // "transaction_date > " => $guest["check_in"],
+      // "transaction_date < " => $guest["check_out"],
     ];
 
     $this->FunctionWrapper(array($this, "_list"), [
