@@ -145,11 +145,14 @@ class Booking extends MY_Controller {
     $acl = $this->ApiToken->authenticate($token, "web"); 
     $guest = $this->TransactionVillaModel->getOne(["id" => $acl->username]);
     $cart = $this->_get_cart();
-    
+
     if(!empty($cart["transaction_booking_service"])) {
       foreach ($cart["transaction_booking_service"] as $key1 => $db_value) {
         foreach ($postData["transaction_booking_service"] as $key2 => $post_value) {
-          if($post_value["service_code"] == $db_value["service_code"] AND $post_value["service_date"] == $db_value["service_date"]) {
+          if(
+						$post_value["service_code"] == $db_value["service_code"] 
+						AND strtotime($post_value["service_date"]) == strtotime($db_value["service_date"])
+					) {
             $postData["transaction_booking_service"][$key2]["id"] = $db_value["id"];
           }
         }
