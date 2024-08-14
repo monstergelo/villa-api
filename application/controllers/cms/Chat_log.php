@@ -270,9 +270,10 @@ class Chat_log extends MY_Controller {
     $this->_sse($postData);
   }
 //===================================================================================================
-  public function _list_group_chat() {
-    $bearer = $this->input->get_request_header('Authorization');
-    $token  = str_replace('Bearer ', '', $bearer);
+  public function _list_group_chat($postData) {
+    // $bearer = $this->input->get_request_header('Authorization');
+    // $token  = str_replace('Bearer ', '', $bearer);
+		$token = $postData["token"];
     $employee = $this->ApiToken->get_employee_info($token);
     $role = $this->AclModel->getOne(["id" => $employee["acl_id"]]);
     $role_name = strtolower(coalesce($role["name"]));
@@ -344,7 +345,7 @@ class Chat_log extends MY_Controller {
 
     $i = 0;
     while(true) {
-      $data = $this->_list_group_chat();
+      $data = $this->_list_group_chat($postData);
 
       echo "id: " . $i . PHP_EOL;
       echo "data: " . json_encode($data) . PHP_EOL;
@@ -363,8 +364,7 @@ class Chat_log extends MY_Controller {
   }
 //===================================================================================================
   public function _list_guest_chat($postData) {
-    $bearer = $this->input->get_request_header('Authorization');
-    $token  = str_replace('Bearer ', '', $bearer);
+    $token  = $postData["token"];
     $employee = $this->ApiToken->get_employee_info($token);
 
     if(!empty($postData["transaction_id"])) {
@@ -583,6 +583,7 @@ class Chat_log extends MY_Controller {
   public function _create_guest_chat($postData) {
     $bearer = $this->input->get_request_header('Authorization');
     $token  = str_replace('Bearer ', '', $bearer);
+		
     $employee = $this->ApiToken->get_employee_info($token);
 
     $this->NotificationMessageModel->guest_chat_push([
