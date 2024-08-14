@@ -269,6 +269,9 @@ class Booking extends MY_Controller {
 
       $cart["transaction_booking_service"][$index]["villa_service"] = $villa_service;
     }
+
+		$cart["status_paid"] = $cart["status"] >= 3 ? 'paid' : 'unpaid';
+		$cart["transaction_date"] = local_time($cart["transaction_date"]);
     
     return $cart;
   }
@@ -324,6 +327,8 @@ class Booking extends MY_Controller {
 				$total += $list[$i]["transaction_booking_service"][$j]["price"] * $list[$i]["transaction_booking_service"][$j]["qty"];
       }
 			$list[$i]["estimated_total_price"] = $total;
+			$list[$i]["status_paid"] = $list[$i]["status"] >= 3 ? 'paid' : 'unpaid';
+			$list[$i]["transaction_date"] = local_time($list[$i]["transaction_date"]);
     }
     return $list;
   }

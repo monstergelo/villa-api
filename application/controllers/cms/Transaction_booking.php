@@ -162,6 +162,7 @@ class Transaction_booking extends MY_Controller {
     $list = parent::_list($postData, $option);
     $list = array_map(function($item) {
       $item["status_string"] = $this->mapping["status"][$item["status"]];
+			$item["status_paid"] = $item["status"] >= 3 ? 'paid' : 'unpaid';
       $item["guest_phone_number"] = $item["transaction_villa"]["guest_phone_number"] ?? "";
       $item["check_in"] = $item["transaction_villa"]["check_in"] ?? "";
       $item["check_out"] = $item["transaction_villa"]["check_out"] ?? "";
@@ -177,8 +178,10 @@ class Transaction_booking extends MY_Controller {
   public function _detail($postData) {
     $detail = parent::_detail($postData);
     $detail["status_string"] = $this->mapping["status"][$detail["status"]];
+    $detail["status_paid"] = $detail["status"] >= 3 ? 'paid' : 'unpaid';
     $detail["check_in"] = $detail["transaction_villa"]["check_in"] ?? '';
     $detail["check_out"] = $detail["transaction_villa"]["check_out"] ?? '';
+		$detail["transaction_date"] = local_time($detail["transaction_date"]);
     unset($detail["transaction_villa"]);
 
     $detail["villa_id"] = $detail["villa"]["id"] ?? '';
