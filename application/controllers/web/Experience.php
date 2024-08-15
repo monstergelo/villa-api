@@ -203,7 +203,7 @@ class Experience extends MY_Controller {
           "id" => $item["id"],
           "parent_id" => $item["parent_id"],
           "name" => $item["service"][0]["name"],
-          "service_code" => $item["service"][0]["service_code"],
+          "service_code" => $item["service"][0]["group_service_code"],
           "title" => $has_description ? $item["group_service_description"][0]["title"] : null,
           "description" => $item["content"] ?? null,
           "first_image" => $has_image ? $item["group_service_image"][0]["dir_image"] : '',
@@ -268,6 +268,15 @@ class Experience extends MY_Controller {
       "order" => $order,
       "order_by" => $order_by,
     ];
+
+		$token = $this->get_user();
+
+    if(!empty($token)) {
+      $guest = $this->TransactionVillaModel->getOne(["id" => $token["id"]]);
+			$villa = $this->VillaModel->getOne(["code" => $guest["villa_code"]]);
+			$postData["parent_id"] = $villa["id"];
+		}
+
     $list = $this->VillaServiceModel->getAll($postData, $option);
     $data = array_map(function($item) {
 
