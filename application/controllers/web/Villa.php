@@ -207,6 +207,8 @@ class Villa extends MY_Controller {
         "district" => null,
         "geolocation_name" => null,
         "geolocation" => null,
+				"num_bedrooms" => null,
+        "num_bathrooms" => null,
         "price" => null,
         "status" => null,
         "ref_ota_id" => null,
@@ -257,7 +259,7 @@ class Villa extends MY_Controller {
         "name" => $item["name"],
         "available" => $available[0]["available"]
       ];
-    }, $list);
+    }, $list);;
 
     return $data;
   }
@@ -416,6 +418,14 @@ class Villa extends MY_Controller {
       "recommended" => $recommended
     ];
 
+		$data["specification"][] = [
+			"parameter" => "bathroom",
+			"description" => $item["num_bathrooms"],
+		];
+		$data["specification"][] = [
+			"parameter" => "bedroom",
+			"description" => $item["num_bedrooms"],
+		];
     return $data;
   }
 //=========================================================================================================
