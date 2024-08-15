@@ -132,11 +132,12 @@ class Group_service extends MY_Controller {
 			$group_service_id = $this->GroupServiceModel->insert($group_service_data);
 		} else {
 			$group_service_data = [
-				"name" => $postData["name"],
-				"content" => $postData["content"],
-				"dir_thumbnail" => $postData["dir_thumbnail"],
-				"status" => $postData["status"]
+				"name" => coalesce($postData["name"]),
+				"content" => coalesce($postData["content"]),
+				"dir_thumbnail" => coalesce($postData["dir_thumbnail"]),
+				"status" => coalesce($postData["status"])
 			];
+			$group_service_data = filter_null($group_service_data);
 			$this->GroupServiceModel->update($group_service_data, $postData["id"]);
 			$group_service_id = $postData["id"];
 		}
