@@ -18,7 +18,7 @@ class Experience extends MY_Controller {
     $this->load->model('VillaGroupServiceDescriptionModel');
     $this->load->model('VillaGroupServiceImageModel');
     $this->load->model('VillaModel');
-    $this->model = $this->GroupServiceModel ;
+    $this->model = $this->VillaGroupServiceModel ;
 
     $this->relation = [
       [
@@ -26,26 +26,36 @@ class Experience extends MY_Controller {
         "model" => $this->ServiceModel,
         "type"  => "many",
         "from"  => "group_code",
-        "to"    => "code",
+        "to"    => "group_service_code",
         "relation" => [],
         "cascade_delete" => false,
       ],
-      [
-        "name"  => "group_service_description",
-        "model" => $this->GroupServiceDescriptionModel,
-        "type"  => "many",
-        "from"  => "group_service_id",
-        "to"    => "id",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
-        "name"  => "group_service_image",
-        "model" => $this->GroupServiceImageModel,
-        "type"  => "many",
-        "from"  => "group_service_id",
-        "to"    => "id",
-        "relation" => [],
+			[
+        "name"  => "group_service",
+        "model" => $this->GroupServiceModel,
+        "type"  => "single",
+        "from"  => "code",
+        "to"    => "group_service_code",
+        "relation" => [
+					[
+						"name"  => "group_service_description",
+						"model" => $this->GroupServiceDescriptionModel,
+						"type"  => "many",
+						"from"  => "group_service_id",
+						"to"    => "id",
+						"relation" => [],
+						"cascade_delete" => false,
+					],
+					[
+						"name"  => "group_service_image",
+						"model" => $this->GroupServiceImageModel,
+						"type"  => "many",
+						"from"  => "group_service_id",
+						"to"    => "id",
+						"relation" => [],
+						"cascade_delete" => false,
+					],
+				],
         "cascade_delete" => false,
       ],
     ];
@@ -58,20 +68,17 @@ class Experience extends MY_Controller {
       "list" => [
         "id" => null,
         "parent_id" => null,
-        "code" => null,
+        "group_service_code" => null,
         "service" => null,
         "content" => null,
-        "group_service_description" => null,
-        "group_service_image" => null,
+        "group_service" => null,
       ],
       "detail" => [
-        "code" => null,
-        "group_service_description" => null,
+        "group_service_code" => null,
         "content" => null,
         "status" => null,
         "service" => null,
-        "group_service_description" => null,
-        "group_service_image" => null
+        "group_service" => null,
       ]
     ];
 	}
@@ -148,18 +155,20 @@ class Experience extends MY_Controller {
         "service_code" => $detail["service"][0]["service_code"],
         "title" => $has_description ? $detail["group_service_description"][0]["title"] : null,
         "description" => $detail["content"] ?? null,
+        "price" => $detail["service"][0]["price"] ?? null,
+        "unit" => $detail["service"][0]["unit"] ?? null,
         "first_image" => $has_image ? $detail["group_service_image"][0]["dir_image"] : '',
       ];
   
       return $data;
     } else { //----------------------------------------------------------------------------
       $detail = parent::_detail($postData);
-      $detail["service"][0]["service_description"] = $detail["group_service_description"];
-      $detail["service"][0]["service_image"] = $detail["group_service_image"];
+      $detail["service"][0]["service_description"] = $detail["group_service"]["group_service_description"];
+      $detail["service"][0]["service_image"] = $detail["group_service"]["group_service_image"];
 
       return [
         "parent_id" => 1,
-        "service_code" => $detail["code"],
+        "service_code" => $detail["group_service_code"],
         "price" => 3500000,
         "unit" => "trip",
         "content" =>  $detail["content"],
@@ -198,6 +207,7 @@ class Experience extends MY_Controller {
       $data = array_map(function($item) {
         $has_description = !empty($item["group_service_description"]);
         $has_image = !empty($item["group_service_image"]);
+        $villa = $this->GroupServiceModel->getVilla($item["group_service_code"]);
   
         return [
           "id" => $item["id"],
@@ -207,6 +217,7 @@ class Experience extends MY_Controller {
           "title" => $has_description ? $item["group_service_description"][0]["title"] : null,
           "description" => $item["content"] ?? null,
           "first_image" => $has_image ? $item["group_service_image"][0]["dir_image"] : '',
+          "villa" => $villa,
         ];
       }, $list);
   
@@ -215,17 +226,17 @@ class Experience extends MY_Controller {
       $list = parent::_list($postData, $option);
 
       $data = array_map(function($item) {
-        $has_description = !empty($item["group_service_description"]);
-        $has_image = !empty($item["group_service_image"]);
-        $villa = $this->model->getVilla($item["code"]);
+        $has_description = !empty($item["group_service"]["group_service_description"]);
+        $has_image = !empty($item["group_service"]["group_service_image"]);
+        $villa = $this->GroupServiceModel->getVilla($item["group_service_code"]);
   
         return [
           "id" => $item["id"],
           "parent_id" => $item["parent_id"],
-          "name" => $item["service"][0]["name"],
-          "title" => $has_description ? $item["group_service_description"][0]["title"] : null,
+          "name" => coalesce($item["service"][0]["name"]),
+          "title" => $has_description ? $item["group_service"]["group_service_description"][0]["title"] : null,
           "description" => $item["content"] ?? null,
-          "first_image" => $has_image ? $item["group_service_image"][0]["dir_image"] : '',
+          "first_image" => $has_image ? $item["group_service"]["group_service_image"][0]["dir_image"] : '',
           "villa" => $villa,
         ];
       }, $list);
