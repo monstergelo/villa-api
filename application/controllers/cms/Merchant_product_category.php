@@ -82,7 +82,9 @@ class Merchant_product_category extends MY_Controller {
 	}
 //===============================================================================================
 	public function _submit($postData) {
-		if($postData["category"]) {
+		if(!empty($postData["old_category"])) {
+			$oldData = $this->model->getAll(["category" => $postData["old_category"]]);
+		} else if (!empty($postData["category"])) {
 			$oldData = $this->model->getAll(["category" => $postData["category"]]);
 		} else {
 			$oldData = [];
@@ -117,6 +119,7 @@ class Merchant_product_category extends MY_Controller {
     //update
     foreach ($update_data as $key => $value) {
       $value["category"] = $postData["category"];
+      $value["type"] = $postData["type"];
       $data = filter_null($value);
       $update_id = $this->model->update($data, $data["id"]);
       $result["update_id"][] = $data["id"];
