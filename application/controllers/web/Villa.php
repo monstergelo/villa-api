@@ -420,11 +420,11 @@ class Villa extends MY_Controller {
 
 		$data["specification"][] = [
 			"parameter" => "bathroom",
-			"description" => $item["num_bathrooms"],
+			"value" => $item["num_bathrooms"],
 		];
 		$data["specification"][] = [
 			"parameter" => "bedroom",
-			"description" => $item["num_bedrooms"],
+			"value" => $item["num_bedrooms"],
 		];
     return $data;
   }
