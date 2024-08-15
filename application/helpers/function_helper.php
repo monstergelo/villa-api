@@ -263,4 +263,20 @@
         return array_keys($arr) === range(0, count($arr) - 1);
     }
   }
+
+	if ( ! function_exists('reArrayFiles')) {
+		function reArrayFiles(&$file_post, $file_key = "dir_file") {
+			$file_ary = array();
+			$file_count = count($file_post['name']);
+			$file_keys = array_keys($file_post);
+	
+			for ($i=0; $i<$file_count; $i++) {
+					foreach ($file_keys as $key) {
+							$file_ary[$i][$key] = $file_post[$key][$i][$file_key];
+					}
+			}
+	
+			return $file_ary;
+		}
+	}
 ?>

@@ -61,13 +61,171 @@ class Group_service extends MY_Controller {
       ]
     ];
 	}
-
+//================================================================================================
   public function _create($postData) {
     $code = $this->_generate_code("s", "code");
     $postData["code"] = $code;
 
     return parent::_create($postData);
   }
+//================================================================================================
+	public function _submit_submodule($new_data, $old_data, $model, $append_data) {
+    $insert_data = array_filter($new_data, function($item) {
+      return empty($item["id"]);
+    });
+    $update_data = array_filter($new_data, function($item) {
+      return !empty($item["id"]);
+    });
+    $newIds = array_map(function($item) {
+      return $item["id"];
+    }, $update_data);
+    $delete_data = array_filter($old_data, function($item) use($newIds) {
+      return !in_array($item["id"], $newIds);
+    });
+
+    $result = [
+      "insert_id" => [],
+      "update_id" => [],
+      "delete_id" => [],
+    ];
+    //insert
+		if(!empty($append_data["code"])) {
+			$code_head = $append_data["code"][0];
+			$code_column = $append_data["code"][1];
+			unset($append_data["code"]);
+		}
+    foreach ($insert_data as $key => $value) {
+			if(isset($code_head)) {
+				$append_data[$code_column] = $this->_generate_code($code_head, $code_column);
+			}
+      $value = $value + $append_data;
+      $result["insert_id"][] = $model->insert($value);
+    }
+
+    //update
+    foreach ($update_data as $key => $value) {
+			unset($append_data["code"]);
+      $value = $value + $append_data;
+      $data = filter_null($value);
+      $update_id = $model->update($data, $data["id"]);
+      $result["update_id"][] = $data["id"];
+    }
+    
+    //delete
+    foreach ($delete_data as $key => $value) {
+      $delete_id = $model->delete(["id" => $value["id"]]);
+      $result["delete_id"][] = $value["id"];
+    }
+
+    return $result; 
+	}
+	public function _submit($postData) {
+		//-insert/update group_service-----------------
+		if(empty($postData["id"])) {
+			$group_service_data = [
+				"code" => $this->_generate_code("s", "code"),
+				"name" => $postData["name"],
+				"content" => $postData["content"],
+				"dir_thumbnail" => $postData["dir_thumbnail"],
+				"status" => $postData["status"]
+			];
+			$group_service_id = $this->GroupServiceModel->insert($group_service_data);
+		} else {
+			$group_service_data = [
+				"name" => $postData["name"],
+				"content" => $postData["content"],
+				"dir_thumbnail" => $postData["dir_thumbnail"],
+				"status" => $postData["status"]
+			];
+			$this->GroupServiceModel->update($group_service_data, $postData["id"]);
+			$group_service_id = $postData["id"];
+		}
+		$group_service = $this->GroupServiceModel->getOne(["id" => $group_service_id]);
+		$result = ["id" => $group_service_id];
+
+		//-insert/update service----------------------
+		if(!empty($postData["service"])) {
+			$oldData = $this->ServiceModel->getAll(["group_code" => $group_service["code"]]);
+			$appendData = [
+				"group_code" => $group_service["code"],
+				"code" => ["ss", "code"]
+			];
+			$this->model = $this->ServiceModel;
+			$result["service"] = $this->_submit_submodule($postData["service"], $oldData, $this->ServiceModel, $appendData);
+			$this->model = $this->GroupServiceModel;
+		}
+
+		//-insert/update group_service_description----
+		if(!empty($postData["group_service_description"])) {
+			$oldData = $this->GroupServiceDescriptionModel->getAll(["group_service_id" => $group_service["id"]]);
+			$appendData = [
+				"group_service_id" => $group_service["id"]
+			];
+			$result["group_service_description"] = $this->_submit_submodule(
+				$postData["group_service_description"], 
+				$oldData, 
+				$this->GroupServiceDescriptionModel, 
+				$appendData
+			);
+		}
+
+		//-insert/update group_service_image-----------
+		if(!empty($postData["group_service_image"])) {
+			$oldData = $this->GroupServiceImageModel->getAll(["group_service_id" => $group_service["id"]]);
+			$appendData = [
+				"group_service_id" => $group_service["id"]
+			];
+			$result["group_service_image"] = $this->_submit_submodule(
+				$postData["group_service_image"], 
+				$oldData, 
+				$this->GroupServiceImageModel, 
+				$appendData
+			);
+		}
+
+		return [
+			"data" => $result,
+			"additional" => [
+				"message" => "success"
+			]
+		];
+  }
+	public function submit() {
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+
+		$system_files = $_FILES;
+		$folder_name = "group_service";
+		$upload = [];
+		foreach ($system_files as $filename => $value) {
+			if(is_array($value["name"])) {
+				$arr_files = reArrayFiles($value, "dir_image");
+
+				foreach ($arr_files as $i => $image_file) {
+					$_FILES[$filename] = $image_file;
+					$uploaded = $this->uploadimage($folder_name , $filename);
+					if(!isset($uploaded["err"]) OR $uploaded["status"] == 0) {
+						throw new Exception("upload failed");
+					}
+
+					$postData[$filename][$i]["dir_image"] = "upload/".$folder_name."/".$uploaded["err"]["file_name"];
+				}
+			} else {
+				$_FILES[$filename] = $value;
+				$uploaded = $this->uploadimage($folder_name, $filename);
+				if(!isset($uploaded["err"]) OR $uploaded["status"] == 0) {
+					throw new Exception("upload failed");
+				}
+
+				$postData[$filename] = "upload/".$folder_name."/".$uploaded["err"]["file_name"];
+			}
+		}
+    
+    $result = $this->FunctionWrapper(array($this, "_submit"), [
+      "postData" => $postData
+    ]);
+
+    return $result;
+	}
 }
 
 //======================================================================
