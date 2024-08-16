@@ -150,7 +150,11 @@ class Villa_service extends MY_Controller {
       $old_icon = $this->VillaGroupServiceImageModel->getOne($icon_data);
       $icon_data["dir_image"] = $postData["icon"];
       unset($postData["icon"]);
-      $this->VillaGroupServiceImageModel->update($icon_data, $old_icon["id"]);
+			if(empty($old_icon["id"])) {
+				$this->VillaGroupServiceImageModel->insert($icon_data);
+			} else {
+				$this->VillaGroupServiceImageModel->update($icon_data, $old_icon["id"]);
+			}
     }
     $transaction = parent::_update($postData);
 
