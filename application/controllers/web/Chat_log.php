@@ -574,13 +574,13 @@ class Chat_log extends MY_Controller {
     $token  = str_replace('Bearer ', '', $bearer);
     $employee = $this->ApiToken->get_employee_info($token);
 
-    $this->NotificationMessageModel->guest_chat_push([
-      "username" => $employee["username"],
-      "user_id" => $employee["employee_id"],
-      "user_type" => 1,
-      "comment" => !empty($postData["comment"]) ? $postData["comment"] : 'image sent',
-      "transaction_id" => $postData["transaction_id"],
-    ]);
+    // $this->NotificationMessageModel->guest_chat_push([
+    //   "username" => $employee["username"],
+    //   "user_id" => $employee["employee_id"],
+    //   "user_type" => 1,
+    //   "comment" => !empty($postData["comment"]) ? $postData["comment"] : 'image sent',
+    //   "transaction_id" => $postData["transaction_id"],
+    // ]);
 
     $chat = [
       "transaction_id" => $postData["transaction_id"],
