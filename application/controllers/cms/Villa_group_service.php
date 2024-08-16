@@ -100,7 +100,7 @@ class Villa_group_service extends MY_Controller {
 
     $insert_id = parent::_create($postData);
     $insert_id = !empty($insert_id["data"]) ? $insert_id["data"] : $insert_id;
-    $item = parent::_detail(["id" => $insert_id]);
+    $item = $this->VillaGroupServiceModel->getOne(["id" => $insert_id]);
 
     //insert content
     $template = $this->GroupServiceModel->getOne(["code" => $item["group_service_code"]]);
