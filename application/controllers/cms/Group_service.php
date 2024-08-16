@@ -210,7 +210,7 @@ class Group_service extends MY_Controller {
 
 					$postData[$filename][$i]["dir_image"] = "upload/".$folder_name."/".$uploaded["err"]["file_name"];
 				}
-			} else {
+			} else if(!empty($value["name"])){
 				$_FILES[$filename] = $value;
 				$uploaded = $this->uploadimage($folder_name, $filename);
 				if(!isset($uploaded["err"]) OR $uploaded["status"] == 0) {
