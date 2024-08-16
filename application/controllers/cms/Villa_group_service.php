@@ -20,6 +20,15 @@ class Villa_group_service extends MY_Controller {
     $this->model = $this->VillaGroupServiceModel ;
 
     $this->relation = [
+			[
+        "name"  => "group_service",
+        "model" => $this->GroupServiceModel,
+        "type"  => "single",
+        "from"  => "code",
+        "to"    => "group_service_code",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
       [
         "name"  => "villa",
         "model" => $this->VillaModel,
@@ -76,6 +85,7 @@ class Villa_group_service extends MY_Controller {
 				"group_service_code" => null,
 				"content" => null,
 				"status" => null,
+				"group_service" => null,
 				"villa" => null,
 				"villa_group_service_faq" => null,
 				"villa_group_service_description" => null,
