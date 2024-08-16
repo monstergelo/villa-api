@@ -122,6 +122,11 @@ class Villa_group_service extends MY_Controller {
 
     //insert image
     $child_template = $this->GroupServiceImageModel->getAll(["group_service_id" => $template["id"]]);
+		$child_template[] = [
+			"position" => "0",
+			"title" => "icon",
+			"dir_image" => $template["dir_thumbnail"],
+		];
     $update = parent::_update([
       "id" => $insert_id, 
       "villa_group_service_image" => array_map(function($child) use($item) {

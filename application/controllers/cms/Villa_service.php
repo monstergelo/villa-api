@@ -192,7 +192,14 @@ class Villa_service extends MY_Controller {
     $icon = array_search("icon", array_map(function($item) {
       return $item["title"];
     }, $detail["villa_group_service_image"]));
-    $detail["icon"] = $icon === false ? '' : ($detail["villa_group_service_image"][$icon]["dir_image"]);
+
+		if($icon !== 'false') {
+			$detail["icon"] = ($detail["villa_group_service_image"][$icon]["dir_image"]);
+			unset($detail["villa_group_service_image"][$icon]);
+		} else {
+			$detail["icon"] = '';
+		}
+    
     
     return $detail;
   }
