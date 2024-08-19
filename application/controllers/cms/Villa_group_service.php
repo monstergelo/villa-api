@@ -161,7 +161,7 @@ class Villa_group_service extends MY_Controller {
           "name" => $child_service["name"],
           "price" => 0,
           "unit" => "",
-          "status" => '1'
+          "status" => isset($postData["status"]) ? $postData["status"] : "1",
         ];
     }, $child_template)]);
 
