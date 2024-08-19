@@ -151,9 +151,8 @@ class Villa_group_service extends MY_Controller {
 
     //insert actual service 
     $child_template = $this->ServiceModel->getAll(["group_code" => $template["code"]]);
-    $update = parent::_update([
-      "id" => $insert_id, 
-      "villa_service" => array_map(function($child_service) use($item) {
+    $update = $this->ServiceModel->insert_batch([
+      array_map(function($child_service) use($item) {
         return [
           "parent_id" => $item["parent_id"],
           "group_service_code" => $item["group_service_code"],
