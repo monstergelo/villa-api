@@ -98,13 +98,23 @@ class Villa_group_service extends MY_Controller {
   public function _create($postData) {
     $postData["content"] = "";
 
-    $insert_id = parent::_create($postData);
-    $insert_id = !empty($insert_id["data"]) ? $insert_id["data"] : $insert_id;
-    $item = $this->VillaGroupServiceModel->getOne(["id" => $insert_id]);
+		//check if already exist
+		$old = $this->VillaServiceModel->getOne([
+			"parent_id" => $postData["parent_id"], 
+			"group_service_code" => $postData["group_service_code"]
+		]);
+		if(!empty($old)) {
+			throw new Exception("service already added");
+		} else {
+			$insert_id = parent::_create($postData);
+			$insert_id = !empty($insert_id["data"]) ? $insert_id["data"] : $insert_id;
+			$item = $this->VillaGroupServiceModel->getOne(["id" => $insert_id]);
+		}
+		
 
     //insert content
     $template = $this->GroupServiceModel->getOne(["code" => $item["group_service_code"]]);
-    $update = parent::_update(["id" => $insert_id, "content" => $template["content"]]);
+    $update = parent::_update(["id" => $item["id"], "content" => $template["content"]]);
 
     //insert description
     $child_template = $this->GroupServiceDescriptionModel->getAll(["group_service_id" => $template["id"]]);

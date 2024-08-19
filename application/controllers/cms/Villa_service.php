@@ -201,6 +201,35 @@ class Villa_service extends MY_Controller {
 			$detail["icon"] = '';
 		}
     
+    return $detail;
+  }
+
+	public function _delete($postData) {
+		$old = $this->VillaServiceModel->getOne($postData);
+		if(empty($old)) {
+			throw new Exception("service not found");
+		}
+    $detail = parent::_delete($postData);
+
+		$isAllDeleted = empty($this->VillaServiceModel->getAll([
+			"parent_id" => $old["parent_id"], 
+			"group_service_code" => $old["group_service_code"], 
+		]));
+
+		if($isAllDeleted) {
+			$filter = [
+				"villa_id" => $old["parent_id"], 
+				"group_service_code" => $old["group_service_code"], 
+			];
+			$this->VillaGroupServiceDescriptionModel->delete($filter);
+			$this->VillaGroupServiceFaqModel->delete($filter);
+			$this->VillaGroupServiceImageModel->delete($filter);
+
+			$this->VillaGroupServiceModel->delete([
+				"parent_id" => $old["parent_id"], 
+				"group_service_code" => $old["group_service_code"], 
+			]);
+		}
     
     return $detail;
   }
