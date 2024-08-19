@@ -151,18 +151,18 @@ class Villa_group_service extends MY_Controller {
 
     //insert actual service 
     $child_template = $this->ServiceModel->getAll(["group_code" => $template["code"]]);
-    $update = $this->ServiceModel->insert_batch([
-      array_map(function($child_service) use($item) {
-        return [
-          "parent_id" => $item["parent_id"],
-          "group_service_code" => $item["group_service_code"],
-          "service_code" => $child_service["code"],
-          "name" => $child_service["name"],
-          "price" => 0,
-          "unit" => "",
-          "status" => isset($postData["status"]) ? $postData["status"] : "1",
-        ];
-    }, $child_template)]);
+		$pushData = array_map(function($child_service) use($item, $postData) {
+			return [
+				"parent_id" => $item["parent_id"],
+				"group_service_code" => $item["group_service_code"],
+				"service_code" => $child_service["code"],
+				"name" => $child_service["name"],
+				"price" => 0,
+				"unit" => "",
+				"status" => isset($postData["status"]) ? $postData["status"] : "1",
+			];
+		}, $child_template);
+    $update = $this->VillaServiceModel->insert_batch($pushData);
 
     return $insert_id;
   }
