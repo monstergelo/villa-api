@@ -196,6 +196,7 @@ class Villa_service extends MY_Controller {
 		if($icon !== 'false') {
 			$detail["icon"] = ($detail["villa_group_service_image"][$icon]["dir_image"]);
 			unset($detail["villa_group_service_image"][$icon]);
+			$detail["villa_group_service_image"] = array_values($detail["villa_group_service_image"]);
 		} else {
 			$detail["icon"] = '';
 		}
