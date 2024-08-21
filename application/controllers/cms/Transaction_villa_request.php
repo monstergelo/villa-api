@@ -96,7 +96,7 @@ class Transaction_villa_request extends MY_Controller {
 		}
     $filter = $postData ?? [];
     $filter = filter_null($filter);
-    $list = $this->TransactionVillaRequestModel->getList($postData, $option);
+    $list = $this->TransactionVillaRequestModel->getList($filter, $option);
     return $list;
   }
 
