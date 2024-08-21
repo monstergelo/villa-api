@@ -6,6 +6,7 @@ class Guest extends MY_Controller {
 	{
 		parent::__construct();
 		$this->load->model('GuestModel');
+		$this->load->model('TransactionVillaModel');
 		$this->load->model('VillaModel');
 		// $this->load->helper('function_helper');
     $this->load->library('SimpleXLSX_lib');
@@ -157,7 +158,7 @@ class Guest extends MY_Controller {
               'guest_name' 				=> coalesce($value[4]),
               'check_in' 					=> coalesce($value[5]),
               'check_out' 			  => coalesce($value[6]),
-              'is_void' 					=> coalesce($value[7]),
+              'is_void' 					=> coalesce($value[7], 0),
               'total_cost' 				=> coalesce($value[8]),
               'pic' 							=> $pic
             ];
@@ -165,7 +166,7 @@ class Guest extends MY_Controller {
 
 					if(!empty($data)) {
 						foreach ($data as $key => $value) {
-							$transactionId = $this->GuestModel->insert($value);
+							$transactionId = $this->TransactionVillaModel->insert($value);
 						}
 					}
 
