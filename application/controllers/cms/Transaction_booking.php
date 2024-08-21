@@ -105,14 +105,13 @@ class Transaction_booking extends MY_Controller {
 
     if(!empty($postData["transaction_booking_service"])) {
       foreach ($postData["transaction_booking_service"] as $key => $value) {
-        $service_code = $postData["transaction_booking_service"][$key]["service_code"];
-        $service = $this->VillaServiceModel->getOne(["parent_id" => $villa["id"], "service_code" => $service_code]);
+        $service = $this->VillaServiceModel->getOne(["id" => $value["villa_service_id"]]);
 
         $postData["transaction_booking_service"][$key]["service_code"] = $service["service_code"];
         $postData["transaction_booking_service"][$key]["service_name"] = $service["name"];
         $postData["transaction_booking_service"][$key]["unit"] = $service["unit"];
         $postData["transaction_booking_service"][$key]["price"] = $service["price"];
-
+        unset($postData["transaction_booking_service"][$key]["villa_service_id"]);
       }
     }
 
