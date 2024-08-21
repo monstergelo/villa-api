@@ -237,13 +237,13 @@ class Guest_chat extends MY_Controller {
     }
 
     $guest = $this->get_user();
-    $this->NotificationMessageModel->guest_chat_push([
-      "username" => $this->get_username(),
-      "user_id" => $guest["id"],
-      "user_type" => 2,
-      "comment" => !empty($postData["comment"]) ? $postData["comment"] : 'image sent',
-      "transaction_id" => $guest["id"],
-    ]);
+    // $this->NotificationMessageModel->guest_chat_push([
+    //   "username" => $this->get_username(),
+    //   "user_id" => $guest["id"],
+    //   "user_type" => 2,
+    //   "comment" => !empty($postData["comment"]) ? $postData["comment"] : 'image sent',
+    //   "transaction_id" => $guest["id"],
+    // ]);
     
     $guest = $this->TransactionVillaModel->getOne(["id" => $guest["id"]]);
     $chat = [
