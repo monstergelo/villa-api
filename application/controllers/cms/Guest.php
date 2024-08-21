@@ -36,6 +36,8 @@ class Guest extends MY_Controller {
                 "GuestName" => $value->guest_name ?? null,
                 "GuestEmail" => $value->guest_email ?? null,
                 "RoomNo" => $value->room_no ?? null,
+                "Villa_name" => $value->villa_name ?? null,
+                "Villa_code" => $value->villa_code ?? null,
                 "CheckIn" => $value->check_in ?? null,
                 "CheckOut" => $value->check_out ?? null,
                 "IsVoid" => $value->is_void ?? null,
