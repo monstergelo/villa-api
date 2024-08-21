@@ -126,7 +126,7 @@ class Villa_group_service extends MY_Controller {
           "group_service_code" => $item["group_service_code"],
           "position" => $child["position"],
           "title" => $child["title"],
-          "description" => $item["description"],
+          "description" => $child["description"],
         ];
     }, $child_template)]);
 
