@@ -325,10 +325,15 @@ class Experience extends MY_Controller {
 			];
     }, $list);
 
+		$res = [
+      'status' => 1,
+      'data' => $data
+    ];
+
     return $this->output
       ->set_status_header(200)
       ->set_content_type('application/json')
-      ->set_output(json_encode($data));
+      ->set_output(json_encode($res));
   }
 //=========================================================================================================
   protected function authorize($apps_name = "") {
