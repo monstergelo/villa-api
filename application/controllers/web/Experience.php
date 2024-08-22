@@ -316,7 +316,7 @@ class Experience extends MY_Controller {
 				"parent_id" => $item["parent_id"],
 				"name" => $name,
 				"group_service_code" => $item["group_service_code"],
-				"service_code" => $item["service_code"],
+				"service_code" => $service_code,
 				"title" => $title,
 				"description" => $item["content"],
 				"first_image" => $dir_image,
