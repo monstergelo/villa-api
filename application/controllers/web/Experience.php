@@ -288,10 +288,34 @@ class Experience extends MY_Controller {
 			$postData["parent_id"] = $villa["id"];
 		}
 
-    $list = $this->VillaServiceModel->getAll($postData, $option);
-    $data = array_map(function($item) {
+    $list = $this->VillaGroupServiceModel->getAll($postData, $option);
+    $list_reference = $this->GroupServiceModel->getAll([], $option); 
+		$list_reference = array_column($list_reference, null, "code");
+    $variant = $this->VillaServiceModel->getAll($postData, $option);
+		$variant = array_column($variant, null, "group_service_code");
+		$images = $this->VillaGroupServiceImageModel->getAll(["villa_id" => $postData["parent_id"]], $option);
+		$images = array_column($images, null, "group_service_code");
+		$description = $this->VillaGroupServiceDescriptionModel->getAll(["villa_id" => $postData["parent_id"]], $option);
+		$description = array_column($description, null, "group_service_code");
 
-      return $item;
+    $data = array_map(function($item) use($list_reference, $variant, $images, $description) {
+			$curr_reference = coalesce($list_reference[$item["group_service_code"]], []);
+			$curr_image = coalesce($images[$item["group_service_code"]], []);
+			$curr_description = coalesce($description[$item["group_service_code"]], []);
+
+			$name = coalesce($curr_reference["name"], "");
+			$dir_image = coalesce($curr_image["dir_image"], "");
+			$title = coalesce($curr_description["title"], "");
+
+      return [
+				"id" => $item["id"],
+				"parent_id" => $item["parent_id"],
+				"name" => $name,
+				"service_code" => $item["group_service_code"],
+				"title" => $title,
+				"description" => $item["content"],
+				"first_image" => $dir_image,
+			];
     }, $list);
 
     return $this->output
