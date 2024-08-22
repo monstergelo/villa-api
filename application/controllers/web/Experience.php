@@ -130,6 +130,9 @@ class Experience extends MY_Controller {
       $villa = $this->VillaModel->getOne(["code" => $guest["villa_code"]]);
 
       $detail = $this->VillaGroupServiceModel->getOne($postData);
+			if(empty($detail)) {
+				throw new Exception("service not found");
+			}
 
       $filter = [
         "villa_id" => $detail["parent_id"],
@@ -158,7 +161,10 @@ class Experience extends MY_Controller {
         "price" => $detail["service"][0]["price"] ?? null,
         "unit" => $detail["service"][0]["unit"] ?? null,
         "first_image" => $has_image ? $detail["group_service_image"][0]["dir_image"] : '',
+        "service" => $villa_service,
       ];
+
+			$data["service"][0]["service_image"] = $detail["group_service_image"][0]["dir_image"];
   
       return $data;
     } else { //----------------------------------------------------------------------------
