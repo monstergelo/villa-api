@@ -164,6 +164,7 @@ class Experience extends MY_Controller {
         "unit" => $detail["service"][0]["unit"] ?? null,
         "images" => $has_image ? $detail["group_service_image"] : [],
         "villa_service_faq" => !empty($villa_service_faq) ? $villa_service_faq : [],
+        "villa_service_description" => !empty($villa_service_description) ? $villa_service_description : [],
         "service" => $villa_service,
       ];
 
