@@ -16,6 +16,7 @@ class Experience extends MY_Controller {
     $this->load->model('VillaServiceModel');
     $this->load->model('VillaGroupServiceModel');
     $this->load->model('VillaGroupServiceDescriptionModel');
+    $this->load->model('VillaGroupServiceFaqModel');
     $this->load->model('VillaGroupServiceImageModel');
     $this->load->model('VillaModel');
     $this->model = $this->VillaGroupServiceModel ;
@@ -139,6 +140,7 @@ class Experience extends MY_Controller {
         "group_service_code" => $detail["group_service_code"],
       ];
       $villa_service_description = $this->VillaGroupServiceDescriptionModel->getAll($filter);
+      $villa_service_faq = $this->VillaGroupServiceFaqModel->getAll($filter);
       $villa_service_image = $this->VillaGroupServiceImageModel->getAll($filter);
       $villa_service = $this->VillaServiceModel->getAll([
         "parent_id" => $detail["parent_id"],
@@ -161,6 +163,7 @@ class Experience extends MY_Controller {
         "price" => $detail["service"][0]["price"] ?? null,
         "unit" => $detail["service"][0]["unit"] ?? null,
         "images" => $has_image ? $detail["group_service_image"] : [],
+        "villa_service_faq" => !empty($villa_service_faq) ? $villa_service_faq : [],
         "service" => $villa_service,
       ];
 
