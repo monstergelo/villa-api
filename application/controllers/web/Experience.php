@@ -302,10 +302,13 @@ class Experience extends MY_Controller {
 			$curr_reference = coalesce($list_reference[$item["group_service_code"]], []);
 			$curr_image = coalesce($images[$item["group_service_code"]], []);
 			$curr_description = coalesce($description[$item["group_service_code"]], []);
+			$curr_variant = coalesce($variant[$item["group_service_code"]], []);
 
 			$name = coalesce($curr_reference["name"], "");
 			$dir_image = coalesce($curr_image["dir_image"], "");
 			$title = coalesce($curr_description["title"], "");
+			$price = coalesce($curr_variant["price"], "");
+			$unit = coalesce($curr_variant["unit"], "");
 
       return [
 				"id" => $item["id"],
@@ -315,6 +318,8 @@ class Experience extends MY_Controller {
 				"title" => $title,
 				"description" => $item["content"],
 				"first_image" => $dir_image,
+				"unit" => $unit,
+				"price" => $price,
 			];
     }, $list);
 
