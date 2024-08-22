@@ -171,11 +171,11 @@ class Booking extends MY_Controller {
       "notes" => "",
       "transaction_booking_service" => array_map(function($val) use($guest) {
         $villa = $this->VillaModel->getOne(["code" => $guest["villa_code"]]);
-        $service = $this->VillaServiceModel->getOne(["parent_id" => $villa["id"], "group_service_code" => $val["service_code"]]);
+        $service = $this->VillaServiceModel->getOne(["parent_id" => $villa["id"], "service_code" => $val["service_code"]]);
 				return [
           "id" => $val["id"] ?? null,
           "service_code" => $val["service_code"],
-          "service_name" => $val["service_name"],
+          "service_name" => $service["name"],
           "service_date" => $val["service_date"],
           "qty" => $val["qty"],
 					"price" => $service["price"] ?? 0,
