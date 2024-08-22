@@ -168,8 +168,6 @@ class Experience extends MY_Controller {
         "service" => $villa_service,
       ];
 
-			$data["service"][0]["service_image"] = $detail["group_service_image"][0]["dir_image"];
-  
       return $data;
     } else { //----------------------------------------------------------------------------
       $detail = parent::_detail($postData);
