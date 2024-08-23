@@ -201,7 +201,7 @@ class Experience extends MY_Controller {
           "group_service_code" => $value["group_service_code"],
         ];
         $villa_service_description = $this->VillaGroupServiceDescriptionModel->getAll($filter);
-        $villa_service_image = $this->VillaGroupServiceImageModel->getAll($filter);
+        $villa_service_image = $this->VillaGroupServiceImageModel->getAll($filter + ["position >" => 0]);
         $villa_service = $this->VillaServiceModel->getAll([
           "parent_id" => $value["parent_id"],
           "group_service_code" => $value["group_service_code"],
@@ -211,7 +211,6 @@ class Experience extends MY_Controller {
         $list[$key]["service"] = $villa_service;
         $list[$key]["code"] = $value["group_service_code"];
       }
-
       $data = array_map(function($item) {
         $has_description = !empty($item["group_service_description"]);
         $has_image = !empty($item["group_service_image"]);
@@ -237,6 +236,15 @@ class Experience extends MY_Controller {
         $has_description = !empty($item["group_service"]["group_service_description"]);
         $has_image = !empty($item["group_service"]["group_service_image"]);
         $villa = $this->GroupServiceModel->getVilla($item["group_service_code"]);
+
+				$images = !empty($item["group_service"]["group_service_image"]) ? $item["group_service"]["group_service_image"] : [];
+				$first_image = '';
+				foreach ($images as $key => $value) {
+					if($value["position"] > 0) {
+						$first_image = $value["dir_image"];
+						break;
+					}
+				}
   
         return [
           "id" => $item["id"],
@@ -244,7 +252,7 @@ class Experience extends MY_Controller {
           "name" => coalesce($item["service"][0]["name"]),
           "title" => $has_description ? $item["group_service"]["group_service_description"][0]["title"] : null,
           "description" => $item["content"] ?? null,
-          "first_image" => $has_image ? $item["group_service"]["group_service_image"][0]["dir_image"] : '',
+          "first_image" => $first_image,
           "villa" => $villa,
         ];
       }, $list);
