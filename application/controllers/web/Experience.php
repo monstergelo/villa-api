@@ -147,9 +147,16 @@ class Experience extends MY_Controller {
         "group_service_code" => $detail["group_service_code"],
       ]);
       $detail["group_service_description"] = $villa_service_description;
-      $detail["group_service_image"] = $villa_service_image;
       $detail["service"] = $villa_service;
       $detail["code"] = $detail["group_service_code"];
+
+			foreach ($villa_service_image as $key => $value) {
+				if($value["position"] == '0' AND $value["title"] == 'icon') {
+					$detail["icon"] = $value;
+					unset($villa_service_image[$key]);
+				}
+			}
+			$detail["group_service_image"] = $villa_service_image;
 
       $has_description = !empty($detail["group_service_description"]);
       $has_image = !empty($detail["group_service_image"]);
@@ -163,6 +170,7 @@ class Experience extends MY_Controller {
         "price" => $detail["service"][0]["price"] ?? null,
         "unit" => $detail["service"][0]["unit"] ?? null,
         "images" => $has_image ? $detail["group_service_image"] : [],
+        "icon" => $has_image ? $detail["icon"] : [],
         "villa_service_faq" => !empty($villa_service_faq) ? $villa_service_faq : [],
         "villa_service_description" => !empty($villa_service_description) ? $villa_service_description : [],
         "service" => $villa_service,
