@@ -68,6 +68,10 @@ class MY_Model extends CI_Model{
       $this->db->limit($limit, $offset);
     }
 
+		if(in_array("position", $this->field)) {
+			$this->db->order_by("position", "ASC");
+		}
+
     if(!empty($option["order_by"])) {
       $order = $option["order"] ?? 'ASC';
       $order_by = $option["order_by"];
@@ -111,6 +115,14 @@ class MY_Model extends CI_Model{
   }
   //=========================================================================================
   public function update_batch($data) {
+    foreach ($data as $key2 => $value) {
+      foreach ($value as $key => $field) {
+        if(is_array($field)) {
+          unset($data[$key2][$key]);
+        }
+      }
+    }
+
     $query = $this->db->update_batch($this->tablename, $data, "id");
     return $query;
   }
