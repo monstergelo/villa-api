@@ -156,7 +156,7 @@ class Experience extends MY_Controller {
 					unset($villa_service_image[$key]);
 				}
 			}
-			$detail["group_service_image"] = $villa_service_image;
+			$detail["group_service_image"] = array_values($villa_service_image);
 
       $has_description = !empty($detail["group_service_description"]);
       $has_image = !empty($detail["group_service_image"]);
