@@ -24,6 +24,7 @@ class TransactionMerchantProductModel extends MY_Model {
     $this->db->select('t.category');
     $this->db->select('t.subcategory');
     $this->db->select('t.name AS product_type');
+    $this->db->select('m.id AS merchant_id');
     $this->db->select('m.name AS merchant_name');
     $this->db->select('m.code AS merchant_code');
     $this->db->select('m.address');
