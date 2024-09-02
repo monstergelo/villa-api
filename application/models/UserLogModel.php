@@ -13,6 +13,10 @@ class UserLogModel extends MY_Model {
     "ref_id",
     "user_command",
     "description",
+    "command_code",
+    "endpoint",
+    "request_body",
+    "description",
   ];
 }
 
