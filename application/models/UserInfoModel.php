@@ -9,6 +9,7 @@ class UserInfoModel extends MY_Model {
     "password",
     "employee_code",
     "employee_name",
+    "profile_picture",
     "email",
     "notes",
     "status",
