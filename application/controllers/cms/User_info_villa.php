@@ -47,6 +47,64 @@ class User_info_villa extends MY_Controller {
       ]
     ];
 	}
+
+	//===============================================================================================
+	public function _submit($postData) {
+		if (!empty($postData["parent_id"])) {
+			$oldData = $this->model->getAll(["parent_id" => $postData["parent_id"]]);
+		} else {
+			$oldData = [];
+		}
+		
+    $insert_data = array_filter($postData["data"], function($item) {
+      return empty($item["id"]);
+    });
+    $update_data = array_filter($postData["data"], function($item) {
+      return !empty($item["id"]);
+    });
+    $newIds = array_map(function($item) {
+      return $item["id"];
+    }, $update_data);
+    $delete_data = array_filter($oldData, function($item) use($newIds) {
+      return !in_array($item["id"], $newIds);
+    });
+
+    $result = [
+      "insert_id" => [],
+      "update_id" => [],
+      "delete_id" => [],
+    ];
+    //insert
+    foreach ($insert_data as $key => $value) {
+      $value["parent_id"] = $postData["parent_id"];
+      $result["insert_id"][] = $this->model->insert($value);
+    }
+
+    //update
+    foreach ($update_data as $key => $value) {
+      $value["parent_id"] = $postData["parent_id"];
+      $data = filter_null($value);
+      $update_id = $this->model->update($data, $data["id"]);
+      $result["update_id"][] = $data["id"];
+    }
+    
+    //delete
+    foreach ($delete_data as $key => $value) {
+      $delete_id = $this->model->delete(["id" => $value["id"]]);
+      $result["delete_id"][] = $value["id"];
+    }
+
+    return $result; 
+  }
+  public function submit() {
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_submit"), [
+      "postData" => $postData
+    ]);
+
+    return $result;
+	}
 }
 
 //======================================================================

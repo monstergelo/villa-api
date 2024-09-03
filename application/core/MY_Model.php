@@ -60,7 +60,13 @@ class MY_Model extends CI_Model{
       unset($filter["search"]);
     }
 
-    $this->db->where($filter); 
+    foreach ($filter as $key => $value) {
+      if(is_array($value)) {
+        $this->db->where_in($key, $value);
+      } else {
+        $this->db->where($key, $value);
+      }
+    }
 
     if(!empty($option["limit"])) {
       $limit = $option["limit"] ?? 0;

@@ -7,7 +7,9 @@ class User_info extends MY_Controller {
 		parent::__construct();
 
     $this->load->model('UserInfoModel');
+    $this->load->model('UserInfoVillaModel');
     $this->load->model('AclModel');
+    $this->load->model('VillaModel');
     $this->model = $this->UserInfoModel;
 
     $this->relation = [
@@ -113,6 +115,25 @@ class User_info extends MY_Controller {
     ->set_content_type('application/json')
     ->set_output(json_encode($employee,JSON_UNESCAPED_SLASHES));
   }
+
+	public function _detail($postData) {
+		$detail = parent::_detail($postData);
+
+		$user_villa = $this->UserInfoVillaModel->getAll(["parent_id" => $detail["id"]]);
+		$user_villa_code = array_column($user_villa, "villa_code");
+		$villa = $this->VillaModel->getAll(["code" => $user_villa_code]);
+		$villa = array_column($villa, null, "code");
+		foreach ($user_villa as $key => $value) {
+			$user_villa[$key]["villa"] = $villa[$value["villa_code"]];
+			unset($user_villa[$key]["date_inserted"]);
+			unset($user_villa[$key]["date_last_updated"]);
+			unset($user_villa[$key]["pic"]);
+		}
+
+		$detail["user_info_villa"] = $user_villa;
+
+		return $detail;
+	}
 }
 
 //======================================================================
