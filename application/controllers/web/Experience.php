@@ -331,9 +331,9 @@ class Experience extends MY_Controller {
 			$curr_description = coalesce($description[$item["group_service_code"]], []);
 			$curr_variant = coalesce($variant[$item["group_service_code"]], []);
 			
-			$name = coalesce($curr_reference["name"], "");
+			$name = coalesce($item["name"], $curr_reference["name"]);
 			$dir_image = coalesce($curr_image["dir_image"], "");
-			$title = coalesce($item["name"], $curr_description["title"]);
+			$title = coalesce($curr_description["title"], "");
 			$price = coalesce($item["price"], $curr_variant["price"]);
 			$unit = coalesce($item["unit"], $curr_variant["unit"]);
 			$service_code = coalesce($item["service_code"], $curr_variant["service_code"]);
