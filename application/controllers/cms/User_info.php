@@ -79,6 +79,20 @@ class User_info extends MY_Controller {
       $postData["password"] = md5($postData["password"]);
     }
 
+    //upload and fill route to postData
+    $upload = [];
+    foreach ($_FILES as $filename => $value) {
+      $uploaded = $this->uploadimage($this->model->tablename , $filename);
+      if(!isset($uploaded["err"]["file_name"])) {
+        return $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
+          "status" => 0,
+          "message" => "upload failed"
+        )));
+      }
+
+      $postData[$filename] = "upload/".$this->model->tablename."/".$uploaded["err"]["file_name"];
+    }
+
     $result = $this->FunctionWrapper(array($this, "_update"), [
       "postData" => $postData
     ]);
