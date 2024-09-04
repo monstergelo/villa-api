@@ -121,7 +121,7 @@ class User_info extends MY_Controller {
 
 		$user_villa = $this->UserInfoVillaModel->getAll(["parent_id" => $detail["id"]]);
 		$user_villa_code = array_column($user_villa, "villa_code");
-		$villa = $this->VillaModel->getAll(["code" => $user_villa_code]);
+		$villa = !empty($user_villa_code) ? $this->VillaModel->getAll(["code" => $user_villa_code]) : [];
 		$villa = array_column($villa, null, "code");
 		foreach ($user_villa as $key => $value) {
 			$user_villa[$key]["villa"] = $villa[$value["villa_code"]];
