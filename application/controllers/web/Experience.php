@@ -170,7 +170,7 @@ class Experience extends MY_Controller {
       $has_description = !empty($detail["group_service_description"]);
       $has_image = !empty($detail["group_service_image"]);
       $data = [
-        "id" => $detail["id"],
+        "id" => $villa_service["id"],
         "parent_id" => $detail["parent_id"],
         "name" => $detail["service"][0]["name"],
         "service_code" => $detail["service"][0]["service_code"],
