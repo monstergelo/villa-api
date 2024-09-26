@@ -130,25 +130,34 @@ class Experience extends MY_Controller {
       $guest = $this->TransactionVillaModel->getOne(["id" => $token["id"]]);
       $villa = $this->VillaModel->getOne(["code" => $guest["villa_code"]]);
 
-      $detail = $this->VillaGroupServiceModel->getOne($postData);
-			if(empty($detail)) {
+      // $detail = $this->VillaGroupServiceModel->getOne($postData);
+			// if(empty($detail)) {
+			// 	throw new Exception("service not found");
+			// }
+
+			$villa_service = $this->VillaServiceModel->getAll($postData);
+			if(empty($villa_service)) {
 				throw new Exception("service not found");
 			}
+			$detail = $this->VillaGroupServiceModel->getOne([
+				"group_service_code" => $villa_service[0]["group_service_code"],
+				"parent_id" => $villa_service[0]["parent_id"],
+			]);
 
       $filter = [
-        "villa_id" => $detail["parent_id"],
-        "group_service_code" => $detail["group_service_code"],
+        "villa_id" => $villa_service[0]["parent_id"],
+        "group_service_code" => $villa_service[0]["group_service_code"],
       ];
       $villa_service_description = $this->VillaGroupServiceDescriptionModel->getAll($filter);
       $villa_service_faq = $this->VillaGroupServiceFaqModel->getAll($filter);
       $villa_service_image = $this->VillaGroupServiceImageModel->getAll($filter);
-      $villa_service = $this->VillaServiceModel->getAll([
-        "parent_id" => $detail["parent_id"],
-        "group_service_code" => $detail["group_service_code"],
-      ]);
+      // $villa_service = $this->VillaServiceModel->getAll([
+      //   "parent_id" => $detail["parent_id"],
+      //   "group_service_code" => $detail["group_service_code"],
+      // ]);
       $detail["group_service_description"] = $villa_service_description;
       $detail["service"] = $villa_service;
-      $detail["code"] = $detail["group_service_code"];
+      $detail["code"] = $villa_service[0]["group_service_code"];
 
 			foreach ($villa_service_image as $key => $value) {
 				if($value["position"] == '0' AND $value["title"] == 'icon') {
