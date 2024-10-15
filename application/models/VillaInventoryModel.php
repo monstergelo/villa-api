@@ -6,6 +6,7 @@ class VillaInventoryModel extends MY_Model {
   public $field = [
     "villa_code",
     "villa_name",
+    "room_name",
     "category",
     "subcategory",
     "code",
