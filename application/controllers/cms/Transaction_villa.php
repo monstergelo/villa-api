@@ -6,7 +6,12 @@ class Transaction_villa extends MY_Controller {
 	{
 		parent::__construct();
 
+		$this->load->model('TransactionCheckoutModel');
+		$this->load->model('TransactionCheckoutHousekeepingModel');
+		$this->load->model('TransactionCheckoutHousekeepingDetailModel');
     $this->load->model('TransactionVillaModel');
+    $this->load->model('VillaInventoryModel');
+		
     $this->model = $this->TransactionVillaModel;
 
     $this->relation = [
@@ -20,6 +25,82 @@ class Transaction_villa extends MY_Controller {
     $this->params = [
       
     ];
+	}
+
+	public function _checkout($postData) {
+		if(empty($postData["transaction_no"])) {
+			throw new Exception("transaction not found");
+		}
+
+		$transaction = $this->TransactionVillaModel->getOne(["id" => $postData["transaction_no"]]);
+		if(empty($transaction)) {
+			throw new Exception("transaction not found");
+		}
+
+		$inventory = $this->VillaInventoryModel->getAll(["villa_code" => $transaction["villa_code"]]);
+		$inventory = array_compact($inventory, "room_name");
+
+		//create checkout
+		$data = [
+			"transaction_no" 		=> $transaction["id"],
+			"transaction_date" 	=> $transaction["transaction_date"],
+			"villa_code" 				=> $transaction["villa_code"],
+			"villa_name" 				=> $transaction["villa_name"],
+			"guest_email" 			=> $transaction["guest_email"],
+			"guest_name" 				=> $transaction["guest_name"],
+			"check_in" 					=> $transaction["check_in"],
+			"check_out" 				=> $transaction["check_out"],
+			"cost" 							=> 0,
+			"deposit" 					=> 0,
+			"status" 						=> 0, //0: draft, 1: assigned, 2: on checking (mobile), 3: submited, 4: done, 9: cancel
+			"notes" 						=> !empty($postData["notes"]) ? $postData["notes"] : "",
+		];
+		$result = $this->TransactionCheckoutModel->insert($data);
+
+		//create housekeeping
+		if(!empty($inventory)) {
+			foreach ($inventory as $room => $item_list) {
+				$housekeeping = [
+					"transaction_id" => $transaction["id"],
+					"inspection_date" => date("Y-m-d"),
+					"room_name" => $room,
+					"receiver_employee_code" => 0,
+					"status" => 0,
+					"notes" => '',
+				];
+				$housekeeping_id = $this->TransactionCheckoutHousekeepingModel->insert($housekeeping);
+	
+				foreach ($item_list as $key => $item) {
+					$housekeeping_detail = [
+						"transaction_id" 	=> $transaction["id"],
+						"housekeeping_id" => $housekeeping_id,
+						"product_code"	 	=> $item["code"],
+						"product_name" 		=> $item["name"],
+						"product_unit" 		=> $item["unit"],
+						"qty" 						=> $item["qty"],
+						"is_available" 		=> $item["status"],
+						"actual_qty" 			=> $item["qty"],
+					];
+					$detail = $this->TransactionCheckoutHousekeepingDetailModel->insert($housekeeping_detail);
+				}
+			}
+		}
+
+		return [
+			"data" => $result,
+			"additional" => [
+				"message" => "Checkout is successful"
+			]
+		];
+	}
+	public function checkout() {
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_checkout"), [
+      "postData" => $postData,
+    ]);
+
+    return $result;
 	}
 }
 

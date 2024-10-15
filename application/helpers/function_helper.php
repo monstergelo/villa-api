@@ -279,4 +279,81 @@
 			return $file_ary;
 		}
 	}
+
+	if ( ! function_exists('array_compact')) {
+    function array_compact($array, $key, $remove_key = false) {
+      if(empty($array)) {
+        return [];
+      }
+
+      $result = array_reduce($array, function($carry, $item) use ($key) { 
+        if(!isset($carry[$item[$key]])) {
+            $carry[$item[$key]] = [$item];
+        } else {
+            $carry[$item[$key]][] = $item;
+        }
+        return $carry;
+      });
+
+      if($remove_key) {
+        foreach ($result as $key2 => $value) {
+          foreach ($value as $key3 => $value2) {
+            unset($result[$key2][$key3][$key]);
+          }
+        }
+      }
+
+      return $result;
+    }
+  }
+
+  if ( ! function_exists('array_multicolumn')) {
+    function array_multicolumn($array, $keys) {
+      if(empty($array)) {
+        return [];
+      }
+
+      $result = [];
+      foreach ($array as $key => $value) {
+        $result[$key] = [];
+        foreach ($keys as $key2 => $element) {
+          $result[$key][$element] = isset($array[$key][$element]) ? $array[$key][$element] : null;
+        }
+      }
+      
+      return $result;
+    }
+  }
+
+  if ( ! function_exists('is_array_unique')) {
+    function is_array_unique($array) {
+      if(empty($array)) {
+        return true;
+      }
+
+      $temp = array_unique($array);
+      $result = count($array) == count($temp);
+      
+      return $result;
+    }
+  }
+
+  if ( ! function_exists('array_change_key')) {
+    function array_change_key($array, $pair) {
+      if(empty($array)) {
+        return [];
+      }
+
+      foreach ($array as $_ => &$value) {
+        foreach ($pair as $old_key => $new_key) {
+          if(isset($value[$old_key])) {
+            $value[$new_key] = $value[$old_key];
+            unset($value[$old_key]);
+          }
+        }
+      }
+
+      return $array;
+    }
+  }
 ?>
