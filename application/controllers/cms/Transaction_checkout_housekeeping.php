@@ -1,0 +1,235 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Transaction_checkout_housekeeping extends MY_Controller {
+	public function __construct()
+	{
+		parent::__construct();
+
+    // $this->load->model('TransactionVillaModel');
+    $this->load->model('VillaInventoryModel');
+		$this->load->model('TransactionCheckoutModel');
+		$this->load->model('TransactionCheckoutDetailModel');
+		$this->load->model('TransactionCheckoutHousekeepingDetailModel');
+		$this->load->model('TransactionCheckoutHousekeepingImageModel');
+		
+		$this->load->model('TransactionCheckoutHousekeepingModel');
+    $this->model = $this->TransactionCheckoutHousekeepingModel;
+
+    $this->relation = [
+			[
+        "name"  => "transaction_checkout_housekeeping_detail",
+        "model" => $this->TransactionCheckoutHousekeepingDetailModel,
+        "type"  => "many",
+        "from"  => "housekeeping_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+			[
+        "name"  => "transaction_checkout_housekeeping_image",
+        "model" => $this->TransactionCheckoutHousekeepingImageModel,
+        "type"  => "many",
+        "from"  => "housekeeping_id",
+        "to"    => "id",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
+    ];
+
+    $this->file = [
+
+    ];
+
+    $this->params = [
+      "detail" => [
+        "transaction_id" => null,
+				"inspection_date" => null,
+				"room_name" => null,
+				"receiver_employee_code" => null,
+				"status" => null,
+				"notes" => null,
+        "transaction_checkout_housekeeping_detail" => null,
+				"transaction_checkout_housekeeping_image" => null,
+      ]
+    ];
+	}
+
+
+	public function _update($postData) {
+		parent::_update($postData);
+
+		if(!empty($postData["status"]) AND $postData["status"] == 4) {
+			$housekeeping = $this->TransactionCheckoutHousekeepingModel->getOne(["id" => $postData["id"]]);
+			$detail = $this->TransactionCheckoutHousekeepingDetailModel->getAll(["housekeeping_id" => $postData["id"]]);
+			$old_checkout_detail = $this->TransactionCheckoutDetailModel->getAll(["transaction_id" => $housekeeping["transaction_id"], "room_name" => $housekeeping["room_name"]]);
+			$old_checkout_detail_ids = array_column($old_checkout_detail, "id");
+
+			if(!empty($old_checkout_detail_ids)) {
+				$this->TransactionCheckoutDetailModel->delete(["id" => $old_checkout_detail_ids]);
+			}
+
+      //update checkout-detail
+			$missing_item = [];
+			$checkout_detail = [];
+			foreach ($detail as $key => $value) {
+				$missing_qty = $value["qty"] - $value["actual_qty"];
+				if($missing_qty > 0) {
+					$missing_item[$value["product_code"]] = [
+						"current" => $value["actual_qty"],
+						"missing" => $missing_qty
+					];
+					$checkout_detail[] = [
+						"transaction_id" 	=> $housekeeping["transaction_id"],
+						"room_name" 			=> $housekeeping["room_name"],
+						"product_code" 		=> $value["product_code"],
+						"product_name" 		=> $value["product_name"],
+						"product_unit" 		=> $value["product_unit"],
+						"total_qty" 			=> $missing_qty,
+						"price" 					=> 0,
+					];
+				}
+			}
+			$this->TransactionCheckoutDetailModel->insert_batch($checkout_detail);
+
+      //update villa-inventory
+      $product_code = array_column($detail, "product_code");
+      $transaction = $this->TransactionCheckoutModel->getOne(["transaction_no" => $housekeeping["transaction_id"]]);
+      $villa_inventory = $this->VillaInventoryModel->getAll([
+				"villa_code" => $transaction["villa_code"], 
+				"room_name" => $housekeeping["room_name"], 
+				"code" => $product_code,
+				"status" => 1
+			]);
+			$villa_inventory_missing = $this->VillaInventoryModel->getAll([
+				"villa_code" => $transaction["villa_code"], 
+				"room_name" => $housekeeping["room_name"], 
+				"code" => $product_code,
+				"status" => 0
+			]);
+			$villa_inventory = array_column($villa_inventory, null, "code");
+			$villa_inventory_missing = array_column($villa_inventory_missing, null, "code");
+		
+			$update_missing = [];
+			$insert_missing = [];
+      foreach ($missing_item as $key => $value) {
+				$log_item = !empty($villa_inventory[$key]) ? $villa_inventory[$key] : [];
+				$log_missing = !empty($villa_inventory_missing[$key]) ? $villa_inventory_missing[$key] : [];
+				
+				if(!empty($log_item)) {
+					$log_item["qty"] = $value["current"];
+					$update_missing[] = $log_item;
+				} else {
+					$insert_missing[] = [
+						"villa_code" 	=> $transaction["villa_code"],
+						"villa_name" 	=> !empty($log_missing["villa_name"]) ? $log_missing["villa_name"] : "",
+						"room_name" 	=> $housekeeping["room_name"],
+						"category" 		=> !empty($log_missing["category"]) ? $log_missing["category"] : "",
+						"subcategory" => !empty($log_missing["subcategory"]) ? $log_missing["subcategory"] : "",
+						"code" 				=> $key,
+						"name" 				=> !empty($log_missing["name"]) ? $log_missing["name"] : "",
+						"unit" 				=> !empty($log_missing["unit"]) ? $log_missing["unit"] : "",
+						"qty" 				=> $value["current"],
+						"status" => "1",
+					];
+				}
+
+				if(!empty($log_missing)) {
+					$log_missing["qty"] = $log_missing["qty"] + $missing_item["missing"];
+					$update_missing[] = $log_missing;
+				} else {
+					$insert_missing[] = [
+						"villa_code" 	=> $transaction["villa_code"],
+						"villa_name" 	=> !empty($log_item["villa_name"]) ? $log_item["villa_name"] : "",
+						"room_name" 	=> $housekeeping["room_name"],
+						"category" 		=> !empty($log_item["category"]) ? $log_item["category"] : "",
+						"subcategory" => !empty($log_item["subcategory"]) ? $log_item["subcategory"] : "",
+						"code" 				=> $key,
+						"name" 				=> !empty($log_item["name"]) ? $log_item["name"] : "",
+						"unit" 				=> !empty($log_item["unit"]) ? $log_item["unit"] : "",
+						"qty" 				=> $value["missing"],
+						"status" => "0",
+					];
+				}
+			}
+
+			if(!empty($insert_missing)) {
+				$this->VillaInventoryModel->insert_batch($insert_missing);
+			}
+			if(!empty($update_missing)) {
+				$this->VillaInventoryModel->update_batch($update_missing);
+			}
+    }
+
+		return true;
+	}
+}
+
+//======================================================================
+// CONTOH
+//======================================================================
+// $this->relation = [
+//   [
+//     "name"  => "service_description",
+//     "model" => $this->ServiceDescriptionModel,
+//     "type"  => "many",
+//     "from"  => "service_id",
+//     "to"    => "id",
+//     "relation" => [],
+//     "cascade_delete" => false,
+//   ],
+//   [
+//     "name"  => "service_image",
+//     "model" => $this->ServiceImageModel,
+//     "type"  => "many",
+//     "from"  => "service_id",
+//     "to"    => "id",
+//     "relation" => [],
+//     "cascade_delete" => false,
+//   ],
+// ];
+
+// $this->params = [
+//   "list" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ],
+//   "create" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ],
+//   "update" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ],
+//   "detail" => [
+//     "code" => null,
+//     "name" => null,
+//     "content" => null,
+//     "dir_thumbnail" => null,
+//     "status" => null,
+//     "service_description" => null,
+//     "service_image" => null,
+//   ]
+// ];
+
+// $this->file = [
+//   "dir_image" => null
+// ];
+
+/* End of file Villa.php */
