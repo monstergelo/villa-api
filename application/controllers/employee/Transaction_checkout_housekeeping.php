@@ -8,6 +8,8 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 
     // $this->load->model('TransactionVillaModel');
     $this->load->model('VillaInventoryModel');
+    $this->load->model('VillaModel');
+    $this->load->model('UserInfoModel');
 		$this->load->model('TransactionCheckoutModel');
 		$this->load->model('TransactionCheckoutDetailModel');
 		$this->load->model('TransactionCheckoutHousekeepingDetailModel');
@@ -63,33 +65,75 @@ class Transaction_checkout_housekeeping extends MY_Controller {
     return $employee;
   }
 //======================================================================================
-public function _personal_list($postData, $option)
-{
-	$login = $this->get_login_employee();
-	$postData["receiver_employee_code"] = $login["employee_code"];
-	$list = parent::_list($postData, $option);
+	public function _detail($postData) {
+		$detail = parent::_detail($postData);
+		$checkout = $this->TransactionCheckoutModel->getOne(["transaction_no" => $detail["transaction_id"]]);
+		$employee = $this->UserInfoModel->getOne(["employee_code" => $detail["receiver_employee_code"]]);
+		$villa = $this->VillaModel->getOne(["code" => $checkout["villa_code"]]);
 
-	return $list;
-}
-public function personal_list(){
-	$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
-	$limit = $postData["limit"] ?? 0; unset($postData["limit"] );
-	$offset = $postData["offset"] ?? 0; unset($postData["offset"] );
-	$order = $postData["order"] ?? null; unset($postData["order"] );
-	$order_by = $postData["order_by"] ?? null; unset($postData["order_by"] );
-	
-	$result = $this->FunctionWrapper(array($this, "_personal_list"), [
-		"postData" => $postData,
-		"option" => [
-			"limit" => $limit,
-			"offset" => $offset,
-			"order" => $order,
-			"order_by" => $order_by,
-		]
-	]);
+		$transaction_id = $detail["transaction_id"];
+		$employee_code  = $detail["receiver_employee_code"];
 
-	return $result;
-}
+		$detail["villa_code"]     = !empty($checkout["villa_code"]) ? $checkout["villa_code"] : "";
+		$detail["villa_name"]     = !empty($checkout["villa_name"]) ? $checkout["villa_name"] : "";
+		$detail["villa_geolocation"]     = !empty($villa["geolocation"]) ? $villa["geolocation"] : "";
+		$detail["guest_name"]     = !empty($checkout["guest_name"]) ? $checkout["guest_name"] : "";
+		$detail["check_in"]       = !empty($checkout["check_in"]) ? $checkout["check_in"] : "";
+		$detail["check_out"]      = !empty($checkout["check_out"]) ? $checkout["check_out"] : "";
+		$detail["employee_name"]  = !empty($employee["employee_name"]) ? $employee["employee_name"] : "";
+
+		return $detail;
+	}
+	public function _list($postData, $option) {
+		$list = parent::_list($postData, $option);
+		$transaction_no_list = array_column($list, "transaction_id");
+		$employee_code_list = array_column($list, "receiver_employee_code");
+		$checkout = $this->TransactionCheckoutModel->getAll(["transaction_no" => $transaction_no_list]);
+		$checkout = array_column($checkout, null, "transaction_no");
+		$employee = $this->UserInfoModel->getAll(["employee_code" => $employee_code_list]);
+		$employee = array_column($employee, null, "employee_code");
+
+		foreach ($list as $key => $value) {
+			$transaction_id = $value["transaction_id"];
+			$employee_code  = $value["receiver_employee_code"];
+
+			$list[$key]["villa_code"]     = !empty($checkout[$transaction_id]["villa_code"]) ? $checkout[$transaction_id]["villa_code"] : "";
+			$list[$key]["villa_name"]     = !empty($checkout[$transaction_id]["villa_name"]) ? $checkout[$transaction_id]["villa_name"] : "";
+			$list[$key]["guest_name"]     = !empty($checkout[$transaction_id]["guest_name"]) ? $checkout[$transaction_id]["guest_name"] : "";
+			$list[$key]["check_in"]       = !empty($checkout[$transaction_id]["check_in"]) ? $checkout[$transaction_id]["check_in"] : "";
+			$list[$key]["check_out"]      = !empty($checkout[$transaction_id]["check_out"]) ? $checkout[$transaction_id]["check_out"] : "";
+			$list[$key]["employee_name"]  = !empty($employee[$employee_code]["employee_name"]) ? $employee[$employee_code]["employee_name"] : "";
+		}
+
+		return $list;
+	}
+	public function _personal_list($postData, $option)
+	{
+		$login = $this->get_login_employee();
+		$postData["receiver_employee_code"] = $login["employee_code"];
+		$list = $this->_list($postData, $option);
+
+		return $list;
+	}
+	public function personal_list(){
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+		$limit = $postData["limit"] ?? 0; unset($postData["limit"] );
+		$offset = $postData["offset"] ?? 0; unset($postData["offset"] );
+		$order = $postData["order"] ?? null; unset($postData["order"] );
+		$order_by = $postData["order_by"] ?? null; unset($postData["order_by"] );
+		
+		$result = $this->FunctionWrapper(array($this, "_personal_list"), [
+			"postData" => $postData,
+			"option" => [
+				"limit" => $limit,
+				"offset" => $offset,
+				"order" => $order,
+				"order_by" => $order_by,
+			]
+		]);
+
+		return $result;
+	}
 //======================================================================================
 	public function _update($postData) {
 		parent::_update($postData);
