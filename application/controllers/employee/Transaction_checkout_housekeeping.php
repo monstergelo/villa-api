@@ -18,6 +18,13 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 		$this->load->model('TransactionCheckoutHousekeepingModel');
     $this->model = $this->TransactionCheckoutHousekeepingModel;
 
+		$this->map = [];
+		$this->map["status"] = [
+			"0" => "not yet",
+			"1" => "on going",
+			"2" => "done"
+		];
+
     $this->relation = [
 			[
         "name"  => "transaction_checkout_housekeeping_detail",
@@ -81,6 +88,7 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 		$detail["check_in"]       = !empty($checkout["check_in"]) ? $checkout["check_in"] : "";
 		$detail["check_out"]      = !empty($checkout["check_out"]) ? $checkout["check_out"] : "";
 		$detail["employee_name"]  = !empty($employee["employee_name"]) ? $employee["employee_name"] : "";
+		$detail["status_string"] = $this->map["status"][$detail["status"]];
 
 		return $detail;
 	}
@@ -103,6 +111,7 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 			$list[$key]["check_in"]       = !empty($checkout[$transaction_id]["check_in"]) ? $checkout[$transaction_id]["check_in"] : "";
 			$list[$key]["check_out"]      = !empty($checkout[$transaction_id]["check_out"]) ? $checkout[$transaction_id]["check_out"] : "";
 			$list[$key]["employee_name"]  = !empty($employee[$employee_code]["employee_name"]) ? $employee[$employee_code]["employee_name"] : "";
+			$list[$key]["status_string"] = $this->map["status"][$value["status"]];
 		}
 
 		return $list;
@@ -138,7 +147,7 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 	public function _update($postData) {
 		parent::_update($postData);
 
-		if(!empty($postData["status"]) AND $postData["status"] == 4) {
+		if(!empty($postData["status"]) AND $postData["status"] == 2) {
 			$housekeeping = $this->TransactionCheckoutHousekeepingModel->getOne(["id" => $postData["id"]]);
 			$detail = $this->TransactionCheckoutHousekeepingDetailModel->getAll(["housekeeping_id" => $postData["id"]]);
 			$old_checkout_detail = $this->TransactionCheckoutDetailModel->getAll(["transaction_id" => $housekeeping["transaction_id"], "room_name" => $housekeeping["room_name"]]);
