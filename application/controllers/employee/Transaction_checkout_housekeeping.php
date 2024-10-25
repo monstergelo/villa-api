@@ -94,6 +94,9 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 	}
 	public function _list($postData, $option) {
 		$list = parent::_list($postData, $option);
+		if(empty($list)) {
+			return [];
+		}
 		$transaction_no_list = array_column($list, "transaction_id");
 		$employee_code_list = array_column($list, "receiver_employee_code");
 		$checkout = $this->TransactionCheckoutModel->getAll(["transaction_no" => $transaction_no_list]);
