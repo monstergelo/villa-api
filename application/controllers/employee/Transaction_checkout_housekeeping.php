@@ -122,13 +122,13 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 	public function _personal_list($postData, $option)
 	{
 		$login = $this->get_login_employee();
-		if(!empty($login["department"] AND strtolower($login["department"] = 'spv_housekeeping'))) {
-			$list = $this->_list($postData, $option);
-		} else {
-			$postData["receiver_employee_code"] = $login["employee_code"];
-			$list = $this->_list($postData, $option);
-		}
-
+		// if(!empty($login["department"] AND strtolower($login["department"] = 'spv_housekeeping'))) {
+		// 	$list = $this->_list($postData, $option);
+		// } else {
+		// }
+		
+		$postData["receiver_employee_code"] = $login["employee_code"];
+		$list = $this->_list($postData, $option);
 
 		return $list;
 	}
