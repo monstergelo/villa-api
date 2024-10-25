@@ -51,6 +51,15 @@ class Transaction_checkout_housekeeping extends MY_Controller {
     ];
 
     $this->params = [
+			"list" => [
+        "transaction_id" => null,
+				"inspection_date" => null,
+				"room_name" => null,
+				"receiver_employee_code" => null,
+				"status" => null,
+				"notes" => null,
+        "transaction_checkout_housekeeping_detail" => null,
+      ],
       "detail" => [
         "transaction_id" => null,
 				"inspection_date" => null,
@@ -108,6 +117,18 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 			$transaction_id = $value["transaction_id"];
 			$employee_code  = $value["receiver_employee_code"];
 
+			if(empty($list[$key]["transaction_checkout_housekeeping_detail"])) {
+				$list[$key]["damaged_item"] = 0;
+			} else {
+				$damaged_count = 0;
+				foreach ($list[$key]["transaction_checkout_housekeeping_detail"] as $key2 => $value2) {
+					if($value2['actual_qty'] < $value2["qty"]) {
+						$damaged_count++;
+					}
+				}
+				$list[$key]["damaged_item"] = $damaged_count;
+			}
+
 			$list[$key]["villa_code"]     = !empty($checkout[$transaction_id]["villa_code"]) ? $checkout[$transaction_id]["villa_code"] : "";
 			$list[$key]["villa_name"]     = !empty($checkout[$transaction_id]["villa_name"]) ? $checkout[$transaction_id]["villa_name"] : "";
 			$list[$key]["guest_name"]     = !empty($checkout[$transaction_id]["guest_name"]) ? $checkout[$transaction_id]["guest_name"] : "";
@@ -115,6 +136,8 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 			$list[$key]["check_out"]      = !empty($checkout[$transaction_id]["check_out"]) ? $checkout[$transaction_id]["check_out"] : "";
 			$list[$key]["employee_name"]  = !empty($employee[$employee_code]["employee_name"]) ? $employee[$employee_code]["employee_name"] : "";
 			$list[$key]["status_string"] = $this->map["status"][$value["status"]];
+			
+			unset($list[$key]["transaction_checkout_housekeeping_detail"]);
 		}
 
 		return $list;
