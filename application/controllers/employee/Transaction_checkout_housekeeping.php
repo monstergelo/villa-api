@@ -255,6 +255,13 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 			if(!empty($update_missing)) {
 				$this->VillaInventoryModel->update_batch($update_missing);
 			}
+
+			$missing_report = $this->TransactionCheckoutDetailModel->getAll(["transaction_id" => $housekeeping["transaction_id"]]);
+			$missing_report = array_multicolumn($missing_report, ["room_name", "product_code", "product_name", "product_unit", "total_qty"]);
+
+			return [
+				"data" => $missing_report
+			];
     }
 
 		return true;
