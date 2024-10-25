@@ -176,6 +176,11 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 	}
 //======================================================================================
 	public function _update($postData) {
+		if(!empty($postData["transaction_checkout_housekeeping_detail"])) {
+			foreach ($postData["transaction_checkout_housekeeping_detail"] as $key => $value) {
+				unset($postData["transaction_checkout_housekeeping_detail"][$key]["last_qty"]);
+			}
+		}
 		parent::_update($postData);
 
 		if(!empty($postData["status"]) AND $postData["status"] == 2) {
