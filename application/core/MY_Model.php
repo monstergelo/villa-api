@@ -108,6 +108,9 @@ class MY_Model extends CI_Model{
   }
   //=========================================================================================
   public function insert_batch($data) {
+		if(empty($data)) {
+			return null;
+		}
     $query = $this->db->insert_batch($this->tablename, $data, "id");
 
     $lastId = $this->db->insert_id();
