@@ -16,6 +16,12 @@ class MY_Model extends CI_Model{
 
     $this->load->helper('function_helper');
     // $this->db->db_debug = false;
+
+		$this->no_date_table = [
+			"chat_read_log",
+			"merchant_chat_read_log",
+			"user_log",
+		];
   }
 
   final protected function query($sql, $bind=false, $return_object = true){
@@ -98,12 +104,23 @@ class MY_Model extends CI_Model{
   }
   //=========================================================================================
   public function insert($data) {
+		if(!in_array($this->tablename, $this->no_date_table)){
+			$data["date_inserted"] = !empty($data["date_inserted"]) ? $data["date_inserted"] : date("Y-m-d H:i:s"); 
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s"); 
+		}
+
     $query = $this->db->insert($this->tablename , $data);
     return $this->db->insert_id();
   }
   //=========================================================================================
   public function insert_empty($data) {
-    $query = $this->db->insert($this->tablename , []);
+		$pushData = [];
+		if(!in_array($this->tablename, $this->no_date_table)){
+			$pushData["date_inserted"] = date("Y-m-d H:i:s"); 
+			$pushData["date_last_updated"] = date("Y-m-d H:i:s"); 
+		}
+
+    $query = $this->db->insert($this->tablename , $pushData);
     return $this->db->insert_id();
   }
   //=========================================================================================
@@ -111,6 +128,14 @@ class MY_Model extends CI_Model{
 		if(empty($data)) {
 			return null;
 		}
+
+		if(!in_array($this->tablename, $this->no_date_table)){
+			foreach ($data as $key => $value) {
+				$data[$key]["date_inserted"] = !empty($data[$key]["date_inserted"]) ? $data[$key]["date_inserted"] : date("Y-m-d H:i:s"); 
+				$data[$key]["date_last_updated"] = !empty($data[$key]["date_last_updated"]) ? $data[$key]["date_last_updated"] : date("Y-m-d H:i:s"); 
+			}
+		}
+
     $query = $this->db->insert_batch($this->tablename, $data, "id");
 
     $lastId = $this->db->insert_id();
@@ -118,6 +143,10 @@ class MY_Model extends CI_Model{
   }
   //=========================================================================================
   public function update($data, $id) {
+		if(!in_array($this->tablename, $this->no_date_table)){
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s"); 
+		}
+
     $this->db->where('id', $id);
     $query = $this->db->update($this->tablename , $data);
     return $query;
@@ -131,6 +160,12 @@ class MY_Model extends CI_Model{
         }
       }
     }
+
+		if(!in_array($this->tablename, $this->no_date_table)){
+			foreach ($data as $key => $value) {
+				$data[$key]["date_last_updated"] = !empty($data[$key]["date_last_updated"]) ? $data[$key]["date_last_updated"] : date("Y-m-d H:i:s"); 
+			}
+		}
 
     $query = $this->db->update_batch($this->tablename, $data, "id");
     return $query;

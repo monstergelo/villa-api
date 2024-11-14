@@ -49,6 +49,8 @@ class InventoryMutationModel extends MY_Model {
         "qty"           => -1 * $value["qty"],
         "ref_table"     => 'inventory_mutation',
         "ref_id"        => $data["inserted_id"],
+        "date_inserted"        => date("Y-m-d H:i:s"),
+        "date_last_updated"    => date("Y-m-d H:i:s"),
       ];
   
       $query = $this->db->insert("inventory_log", $pushData); 
@@ -122,33 +124,38 @@ class InventoryMutationModel extends MY_Model {
   }
 //=========================================================================
   public function updateBatch($data) {
-          try {
-              $result = $this->db->update_batch('inventory_log', $data, 'id');
+		try {
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+			$result = $this->db->update_batch('inventory_log', $data, 'id');
 
-              return $result;
-          } catch(Exception $e) {
+			return $result;
+		} catch(Exception $e) {
 
-          }
+		}
   }
 //=========================================================================
   public function insertLog($data) {
-          try {
-              $result = $this->db->insert_batch('inventory_log', $data);
+		try {
+			$data["date_inserted"] = !empty($data["date_inserted"]) ? $data["date_inserted"] : date("Y-m-d H:i:s"); 
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+			$result = $this->db->insert_batch('inventory_log', $data);
 
-              return $result;
-          } catch(Exception $e) {
+			return $result;
+		} catch(Exception $e) {
 
-          }
+		}
   }
 //=========================================================================
   public function insertDetail($data) {
-          try {
-              $result = $this->db->insert_batch('inventory_mutation_detail', $data);
+		try {
+			$data["date_inserted"] = !empty($data["date_inserted"]) ? $data["date_inserted"] : date("Y-m-d H:i:s"); 
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+			$result = $this->db->insert_batch('inventory_mutation_detail', $data);
 
-              return $result;
-          } catch(Exception $e) {
+			return $result;
+		} catch(Exception $e) {
 
-          }
+		}
   }
 //=========================================================================
   public function delete($id) {

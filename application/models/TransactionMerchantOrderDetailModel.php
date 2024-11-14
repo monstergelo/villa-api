@@ -82,6 +82,8 @@ class TransactionMerchantOrderDetailModel extends MY_Model {
 
   public function updatePayment($data, $id){
     try {
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+			
       $this->db->where('id', $id);
       $this->db->update('transaction_merchant_order_payment', $data);
       
@@ -90,6 +92,8 @@ class TransactionMerchantOrderDetailModel extends MY_Model {
   }
   public function updateGrandTotal($data, $id){
     try {
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+
       $this->db->where('id', $id);
       $this->db->update('transaction_merchant_order', $data);
       
@@ -98,17 +102,17 @@ class TransactionMerchantOrderDetailModel extends MY_Model {
   }
   public function insert_detail($data){
     try {
+			$data["date_inserted"] = !empty($data["date_inserted"]) ? $data["date_inserted"] : date("Y-m-d H:i:s"); 
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+
       $this->db->insert_batch('transaction_merchant_order_detail', $data);
-      
-      
     } catch (Exception $e) {
     }
   }
   public function updateOrder($data){
     try {
+
       $this->db->update_batch('transaction_merchant_order_detail', $data, 'id');
-      
-      
     } catch (Exception $e) {
     }
   }
@@ -125,9 +129,10 @@ class TransactionMerchantOrderDetailModel extends MY_Model {
 
   public function updateOrderTotal($id, $data){
     try {
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+
       $this->db->where('id', $id);
       $this->db->update('transaction_merchant_order', $data);
-      
     } catch (Exception $e) {
     }
   }

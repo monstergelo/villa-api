@@ -58,6 +58,9 @@
 
 		public function insert_command($data) {
 			try {
+				$data["date_inserted"] = !empty($data["date_inserted"]) ? $data["date_inserted"] : date("Y-m-d H:i:s"); 
+				$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s"); 
+				
 				$thisDb = $this->load->database('default', TRUE);
 				$thisDb->insert('api_token', $data);
 			} 
@@ -68,6 +71,9 @@
 
 		public function insert_command_by_area($area, $data) {
 			try {
+				$data["date_inserted"] = !empty($data["date_inserted"]) ? $data["date_inserted"] : date("Y-m-d H:i:s"); 
+				$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s"); 
+				
 				$thisDb = $this->load->database($area, TRUE);
 				$thisDb->insert('api_token', $data);
 			} 
@@ -78,6 +84,8 @@
 
 		public function update_command($id, $data) {
 			try {
+				$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s"); 
+
 				$thisDb = $this->load->database('default', TRUE);
 				$thisDb->where('id', $id);
 				$thisDb->update('api_token', $data);

@@ -165,6 +165,9 @@ class TransactionMerchantOrderModel extends MY_Model {
   }
   public function updateBatch($data) {
     try {
+				foreach ($data as $key => $value) {
+					$data[$key]["date_last_updated"] = !empty($data[$key]["date_last_updated"]) ? $data[$key]["date_last_updated"] : date("Y-m-d H:i:s");
+				}
         $result = $this->db->update_batch('inventory_log', $data, 'id');
 
         return $result;
@@ -174,6 +177,8 @@ class TransactionMerchantOrderModel extends MY_Model {
   }
   public function updateData($data,$id) {
     try {
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+
       $this->db->where('id', $id);
       $this->db->update('transaction_merchant_received_order', $data);
 
@@ -238,9 +243,10 @@ class TransactionMerchantOrderModel extends MY_Model {
   }
   public function insertNew($data) {
     try {
-      $this->db->insert('transaction_merchant_order_payment', $data);
-      
+			$data["date_inserted"] = !empty($data["date_inserted"]) ? $data["date_inserted"] : date("Y-m-d H:i:s"); 
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
 
+      $this->db->insert('transaction_merchant_order_payment', $data);
     } catch(Exception $e) {
 
     }
@@ -285,12 +291,10 @@ class TransactionMerchantOrderModel extends MY_Model {
   }
   public function updateStatus($id, $data) {
     try {
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
 
       $this->db->where('id', $id);
       $this->db->update('transaction_merchant_order', $data);
-      
-      
-
     } catch(Exception $e) {
 
     }
@@ -310,17 +314,19 @@ class TransactionMerchantOrderModel extends MY_Model {
   }
   public function updatePayment($data, $id){
     try {
+			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+
       $this->db->where('id', $id);
       $this->db->update('transaction_merchant_order_payment', $data);
-      
     } catch (Exception $e) {
     }
   }
   public function receivedOrder($data, $id){
     try {
-      $this->db->where('parent_id', $id);
+      $data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+			
+			$this->db->where('parent_id', $id);
       $this->db->update('transaction_merchant_order_payment', $data);
-      
     } catch (Exception $e) {
     }
   }
