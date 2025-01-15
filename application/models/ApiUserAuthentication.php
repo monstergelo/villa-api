@@ -72,7 +72,9 @@
 		public function selectInfo($username) {
 			try {
 				$thisDb = $this->load->database('default', TRUE);
-				$query = $thisDb->query("SELECT user_info.* , (SELECT name from acl where id = user_info.acl_id) as position_name
+				$query = $thisDb->query("SELECT user_info.*, 
+										(SELECT name from acl where id = user_info.acl_id) as position_name,
+										(SELECT id from acl where id = user_info.acl_id) as position_id
 										 FROM user_info 
 										 WHERE username = '".$username."' 
 										 AND status = 1 LIMIT 1");

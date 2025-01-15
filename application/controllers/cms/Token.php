@@ -27,6 +27,7 @@ class Token extends MY_Controller {
             "username" => $username,
             "employee_name" => $user_info->employee_name,
             "user_role" => $user_info->position_name,
+            "user_role_id" => $user_info->position_id,
             "token" => $user_info->token,
             "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month'))),
             'dir_image' => "https://randomuser.me/api/portraits/men/4.jpg"
