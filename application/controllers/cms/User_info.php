@@ -69,6 +69,9 @@ class User_info extends MY_Controller {
 
       $postData[$filename] = "upload/".$this->model->tablename."/".$uploaded["err"]["file_name"];
     }
+
+		$code = $this->model->generate_code("N", "employee_code");
+		$postData["employee_code"] = $code;
     
     $result = $this->FunctionWrapper(array($this, "_create"), [
       "postData" => $postData
