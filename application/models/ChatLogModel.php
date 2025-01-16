@@ -48,7 +48,7 @@ class ChatLogModel extends MY_Model {
 
       CASE 
         WHEN l.command_code = 'CHAT_LOG_REQUEST_ASSIGN' THEN CONCAT(
-            provider.username, 
+            l.username, 
             ' assign ', 
             receiver.username ,
             ' to task ',
