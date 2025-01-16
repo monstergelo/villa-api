@@ -33,6 +33,7 @@ class MaintenanceModel extends MY_Model {
     $this->db->from("schedule_maintenance");
     $this->db->where("repeat_type IS NOT NULL");
     $this->db->where("repeat_type <>", "");
+    $this->db->where("status", "1");
 
     $query = $this->db->get()->result_array();
     return $query;
