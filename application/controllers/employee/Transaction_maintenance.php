@@ -371,7 +371,6 @@ public function _personal_list($postData) {
     }
   }
   
-
   $list = $this->_list($postData, []);
   return $list;
 }

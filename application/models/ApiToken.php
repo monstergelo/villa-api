@@ -53,7 +53,9 @@
 
       $result = $query->result_array();
 			$villa_code = array_column($result, "villa_code");
+			$villa_code = array_filter($villa_code, function($item) { return !empty($item); });
 			$villa_name = array_column($result, "villa_name");
+			$villa_name = array_filter($villa_name, function($item) { return !empty($item); });
 			$employee = !empty($result) ? $result[0] : [];
 			$employee["villa_code"] = $villa_code;
 			$employee["villa_name"] = $villa_name;

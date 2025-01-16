@@ -39,7 +39,9 @@ class TransactionMaintenanceModel extends MY_Model {
 
     foreach ($filter as $key => $value) {
       if(is_array($value)) {
-        $this->db->where_in($key, $value);
+				if(!empty($value)) {
+					$this->db->where_in($key, $value);
+				}
       } else {
 				if($key == 'department') {
 					$this->db->where("LOWER($key)", "LOWER('$value')", false);
