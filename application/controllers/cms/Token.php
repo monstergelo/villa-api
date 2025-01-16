@@ -30,7 +30,7 @@ class Token extends MY_Controller {
             "user_role_id" => $user_info->position_id,
             "token" => $user_info->token,
             "expired_at" => strtotime(date('Y-m-d H:i:s', strtotime('+1 month'))),
-            'dir_image' => "https://randomuser.me/api/portraits/men/4.jpg"
+            'dir_image' => base_url().$user_info->profile_picture
         )));
       }
       else {
