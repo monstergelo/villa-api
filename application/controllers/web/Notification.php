@@ -25,7 +25,17 @@ class Notification extends MY_Controller {
     ];
 
     $this->params = [
-      
+      "list" => [
+				"user_id" => null,
+				"user_type" => null,
+				"type" => null,
+				"title" => null,
+				"body" => null,
+				"data" => null,
+				"status" => null,
+				"date_inserted" => null,
+				"date_last_updated" => null
+			]
     ];
 	}
 //=========================================================================================
