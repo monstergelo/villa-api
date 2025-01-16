@@ -621,12 +621,45 @@ class Chat_log extends MY_Controller {
   }
 //===================================================================================================
   public function _list_chat_member($postData) {
-    $filter = [
-      "department" => $postData["department"],
-      "villa_code" => $postData["villa_code"] ?? '',
-      "maintenance_no" => $postData["maintenance_no"] ?? '',
-    ];
-    $result = $this->ChatLogModel->get_chat_member($filter);
+    // $filter = [
+    //   "department" => $postData["department"],
+    //   "villa_code" => $postData["villa_code"] ?? '',
+    //   "maintenance_no" => $postData["maintenance_no"] ?? '',
+    // ];
+    // $result = $this->ChatLogModel->get_chat_member($filter);
+
+		$roles = [];
+		if(strtolower($postData["department"]) == 'engineering') {
+			$roles = [
+				"superadmin",
+				"Engineering",
+				"SPV_Engineering",
+				"General_Manager",
+				"Owner",
+			];
+		} else if(strtolower($postData["department"]) == 'housekeeping') {
+			$roles = [
+				"superadmin",
+				"Housekeeping",
+				"SPV_Housekeeping",
+				"General_Manager",
+				"Owner",
+			];
+		} else {
+			$roles = [
+				"superadmin",
+				"Engineering",
+				"Housekeeping",
+				"Purchasing",
+				"SPV_Engineering",
+				"SPV_Housekeeping",
+				"Finance",
+				"Customer_Service",
+				"General_Manager",
+				"Owner",
+			];
+		}
+		$result = $this->ChatLogModel->get_chat_member(["department" => $roles]);
 
     return $result;
   }

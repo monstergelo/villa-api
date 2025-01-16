@@ -82,7 +82,7 @@ class ChatLogModel extends MY_Model {
     JOIN transaction_maintenance m ON m.id = l.ref_id
     LEFT JOIN user_info receiver ON m.receiver_employee_code = receiver.employee_code
     LEFT JOIN user_info provider ON m.provider_employee_code = provider.employee_code
-    WHERE (LOWER(m.category) = :department OR LOWER(m.department) = :department)
+    WHERE (LOWER(m.category) = :department OR LOWER(m.department) = :department )
     AND (
       l.command_code = 'CHAT_LOG_REQUEST_ASSIGN'
       OR l.command_code = 'CHAT_LOG_REQUEST_CREATE'
@@ -235,21 +235,30 @@ public function get_reply($filter) {
   }
 //====================================================================
   public function get_chat_member($filter) {
-    $query = $this->query(
-      "SELECT DISTINCT
-        u.id AS user_id,
-        u.username,
-        u.employee_name
-      FROM chat_log c
-      JOIN user_info u ON u.username = c.pic
-      WHERE c.department = :department
-      AND c.villa_code = :villa_code
-      AND c.maintenance_no = :maintenance_no
-      ", [
-        ":department" => $filter["department"],
-        ":villa_code" => $filter["villa_code"],
-        ":maintenance_no" => $filter["maintenance_no"],
-      ]);
+    // $query = $this->query(
+    //   "SELECT DISTINCT
+    //     u.id AS user_id,
+    //     u.username,
+    //     u.employee_name
+    //   FROM chat_log c
+    //   JOIN user_info u ON u.username = c.pic
+    //   WHERE c.department = :department
+    //   AND c.villa_code = :villa_code
+    //   AND c.maintenance_no = :maintenance_no
+    //   ", [
+    //     ":department" => $filter["department"],
+    //     ":villa_code" => $filter["villa_code"],
+    //     ":maintenance_no" => $filter["maintenance_no"],
+    //   ]);
+
+		$this->db->distinct();
+		$this->db->select("u.id AS user_id");
+		$this->db->select("u.username");
+		$this->db->select("u.employee_name");
+		$this->db->from("user_info u");
+		$this->db->join("acl r", "u.acl_id = r.id");
+		$this->db->where_in("r.name", $filter["department"]);
+		$query = $this->db->get();
   
     return $query->result_array();
   }
