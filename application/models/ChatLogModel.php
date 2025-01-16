@@ -52,16 +52,16 @@ class ChatLogModel extends MY_Model {
             ' assign ', 
             receiver.username ,
             ' to task ',
-            m.description
+            m.title
           )
         WHEN l.command_code = 'CHAT_LOG_REQUEST_CREATE' THEN CONCAT(
-              'request ticket #', 
-              m.id,
+              'request ticket ', 
+							m.title,
               ' has opened' 
             )
         WHEN l.command_code = 'CHAT_LOG_REQUEST_STATUS' THEN CONCAT(
-              'request ticket #', 
-              m.id,
+              'request ticket ', 
+              m.title,
               ' ',
               l.description
             )
