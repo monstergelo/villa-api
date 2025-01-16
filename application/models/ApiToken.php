@@ -46,14 +46,20 @@
           v.name AS villa_name
         FROM api_token t
         LEFT JOIN user_info u ON t.username = u.username
-        LEFT JOIN villa_employee e ON e.employee_code = u.employee_code
-        LEFT JOIN villa v ON v.id = e.villa_id
+        LEFT JOIN user_info_villa e ON e.parent_id = u.id
+        LEFT JOIN villa v ON v.code = e.villa_code
         WHERE t.token = ?
       ", [$token]);
 
-      $result = $query->row_array();
+      $result = $query->result_array();
+			$villa_code = array_column($result, "villa_code");
+			$villa_name = array_column($result, "villa_name");
+			$employee = !empty($result) ? $result[0] : [];
+			$employee["villa_code"] = $villa_code;
+			$employee["villa_name"] = $villa_name;
 
-      return $result;
+
+      return $employee;
     }
 
 		public function insert_command($data) {
