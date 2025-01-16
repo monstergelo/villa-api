@@ -236,7 +236,7 @@ class Cron_maintenance extends MY_Controller {
 
       $insert_data = [
         "transaction_date" => date('Y-m-d'),
-        "category" => $value["category"],
+        "category" => $value["department"],
         "title" => $value["name"],
         "task_name" => $value["name"],
         "villa_code" => $value["villa_code"],

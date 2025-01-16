@@ -345,19 +345,10 @@ class Transaction_maintenance extends MY_Controller {
 //======================================================================================
 public function _personal_list($postData) {
   $employee = $this->get_login_employee();
-  // $date = $postData["date"] ?? null;
-  // unset($postData["date"]);
+	if(!empty($employee["villa_code"])) {
+		$postData["villa_code"] = $employee["villa_code"];
+	}
 
-  // if(!empty($date)) {
-  //   $end_day = strtotime($date. '+1 day -1 microsecond');
-  //   $end_day = date("Y-m-d H:i:s", $end_day);
-    
-  //   $start_day = strtotime($date);
-  //   $start_day = date("Y-m-d", $start_day);
-
-  //   $postData["check_in <"] = $end_day;
-  //   $postData["check_out >"] = $start_day;
-  // }
   $start_date = $postData["start_date"] ?? null;
   unset($postData["start_date"]);
   if(!empty($start_date)){
@@ -376,7 +367,7 @@ public function _personal_list($postData) {
     $postData["receiver_employee_code"] = $employee["employee_code"];
   } else {
     if(in_array(strtolower($employee["department"]), array_keys($this->restricted_role))){
-      $postData["category"] = $this->restricted_role[strtolower($employee["department"])];
+      $postData["department"] = $this->restricted_role[strtolower($employee["department"])];
     }
   }
   
