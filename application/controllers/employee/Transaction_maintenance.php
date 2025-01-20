@@ -153,6 +153,7 @@ class Transaction_maintenance extends MY_Controller {
         "status" => null,
         "check_in" => null,
         "check_out" => null,
+        "date_inserted" => null,
       ],
       "detail" => [
         "transaction_date" => null,
@@ -180,6 +181,7 @@ class Transaction_maintenance extends MY_Controller {
         "transaction_maintenance_image" => null,
         "transaction_maintenance_feedback_image" => null,
         "transaction_maintenance_feedback" => null,
+        "date_inserted" => null,
       ]
     ];
 	}
@@ -334,6 +336,7 @@ class Transaction_maintenance extends MY_Controller {
         "duration" => $duration,
         "priority" => $this->mapping["priority"][$item["priority"]] ?? '',
         "status" => $this->mapping["status"][$item["status"]] ?? '',
+        "date_inserted" => $item["date_inserted"],
       ];
 
       if($simplified["status"] == "handled" AND empty($simplified["receiver"]["employee_code"])){
@@ -445,6 +448,7 @@ public function personal_monthly_list() {
       "title" => $detail["title"],
       "description" => $detail["description"],
       "status" => $this->mapping["status"][$detail["status"]] ?? '',
+      "date_inserted" => $detail["date_inserted"],
       "transaction_maintenance_to_do" => array_reduce($detail["transaction_maintenance_to_do"], function($result, $current) use($detail) {
         $key = $current["category"];
         $val = [
