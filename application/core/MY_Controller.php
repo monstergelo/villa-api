@@ -530,7 +530,7 @@ class MY_Controller extends CI_Controller {
     $model_field = array_to_associative($this->model->field);
     $data = fill_array_keys($postData, $this->params["create"] ?? $model_field, ["id", "pic"]); 
     $data = filter_array($data); 
-    $data = filter_null($data);  
+    $data = filter_null($data);
 
     $transactionId = $this->model->update($data, $data["id"]);
     $updatedData = $this->model->getOne(["id" => $data["id"]]);

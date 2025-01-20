@@ -137,21 +137,6 @@ class Transaction_maintenance extends MY_Controller {
     ];
 
     $this->params = [
-      "create" => [
-        "transaction_date" => null,
-        "transaction_no" => null,
-        "villa_code" => null,
-        "villa_name" => null,
-        "type" => null,
-        "category" => null,
-        "priority" => null,
-        "title" => null,
-        "description" => null,
-        "provider_employee_code" => null,
-        "receiver_employee_code" => null,
-        "cost" => null,
-        "status" => null,
-      ],
       "list" => [
         "villa" => null,
         "transaction_date" => null,
@@ -216,7 +201,7 @@ class Transaction_maintenance extends MY_Controller {
     $maintenance_template = $this->MaintenanceToDoModel->getAll(["parent_id" => $postData["template_id"]]);
 
     $postData["transaction_no"] = $code;
-    $postData["transaction_date"] = date('Y-m-d h:i:s');
+    $postData["transaction_date"] = date('Y-m-d H:i:s');
     $postData["provider_employee_code"] = $employee["employee_code"];
     $postData["villa_name"] = $villa["name"];
     $postData["requestor_name"] = "";
@@ -411,6 +396,11 @@ public function personal_monthly_list() {
 //======================================================================================
   public function _detail($postData) {
     $detail = parent::_detail($postData);
+		$date1 = date_create($detail["check_in"]);
+		$date2 = date_create($detail["check_out"]);
+		$diff = date_diff($date1,$date2);
+		$duration = $diff->format("%H:%i:%s");
+
     $detail = [
       "id" => $detail["id"],
       "transaction_no" => $detail["transaction_no"],
@@ -428,6 +418,9 @@ public function personal_monthly_list() {
       ],
       "check_in" => $detail["check_in"],
       "check_out" => $detail["check_out"],
+      "start_task" => date("H:i:s", strtotime($detail["check_in"])),
+      "end_task" => date("H:i:s", strtotime($detail["check_out"])),
+      "duration" => $duration,
       "type" => $this->mapping["type"][$detail["type"]] ?? '',
       "villa_name" => $detail["villa"]["name"] ?? '',
       "title" => $detail["title"],
@@ -483,6 +476,112 @@ public function personal_monthly_list() {
 
     return $detail;
   }
+//======================================================================================
+	public function _start_task($postData) {
+		if(empty($postData["id"])) {
+			throw new Exception("Id not found");
+		}
+
+		$task = $this->model->getOne(["id" => $postData["id"]]);
+		$current_date = date("Y-m-d");
+		$check_in = date("Y-m-d", strtotime($task["check_in"]));
+		$check_out = date("Y-m-d", strtotime($task["check_out"]));
+		if (!($current_date >= $check_in AND $current_date <= $check_out)) {
+			throw new Exception("Task not available today");
+		}
+
+		if(empty($postData["start"])) {
+			$now = date("H:i:s");
+		} else {
+			$now = date("H:i:s", strtotime($postData["start"]));
+		}
+		$check_in = $check_in." ".$now;
+
+		$updateData = [
+			"id" => $postData["id"],
+			"check_in" => $check_in,
+			"status" => $postData["status"],
+		];
+
+		return parent::_update($updateData);
+	}
+
+	public function start_task() {
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+		$postData["status"] = 1; //on progress
+
+		$new_status = $this->mapping["status"][$postData["status"]];
+		$postData["log_data"] = [
+			"command_code" => "CHAT_LOG_REQUEST_STATUS",
+			"description" => "status chaged to $new_status",
+			"ref_table" => "transaction_maintenance",
+			"ref_id" => $postData["id"],
+		];
+		$_POST = $postData;
+
+		$result = $this->FunctionWrapper(array($this, "_start_task"), [
+			"postData" => $postData,
+		]);
+	
+		return $result;
+	}
+//======================================================================================
+	public function _end_task($postData) {
+		if(empty($postData["id"])) {
+			throw new Exception("Id not found");
+		}
+
+		$task = $this->model->getOne(["id" => $postData["id"]]);
+		$current_date = date("Y-m-d");
+		$check_in = date("H:i:s", strtotime($task["check_in"]));
+		$check_out = date("Y-m-d", strtotime($task["check_out"]));
+		if($check_in == "00:00:00" OR $task["status"] < 1) {
+			throw new Exception("Task not started yet");
+		}
+
+		if($task["status"] > 1) {
+			throw new Exception("Task already done");
+		}
+
+		if(empty($postData["duration"])) {
+			$now = date("H:i:s");
+		} else {
+			$duration = date("H:i:s", strtotime($postData["duration"]));
+			$hour = date("H", strtotime($duration));
+			$minute = date("i", strtotime($duration));
+			$second = date("s", strtotime($duration));
+			$now = date("H:i:s", strtotime($task["check_in"]. " +$hour hours +$minute minutes +$second seconds"));
+		}
+		$check_out = $check_out." ".$now;
+
+		$updateData = [
+			"id" => $postData["id"],
+			"check_out" => $check_out,
+			"status" => $postData["status"],
+		];
+
+		return parent::_update($updateData);
+	}
+
+	public function end_task() {
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+		$postData["status"] = 2; //done
+
+		$new_status = $this->mapping["status"][$postData["status"]];
+		$postData["log_data"] = [
+			"command_code" => "CHAT_LOG_REQUEST_STATUS",
+			"description" => "status chaged to $new_status",
+			"ref_table" => "transaction_maintenance",
+			"ref_id" => $postData["id"],
+		];
+		$_POST = $postData;
+
+		$result = $this->FunctionWrapper(array($this, "_end_task"), [
+			"postData" => $postData,
+		]);
+
+		return $result;
+	}
 }
 
 //======================================================================
