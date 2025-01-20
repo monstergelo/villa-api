@@ -226,6 +226,8 @@ class Transaction_maintenance extends MY_Controller {
       throw new Exception("Id not found");
     }
 
+    $task = $this->model->getOne(["id" => $postData["id"]]);
+
     if(isset($postData["villa_code"])) {
       $villa = $this->VillaModel->getOne(["code" => $postData["villa_code"]]);
       $postData["villa_name"] = $villa["name"];
@@ -244,6 +246,14 @@ class Transaction_maintenance extends MY_Controller {
           "status" => 0
         ];
       }, $maintenance_template);
+    }
+
+    if(!empty($postData["start"])) {
+      $postData["check_in"] = $postData["start"];
+    }
+
+    if(!empty($postData["end"])) {
+      $postData["check_out"] = $postData["end"];
     }
 
     return parent::_update($postData);
@@ -294,6 +304,11 @@ class Transaction_maintenance extends MY_Controller {
 
     $list = parent::_list($postData, $option);
     $list = array_map(function($item) {
+      $date1 = date_create($item["check_in"]);
+      $date2 = date_create($item["check_out"]);
+      $diff = date_diff($date1,$date2);
+      $duration = $diff->format("%H:%i:%s");
+
       $simplified = [
         "id" => $item["id"],
         "transaction_no" => $item["transaction_no"],
@@ -314,6 +329,9 @@ class Transaction_maintenance extends MY_Controller {
         ],
         "start_date" => $item["check_in"],
         "deadline" => $item["check_out"],
+        "start_task" => date("H:i:s", strtotime($item["check_in"])),
+        "end_task" => date("H:i:s", strtotime($item["check_out"])),
+        "duration" => $duration,
         "priority" => $this->mapping["priority"][$item["priority"]] ?? '',
         "status" => $this->mapping["status"][$item["status"]] ?? '',
       ];
@@ -357,6 +375,7 @@ public function _personal_list($postData) {
   }
   
   $list = $this->_list($postData, []);
+
   return $list;
 }
 
@@ -500,7 +519,6 @@ public function personal_monthly_list() {
 		$updateData = [
 			"id" => $postData["id"],
 			"check_in" => $check_in,
-			"status" => $postData["status"],
 		];
 
 		return parent::_update($updateData);
@@ -508,16 +526,16 @@ public function personal_monthly_list() {
 
 	public function start_task() {
 		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
-		$postData["status"] = 1; //on progress
+		// $postData["status"] = 1; //on progress
 
-		$new_status = $this->mapping["status"][$postData["status"]];
-		$postData["log_data"] = [
-			"command_code" => "CHAT_LOG_REQUEST_STATUS",
-			"description" => "status chaged to $new_status",
-			"ref_table" => "transaction_maintenance",
-			"ref_id" => $postData["id"],
-		];
-		$_POST = $postData;
+		// $new_status = $this->mapping["status"][$postData["status"]];
+		// $postData["log_data"] = [
+		// 	"command_code" => "CHAT_LOG_REQUEST_STATUS",
+		// 	"description" => "status chaged to $new_status",
+		// 	"ref_table" => "transaction_maintenance",
+		// 	"ref_id" => $postData["id"],
+		// ];
+		// $_POST = $postData;
 
 		$result = $this->FunctionWrapper(array($this, "_start_task"), [
 			"postData" => $postData,
@@ -557,7 +575,6 @@ public function personal_monthly_list() {
 		$updateData = [
 			"id" => $postData["id"],
 			"check_out" => $check_out,
-			"status" => $postData["status"],
 		];
 
 		return parent::_update($updateData);
@@ -565,20 +582,20 @@ public function personal_monthly_list() {
 
 	public function end_task() {
 		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
-		$postData["status"] = 2; //done
+		// $postData["status"] = 2; //done
 
-		$new_status = $this->mapping["status"][$postData["status"]];
-		$postData["log_data"] = [
-			"command_code" => "CHAT_LOG_REQUEST_STATUS",
-			"description" => "status chaged to $new_status",
-			"ref_table" => "transaction_maintenance",
-			"ref_id" => $postData["id"],
-		];
-		$_POST = $postData;
+		// $new_status = $this->mapping["status"][$postData["status"]];
+		// $postData["log_data"] = [
+		// 	"command_code" => "CHAT_LOG_REQUEST_STATUS",
+		// 	"description" => "status chaged to $new_status",
+		// 	"ref_table" => "transaction_maintenance",
+		// 	"ref_id" => $postData["id"],
+		// ];
+		// $_POST = $postData;
 
-		$result = $this->FunctionWrapper(array($this, "_end_task"), [
-			"postData" => $postData,
-		]);
+		// $result = $this->FunctionWrapper(array($this, "_end_task"), [
+		// 	"postData" => $postData,
+		// ]);
 
 		return $result;
 	}
