@@ -307,7 +307,7 @@ class Transaction_maintenance extends MY_Controller {
       $date1 = date_create($item["check_in"]);
       $date2 = date_create($item["check_out"]);
       $diff = date_diff($date1,$date2);
-      $duration = $diff->format("%H:%i:%s");
+      $duration = $diff->format("%H:%I:%S");
 
       $simplified = [
         "id" => $item["id"],
@@ -418,7 +418,7 @@ public function personal_monthly_list() {
 		$date1 = date_create($detail["check_in"]);
 		$date2 = date_create($detail["check_out"]);
 		$diff = date_diff($date1,$date2);
-		$duration = $diff->format("%H:%i:%s");
+		$duration = $diff->format("%H:%I:%S");
 
     $detail = [
       "id" => $detail["id"],
