@@ -44,18 +44,52 @@ class Notification extends MY_Controller {
     $token  = str_replace('Bearer ', '', $bearer);
     $employee = $this->ApiToken->get_employee_info($token);
 
-    $list = parent::_list([
-      "user_id" => $employee["employee_id"],
-    ], [
-			"order" => "DESC",
-			"order_by" => "date_inserted"
+		$list = [];
+		$chat_notif = $this->model->chat_notification($employee["employee_id"]);
+		if(!empty($chat_notif)) {
+			$temp = $chat_notif[0];
+			$title = "";
+			foreach ($chat_notif as $key => $value) {
+				$title .= $value["message_count"] . " ". $value["title"];
+
+				if($key < count($chat_notif) - 1) {
+					$title .= ", ";
+				}
+			}
+			$temp["title"] = $title;
+			unset($temp["message_count"]);
+		
+			$list[] = $temp;
+		} else {
+			$list[] = [
+				"id" => null,
+				"user_id" => $employee["employee_id"],
+				"username" => $employee["username"],
+				"status" => '0',
+				"title" => "0 New message",
+				"date_inserted" => null,
+			];
+		}
+
+		$assign_notif = $this->model->getAll([
+			"user_id" => $employee["employee_id"],
+			"type <>" => '1', 
 		]);
+		foreach ($assign_notif as $key => &$value) {
+			$value = [
+				"id" => $value["id"],
+				"user_id" => $value["user_id"],
+				"username" => $value["pic"],
+				"status" => $value["status"],
+				"title" => $value["title"]." - ".$value["body"],
+				"date_inserted" => $value["date_inserted"],
+			];
+		}
 
-    $list = array_map(function($item) {
-      $item["data"] = json_decode($item["data"]);
-
-      return $item;
-    }, $list);
+		$list = array_merge($list, $assign_notif);
+		usort($list, function($a, $b) {
+			return $a["date_inserted"] < $b["date_inserted"];
+		});
 
     return $list;
   }
@@ -69,6 +103,38 @@ class Notification extends MY_Controller {
     return $result;
   }
 
+//=========================================================================================
+	public function _update($postData) {
+		if(empty($postData["id"])) {
+			throw new Exception("missing ID");
+		}
+
+		$notification = $this->model->getOne(["id" => $postData["id"]]);
+		if(!empty($notification["type"]) AND $notification["type"] == '1') {
+			$chats = $this->model->getAll(["user_id" => $notification["user_id"], "type" => 1]);
+			$updateData = array_map(function($item) {
+				return [
+					"id" => $item["id"],
+					"status" => 0,
+				];
+			}, $chats);
+
+			$this->model->update_batch($updateData);
+
+			return [
+				"data" => true,
+				"additional" => [
+					"message" => "Update Successful"
+				]
+			];
+		} else {
+			$filter = $postData;
+			$result = parent::_update($postData);
+		}
+
+
+		return $result;
+	}
 //=========================================================================================
   public function _read_all() {
     $bearer = $this->input->get_request_header('Authorization');

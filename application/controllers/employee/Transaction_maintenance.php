@@ -270,7 +270,7 @@ class Transaction_maintenance extends MY_Controller {
       $this->NotificationMessageModel->task_assign_push([
         "user_id" => $employee["id"],
         "task_id" => $maintenance["id"],
-        "description" => $maintenance["description"],
+        "description" => $maintenance["title"].": ".$maintenance["description"],
         "villa_name" => $maintenance["villa_name"],
       ]);
 

@@ -15,6 +15,28 @@ class NotificationMessageModel extends MY_Model {
     "status",
   ];
 //=================================================================================
+	public function chat_notification($user_id) {
+		$filter =  [
+			"status" => '1', 
+			"type" => '1', 
+			"user_id" => $user_id
+		];
+
+		$this->db->select("id");
+		$this->db->select("user_id");
+		$this->db->select("pic AS username");
+		$this->db->select("status");
+		$this->db->select("title");
+		$this->db->select("COUNT(id) AS message_count");
+		$this->db->select("date_inserted");
+		$this->db->from("notification_message");
+		$this->db->where($filter);
+		$this->db->group_by(["user_id", "title"]);
+		$query = $this->db->get();
+
+		return $query->result_array();
+	}
+//=================================================================================
   public function read_all($user_id) {
     $data =  [
       "status" => '0', 
@@ -166,6 +188,17 @@ class NotificationMessageModel extends MY_Model {
     if(empty($recipient)) {
       return true;
     }
+
+		$this->insert([
+			"user_id" => $recipient["user_id"],
+			"user_type" => "1", //1: employee, 2: guest
+			"type" => "2", //1: chat, 2: assigner, 3: overdue
+			"title" => "Task Assigned to you",
+			"body" => $data["description"],
+			"data" => json_encode($data),
+			"status" => "1",
+			"pic" => $recipient["pic"],
+		]);
 
     $device_token = $recipient["token"];
 
