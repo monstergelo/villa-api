@@ -46,7 +46,10 @@ class Notification extends MY_Controller {
 
     $list = parent::_list([
       "user_id" => $employee["employee_id"],
-    ], []);
+    ], [
+			"order" => "DESC",
+			"order_by" => "date_inserted"
+		]);
 
     $list = array_map(function($item) {
       $item["data"] = json_decode($item["data"]);

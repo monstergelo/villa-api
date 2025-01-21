@@ -274,8 +274,8 @@ class Chat_log extends MY_Controller {
     foreach ($chat_list as $i => $department) {
       $last_read = $this->ChatReadLogModel->getOne([
         "department" => $department,
-        "villa_code" => 1,
-        "maintenance_no" => 1,
+        // "villa_code" => 1,
+        // "maintenance_no" => 1,
         "pic" => $this->get_username(),
       ]);
       $latest_message = $this->ChatLogModel->getAll([
