@@ -6,9 +6,7 @@ class Transaction_checkout extends MY_Controller {
 	{
 		parent::__construct();
 
-    // $this->load->model('TransactionVillaModel');
 		$this->load->model('TransactionCheckoutDetailModel');
-		
 		$this->load->model('TransactionCheckoutModel');
     $this->model = $this->TransactionCheckoutModel;
 

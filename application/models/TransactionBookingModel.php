@@ -68,6 +68,46 @@ class TransactionBookingModel extends MY_Model {
     $query = $this->db->get()->result_array();
     return $query;
   }
+
+	public function summary($filter = [], $option = []) {
+		//search
+		if(!empty($filter["search"])) {
+			$fields = $this->field;
+
+			$this->db->group_start();
+			foreach ($fields as $key => $field) {
+				$this->db->or_like($field, $filter["search"]);
+			}
+			$this->db->group_end();
+			unset($filter["search"]);
+		}
+
+		//filter
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
+
+		if(!empty($option["limit"])) {
+			$limit = $option["limit"] ?? 0;
+			$offset = $option["offset"] ?? 0;
+			$this->db->limit($limit, $offset);
+		}
+
+		$this->db->select("b.villa_code");
+		$this->db->select("b.villa_name");
+		$this->db->select("s.service_code");
+		$this->db->select("s.service_name");
+		$this->db->select("SUM(s.price*s.qty) AS total");
+		$this->db->from("transaction_booking b");
+		$this->db->join("transaction_booking_service s", "s.transaction_id = b.id");
+		$this->db->group_by(["b.villa_code", "s.service_code"]);
+
+		return $this->db->get()->result_array();
+	}
 }
 
 /* End of file VillaModel.php */
