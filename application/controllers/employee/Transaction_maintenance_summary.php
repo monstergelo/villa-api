@@ -52,67 +52,12 @@ class Transaction_maintenance_summary extends MY_Controller {
 
     $this->relation = [
       [
-        "name"  => "villa",
-        "model" => $this->VillaModel,
-        "type"  => "single",
-        "from"  => "code",
-        "to"    => "villa_code",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
-        "name"  => "transaction_maintenance_to_do",
-        "model" => $this->TransactionMaintenanceToDoModel,
-        "type"  => "many",
-        "from"  => "parent_id",
-        "to"    => "id",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
-        "name"  => "transaction_maintenance_image",
-        "model" => $this->TransactionMaintenanceImageModel,
-        "type"  => "many",
-        "from"  => "parent_id",
-        "to"    => "id",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
-        "name"  => "transaction_maintenance_feedback",
-        "model" => $this->TransactionMaintenanceFeedbackModel,
-        "type"  => "many",
-        "from"  => "parent_id",
-        "to"    => "id",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
-        "name"  => "transaction_maintenance_feedback_image",
-        "model" => $this->TransactionMaintenanceFeedbackImageModel,
-        "type"  => "many",
-        "from"  => "parent_id",
-        "to"    => "id",
-        "relation" => [],
-        "cascade_delete" => false,
-      ],
-      [
         "name"  => "provider",
         "model" => $this->UserInfoModel,
         "type"  => "single",
         "from"  => "employee_code",
         "to"    => "provider_employee_code",
-        "relation" => [
-          [
-            "name"  => "acl",
-            "model" => $this->AclModel,
-            "type"  => "single",
-            "from"  => "id",
-            "to"    => "acl_id",
-            "relation" => [],
-            "cascade_delete" => false,
-          ]
-        ],
+        "relation" => [],
         "cascade_delete" => false,
       ],
       [
@@ -121,17 +66,7 @@ class Transaction_maintenance_summary extends MY_Controller {
         "type"  => "single",
         "from"  => "employee_code",
         "to"    => "receiver_employee_code",
-        "relation" => [
-          [
-            "name"  => "acl",
-            "model" => $this->AclModel,
-            "type"  => "single",
-            "from"  => "id",
-            "to"    => "acl_id",
-            "relation" => [],
-            "cascade_delete" => false,
-          ]
-        ],
+        "relation" => [],
         "cascade_delete" => false,
       ],
     ];
@@ -143,6 +78,7 @@ class Transaction_maintenance_summary extends MY_Controller {
         "transaction_no" => null,
         "category" => null,
         "type" => null,
+        "requestor_name" => null,
         "provider_employee_code" => null,
         "receiver_employee_code" => null,
         "provider" => null,
@@ -198,7 +134,8 @@ class Transaction_maintenance_summary extends MY_Controller {
 		$filter = [
 			"transaction_date >=" => $postData["start_date"],
 			"transaction_date <=" => $postData["end_date"],
-			"provider_employee_code" => $postData["employee_code"]
+			"provider_employee_code" => $postData["employee_code"],
+			"villa_code" => $postData["villa_code"]
 		];
 
 		$list = $this->model->work_summary($filter);
@@ -224,7 +161,9 @@ class Transaction_maintenance_summary extends MY_Controller {
 		$filter = [
 			"transaction_date >=" => $postData["start_date"],
 			"transaction_date <=" => $postData["end_date"],
-			"acl_id" => [3, 6],
+			// "acl_id" => [3, 6],
+			"department" => "Housekeeping",
+			"villa_code" => $postData["villa_code"]
 		];
 
 		$list = $this->model->division_work_summary($filter);
@@ -250,7 +189,9 @@ class Transaction_maintenance_summary extends MY_Controller {
 		$filter = [
 			"transaction_date >=" => $postData["start_date"],
 			"transaction_date <=" => $postData["end_date"],
-			"acl_id" => [2, 5],
+			// "acl_id" => [2, 5],
+			"department" => "Engineering",
+			"villa_code" => $postData["villa_code"]
 		];
 
 		$list = $this->model->division_work_summary($filter);
@@ -266,6 +207,49 @@ class Transaction_maintenance_summary extends MY_Controller {
 		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
 		
 		$result = $this->FunctionWrapper(array($this, "_engineering_work_summary"), [
+			"postData" => $postData,
+		]);
+
+		return $result;
+	}
+//========================================================================================
+	public function _list($postData, $option) {
+		if(!empty($postData["start_date"])) {
+			$postData["transaction_date >="] = $postData["start_date"];
+			unset($postData["start_date"]);
+		}
+
+		if(!empty($postData["end_date"])) {
+			$postData["transaction_date <="] = $postData["end_date"];
+			unset($postData["end_date"]);
+		}
+		
+		return parent::_list($postData, [
+			"order_by" => "transaction_date",
+			"order" => "desc"
+		]);
+	}
+//========================================================================================
+	public function _work_count($postData) {
+		$filter = [
+			"transaction_date >=" => $postData["start_date"],
+			"transaction_date <=" => $postData["end_date"],
+			"villa_code" => $postData["villa_code"]
+		];
+
+		$list = $this->model->work_count($filter);
+
+		return [
+			"data" => $list,
+			"additional" => [
+				"message" => "work_count is successful"
+			]
+		];
+	}
+	public function work_count() {
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+		
+		$result = $this->FunctionWrapper(array($this, "_work_count"), [
 			"postData" => $postData,
 		]);
 

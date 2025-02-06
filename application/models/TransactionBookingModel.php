@@ -17,7 +17,7 @@ class TransactionBookingModel extends MY_Model {
 
   public function getAll($filter = [], $option = []) {
     $this->db->select("transaction_booking.*");
-    $this->db->select("GROUP_CONCAT(transaction_booking_service.service_name) AS service_type");
+    $this->db->select("GROUP_CONCAT(DISTINCT transaction_booking_service.service_name) AS service_type");
     $this->db->from("transaction_booking");
     $this->db->join("transaction_booking_service", "transaction_booking.id = transaction_booking_service.transaction_id");
     $this->db->group_by("transaction_booking.id");

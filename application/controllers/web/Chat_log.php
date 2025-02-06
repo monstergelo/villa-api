@@ -74,6 +74,10 @@ class Chat_log extends MY_Controller {
         $this->all_roles[0],
         $this->all_roles[1],
       ],
+			"general_manager" => [
+        $this->all_roles[0],
+        $this->all_roles[1],
+      ],
       "admin" => array_values($this->all_roles)
     ];
 	}

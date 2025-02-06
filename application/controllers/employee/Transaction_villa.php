@@ -56,6 +56,7 @@ class Transaction_villa extends MY_Controller {
 		$filter = [
 			"transaction_date >=" => $postData["start_date"],
 			"transaction_date <=" => $postData["end_date"],
+			"villa_code" => $postData["villa_code"],
 		];
 		
 		$list = $this->model->occupancy_summary($filter);
@@ -81,6 +82,7 @@ class Transaction_villa extends MY_Controller {
 		$filter = [
 			// "transaction_date >=" => $postData["start_date"],
 			// "transaction_date <=" => $postData["end_date"],
+			"villa_code" => $postData["villa_code"]
 		];
 		
 		$list = $this->model->inventory_summary($filter);
@@ -96,6 +98,58 @@ class Transaction_villa extends MY_Controller {
 		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
 		
 		$result = $this->FunctionWrapper(array($this, "_inventory_summary"), [
+			"postData" => $postData,
+		]);
+
+		return $result;
+	}
+//=================================================================
+	public function _cost_summary($postData) {
+		$filter = [
+			"start_date" => $postData["start_date"],
+			"end_date" => $postData["end_date"],
+			"villa_code" => $postData["villa_code"]
+		];
+		
+		$list = $this->model->cost_summary($filter);
+
+		return [
+			"data" => $list,
+			"additional" => [
+				"message" => "cost_summary is successful"
+			]
+		];
+	}
+	public function cost_summary() {
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+		
+		$result = $this->FunctionWrapper(array($this, "_cost_summary"), [
+			"postData" => $postData,
+		]);
+
+		return $result;
+	}
+//=================================================================
+	public function _income_summary($postData) {
+		$filter = [
+			"transaction_date >=" => $postData["start_date"],
+			"transaction_date <=" => $postData["end_date"],
+			"villa_code" => $postData["villa_code"]
+		];
+		
+		$list = $this->model->income_summary($filter);
+
+		return [
+			"data" => $list,
+			"additional" => [
+				"message" => "income_summary is successful"
+			]
+		];
+	}
+	public function income_summary() {
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+		
+		$result = $this->FunctionWrapper(array($this, "_income_summary"), [
 			"postData" => $postData,
 		]);
 

@@ -88,6 +88,31 @@ class User_info extends MY_Controller {
 
     return $result;
   } 
+//=================================================================
+	public function _employee_summary($postData) {
+		$filter = [
+			"uv.villa_code" => $postData["villa_code"],
+			"u.status" => '1',
+		];
+		
+		$list = $this->model->employee_summary($filter);
+
+		return [
+			"data" => $list,
+			"additional" => [
+				"message" => "employee_summary is successful"
+			]
+		];
+	}
+	public function employee_summary() {
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+		
+		$result = $this->FunctionWrapper(array($this, "_employee_summary"), [
+			"postData" => $postData,
+		]);
+
+		return $result;
+	}
 //============================================================================
   public function create(){
     return;
@@ -101,72 +126,3 @@ class User_info extends MY_Controller {
     return;
   }
 }
-
-//======================================================================
-// CONTOH
-//======================================================================
-// $this->relation = [
-//   [
-//     "name"  => "service_description",
-//     "model" => $this->ServiceDescriptionModel,
-//     "type"  => "many",
-//     "from"  => "service_id",
-//     "to"    => "id",
-//     "relation" => [],
-//     "cascade_delete" => false,
-//   ],
-//   [
-//     "name"  => "service_image",
-//     "model" => $this->ServiceImageModel,
-//     "type"  => "many",
-//     "from"  => "service_id",
-//     "to"    => "id",
-//     "relation" => [],
-//     "cascade_delete" => false,
-//   ],
-// ];
-
-// $this->params = [
-//   "list" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ],
-//   "create" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ],
-//   "update" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ],
-//   "detail" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ]
-// ];
-
-// $this->file = [
-//   "dir_image" => null
-// ];
-
-/* End of file Villa.php */

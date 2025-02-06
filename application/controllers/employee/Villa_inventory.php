@@ -50,4 +50,49 @@ class Villa_inventory extends MY_Controller {
     ];
 	}
 
+	//=================================================================
+	public function _cctv_list($postData) {
+		$filter = [
+			"villa_code" => $postData["villa_code"]
+		];
+		
+		$list = [
+			[
+				"date" => "2024-07-22",
+				"division" => "cctv.com/1234",
+			],
+			[
+				"date" => "2024-07-21",
+				"division" => "cctv.com/1233",
+			],
+			[
+				"date" => "2024-07-20",
+				"division" => "cctv.com/1232",
+			],
+			[
+				"date" => "2024-07-19",
+				"division" => "cctv.com/1231",
+			],
+			[
+				"date" => "2024-07-18",
+				"division" => "cctv.com/1229",
+			],
+		];
+
+		return [
+			"data" => $list,
+			"additional" => [
+				"message" => "cctv_list is successful"
+			]
+		];
+	}
+	public function cctv_list() {
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+		
+		$result = $this->FunctionWrapper(array($this, "_cctv_list"), [
+			"postData" => $postData,
+		]);
+
+		return $result;
+	}
 }

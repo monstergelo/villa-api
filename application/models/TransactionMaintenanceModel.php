@@ -115,7 +115,7 @@ class TransactionMaintenanceModel extends MY_Model {
 		$this->db->from("transaction_maintenance t");
 		$this->db->group_by(["t.villa_code"]);
 
-		return $this->db->get()->result_array();
+		return $this->db->get()->row_array();
 	}
 //=================================================================
 	public function division_work_summary($filter = [], $option = []) {
@@ -161,12 +161,82 @@ class TransactionMaintenanceModel extends MY_Model {
 												CASE WHEN t.status > 1 THEN 1
 												ELSE 0 END
 											) AS work_done');
-
+		$this->db->select('AVG(TIMESTAMPDIFF(hour, check_in, check_out)) AS average_work_time');
 		$this->db->from("transaction_maintenance t");
-		$this->db->join("user_info u", "u.employee_code = t.receiver_employee_code");
+		// $this->db->join("user_info u", "u.employee_code = t.receiver_employee_code");
 		$this->db->group_by(["t.villa_code"]);
+		$query = $this->db->get();
 
-		return $this->db->get()->result_array();
+		return $query->row_array();
+	}
+//=================================================================
+	public function work_count($filter = [], $option = []) {
+		$query = [];
+
+		//--system-maintenance-------------------------
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
+
+		$this->db->select('SUM(
+				CASE WHEN requestor_name = "system" OR requestor_name = "" OR requestor_name IS NULL THEN 1
+				ELSE 0 END
+			) AS self_associated');
+		$this->db->from("transaction_maintenance");
+		$query[] = $this->db->get()->row_array();
+
+		//--request-maintenance-------------------------
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
+
+		$this->db->select('SUM(
+				CASE WHEN requestor_name <> "system" AND requestor_name <> "" AND requestor_name IS NOT NULL THEN 1
+				ELSE 0 END
+			) AS total_maintenance');
+		$this->db->from("transaction_maintenance");
+		$query[] = $this->db->get()->row_array();
+
+		//--total-service-------------------------
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
+
+		$this->db->select('COUNT(s.id) AS total_service');
+		$this->db->from("transaction_booking_service s");
+		$this->db->join("transaction_booking b", "b.id = s.transaction_id");
+		$query[] = $this->db->get()->row_array();
+
+		//--total-guest-------------------------
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
+
+		$this->db->select('COUNT(id) AS total_guest');
+		$this->db->from("transaction_villa");
+		$query[] = $this->db->get()->row_array();
+
+		$query = array_reduce($query, function($total, $current) {
+			return array_merge($total, $current);
+		}, []);
+
+		return $query;
 	}
 }
 

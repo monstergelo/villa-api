@@ -114,4 +114,45 @@ class Transaction_booking extends MY_Controller {
 
 		return $result;
 	}
+//========================================================================================
+	public function _list($postData, $option) {
+		if(!empty($postData["start_date"])) {
+			$postData["transaction_date >="] = $postData["start_date"];
+			unset($postData["start_date"]);
+		}
+
+		if(!empty($postData["end_date"])) {
+			$postData["transaction_date <="] = $postData["end_date"];
+			unset($postData["end_date"]);
+		}
+		
+		return parent::_list($postData, [
+			"order_by" => "transaction_date",
+			"order" => "desc"
+		]);
+	}
+//========================================================================================
+	public function _service_list($postData) {
+		$filter = [
+			"v.code" => $postData["villa_code"],
+		];
+		
+		$list = $this->VillaServiceModel->service_list($filter);
+
+		return [
+			"data" => $list,
+			"additional" => [
+				"message" => "service_list is successful"
+			]
+		];
+	}
+	public function service_list() {
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+		
+		$result = $this->FunctionWrapper(array($this, "_service_list"), [
+			"postData" => $postData,
+		]);
+
+		return $result;
+	}
 }
