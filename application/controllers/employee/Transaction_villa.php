@@ -170,6 +170,18 @@ class Transaction_villa extends MY_Controller {
 		];
 		
 		$list = $this->model->income_summary($filter);
+		$list = [
+			[
+				"name" => "room_income",
+				"label" => "Room",
+				"value" => $list["room_income"],
+			],
+			[
+				"name" => "service_income",
+				"label" => "Other income",
+				"value" => $list["service_income"]
+			],
+		];
 
 		return [
 			"data" => $list,

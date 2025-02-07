@@ -50,9 +50,46 @@ class Transaction_checkout extends MY_Controller {
 		$filter = [
 			"transaction_date >=" => $postData["start_date"],
 			"transaction_date <=" => $postData["end_date"],
+			"villa_code" => $postData["villa_code"],
 		];
 		
 		$list = $this->model->monthly_summary($filter);
+		$temp = [];
+		$villa_name = "";
+		foreach ($list as $key => &$value) {
+			$temp[$value["year"].'-'.$value["monthly"]] = $value;
+			$villa_name = $value["villa_name"];
+		}
+		$list = $temp;
+
+		//fill empty
+		$current_date = $postData["start_date"];
+
+		while($postData["end_date"] > $current_date) {
+			$year = date("Y", strtotime($current_date));
+			$month = date("n", strtotime($current_date));
+
+			if(empty($list[$year.'-'.$month])) {
+				$list[$year.'-'.$month] = [
+					"year" => $year,
+					"monthly" => $month,
+					"villa_code" => $postData["villa_code"],
+					"villa_name" => $villa_name,
+					"total_cost" => 0,
+				];
+			}
+
+			$current_date = date('Y-m-01', strtotime($current_date . " +1 month"));
+		}
+
+		$list = array_values($list);
+		usort($list, function($a, $b) {
+			if($a["year"] == $b["year"]) {
+				return $a["monthly"] > $b["monthly"];
+			} else {
+				return $a["year"] > $b["year"];
+			}
+		});
 
 		return [
 			"data" => $list,
@@ -112,11 +149,25 @@ class Transaction_checkout extends MY_Controller {
 		if(!empty($villa)) {
 			srand(crc32($postData["villa_code"]));
 			$list = [
-				"utilities"				=> rand(1000000, 20000000),
-				"maintenance"			=> rand(1000000, 20000000),
-				"others" 					=> rand(1000000, 20000000),
+				[
+					"name" => "utilities",
+					"label" => "Utilities",
+					"value" => rand(1000000, 20000000),
+				],
+				[
+					"name" => "maintenance",
+					"label" => "Maintenance",
+					"value" => rand(1000000, 20000000),
+				],
+				[
+					"name" => "others",
+					"label" => "Other Expenses",
+					"value" => rand(1000000, 20000000),
+				],
 			];
 		}
+
+
 
 		return [
 			"data" => $list,
@@ -142,8 +193,16 @@ class Transaction_checkout extends MY_Controller {
 		if(!empty($villa)) {
 			srand(crc32($postData["villa_code"]));
 			$list = [
-				"management_fee"	=> rand(1000000, 20000000),
-				"ff_and_e"				=> rand(1000000, 20000000),
+				[
+					"name" => "management_fee",
+					"label" => "Management Fee",
+					"value" => rand(1000000, 20000000),
+				],
+				[
+					"name" => "ff_and_e",
+					"label" => "FF & E",
+					"value" => rand(1000000, 20000000),
+				],
 			];
 		}
 
