@@ -34,6 +34,38 @@ class Transaction_villa extends MY_Controller {
 		];
 		
 		$list = $this->model->monthly($filter);
+		$temp = [];
+		foreach ($list as $key => &$value) {
+			$temp[$value["year"].'-'.$value["monthly"]] = $value;
+		}
+		$list = $temp;
+
+		//fill empty
+		$current_date = $postData["start_date"];
+
+		while($postData["end_date"] > $current_date) {
+			$year = date("Y", strtotime($current_date));
+			$month = date("n", strtotime($current_date));
+
+			if(empty($list[$year.'-'.$month])) {
+				$list[$year.'-'.$month] = [
+					"year" => $year,
+					"monthly" => $month,
+					"total_cost" => 0,
+				];
+			}
+
+			$current_date = date('Y-m-01', strtotime($current_date . " +1 month"));
+		}
+
+		$list = array_values($list);
+		usort($list, function($a, $b) {
+			if($a["year"] == $b["year"]) {
+				return $a["monthly"] > $b["monthly"];
+			} else {
+				return $a["year"] > $b["year"];
+			}
+		});
 
 		return [
 			"data" => $list,
