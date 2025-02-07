@@ -83,6 +83,8 @@ class TransactionVillaModel extends MY_Model {
 			$this->db->limit($limit, $offset);
 		}
 
+		$this->db->select("DAYOFYEAR(CONCAT(YEAR(transaction_date), '-12-31')) AS day_available");
+		$this->db->select("DAYOFYEAR(CONCAT(YEAR(transaction_date), '-12-31')) - SUM(TIMESTAMPDIFF(DAY, t.check_in, t.check_out)) AS day_empty");
 		$this->db->select("SUM(TIMESTAMPDIFF(DAY, t.check_in, t.check_out)) AS day_occupied");
 		$this->db->select("SUM(
 											CASE WHEN is_void = 1 THEN TIMESTAMPDIFF(DAY, t.check_in, t.check_out)
@@ -140,7 +142,82 @@ class TransactionVillaModel extends MY_Model {
 		$this->db->from("villa_inventory v");
 		$this->db->group_by(["v.villa_code"]);
 
-		return $this->db->get()->result_array();
+		return $this->db->get()->row_array();
+	}
+//=================================================================
+	public function cost_summary($filter = []) {
+		$query = $this->query(
+			"SELECT 
+				AVG(service_cost) AS average_service_cost,
+				AVG(room_cost) AS average_room_rate
+			FROM (
+				SELECT
+					b.transaction_date,
+					b.transaction_no,
+					SUM(qty * price) AS service_cost,
+					AVG(v.total_cost) AS room_cost
+				FROM transaction_booking_service s
+				JOIN transaction_booking b ON b.id = s.transaction_id
+				JOIN transaction_villa v ON
+					v.guest_email = b.guest_email
+					AND v.check_in <= b.transaction_date
+					AND v.check_out >= b.transaction_date
+				WHERE v.transaction_date >= :start_date
+				AND v.transaction_date <= :end_date
+				AND v.villa_code = :villa_code
+				GROUP BY b.guest_email
+			) AS villa_cost"
+		, [
+			":start_date" => $filter["start_date"],
+			":end_date" => $filter["end_date"],
+			":villa_code" => $filter["villa_code"],
+		]);
+
+		return $query->row_array();
+	}
+//=================================================================
+	public function income_summary($filter = []) {
+		//ROOM income
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
+
+		if(!empty($option["limit"])) {
+			$limit = $option["limit"] ?? 0;
+			$offset = $option["offset"] ?? 0;
+			$this->db->limit($limit, $offset);
+		}
+
+		$this->db->select("SUM(total_cost) AS room_income");
+		$this->db->from("transaction_villa");
+		$this->db->group_by(["villa_code"]);
+		$villa = $this->db->get()->row_array();
+
+		//Service income
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
+
+		if(!empty($option["limit"])) {
+			$limit = $option["limit"] ?? 0;
+			$offset = $option["offset"] ?? 0;
+			$this->db->limit($limit, $offset);
+		}
+
+		$this->db->select("SUM(qty*price) AS service_income");
+		$this->db->from("transaction_booking_service s");
+		$this->db->from("transaction_booking b");
+		$service = $this->db->get()->row_array();
+
+		return $villa + $service;
 	}
 }
 

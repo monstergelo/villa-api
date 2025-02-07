@@ -29,6 +29,33 @@ class UserInfoModel extends MY_Model {
 
     return $query->result_array();
   }
+
+//=================================================================
+	public function employee_summary($filter = [], $option = []) {
+		//filter
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
+
+		if(!empty($option["limit"])) {
+			$limit = $option["limit"] ?? 0;
+			$offset = $option["offset"] ?? 0;
+			$this->db->limit($limit, $offset);
+		}
+
+		$this->db->select("u.employee_name");
+		$this->db->select("acl.name AS division");
+		$this->db->from("user_info u");
+		$this->db->join("acl", "acl.id = u.acl_id");
+		$this->db->join("user_info_villa uv", "uv.parent_id = u.id");
+		$query = $this->db->get();
+
+		return $query->result_array();
+	}
 }
 
 /* End of file VillaModel.php */
