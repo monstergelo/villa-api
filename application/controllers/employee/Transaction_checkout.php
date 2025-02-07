@@ -64,7 +64,7 @@ class Transaction_checkout extends MY_Controller {
 	public function fine_summary() {
 		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
 		
-		$result = $this->FunctionWrapper(array($this, "fine_summary"), [
+		$result = $this->FunctionWrapper(array($this, "_fine_summary"), [
 			"postData" => $postData,
 		]);
 
