@@ -120,7 +120,8 @@ class Transaction_checkout extends MY_Controller {
 					"monthly"			=> $value,
 					"villa_code" 	=> $villa["code"],
 					"villa_name" 	=> $villa["name"],
-					"total"				=> rand(1000000, 20000000)
+					"total_payroll"					=> rand(0, 1000000) * $value,
+					"total_expenses"				=> rand(1000000, 20000000) * $value
 				];
 			}
 		}
