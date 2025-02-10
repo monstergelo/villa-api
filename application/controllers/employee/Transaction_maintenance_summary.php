@@ -131,14 +131,16 @@ class Transaction_maintenance_summary extends MY_Controller {
 
 //======================================================================================
 	public function _work_summary($postData) {
+		$employee = $this->get_login_employee();
 		$filter = [
 			"transaction_date >=" => $postData["start_date"],
 			"transaction_date <=" => $postData["end_date"],
-			"provider_employee_code" => $postData["employee_code"],
+			"provider_employee_code" => $employee["employee_code"],
 			"villa_code" => $postData["villa_code"]
 		];
 
 		$list = $this->model->work_summary($filter);
+		$list = !empty($list) ? $list : [];
 
 		return [
 			"data" => $list,
