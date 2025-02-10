@@ -120,7 +120,7 @@ class Transaction_checkout extends MY_Controller {
 					"monthly"			=> $value,
 					"villa_code" 	=> $villa["code"],
 					"villa_name" 	=> $villa["name"],
-					"total"				=> rand(1000000, 20000000)
+					"total_cost"				=> rand(1000000, 20000000)
 				];
 			}
 		}
@@ -152,17 +152,17 @@ class Transaction_checkout extends MY_Controller {
 				[
 					"name" => "utilities",
 					"label" => "Utilities",
-					"value" => rand(1000000, 20000000),
+					"total_cost" => rand(1000000, 20000000),
 				],
 				[
 					"name" => "maintenance",
 					"label" => "Maintenance",
-					"value" => rand(1000000, 20000000),
+					"total_cost" => rand(1000000, 20000000),
 				],
 				[
 					"name" => "others",
 					"label" => "Other Expenses",
-					"value" => rand(1000000, 20000000),
+					"total_cost" => rand(1000000, 20000000),
 				],
 			];
 		}
@@ -196,12 +196,12 @@ class Transaction_checkout extends MY_Controller {
 				[
 					"name" => "management_fee",
 					"label" => "Management Fee",
-					"value" => rand(1000000, 20000000),
+					"total_cost" => rand(1000000, 20000000),
 				],
 				[
 					"name" => "ff_and_e",
 					"label" => "FF & E",
-					"value" => rand(1000000, 20000000),
+					"total_cost" => rand(1000000, 20000000),
 				],
 			];
 		}
@@ -235,7 +235,7 @@ class Transaction_checkout extends MY_Controller {
 					"monthly"			=> $value,
 					"villa_code" 	=> $villa["code"],
 					"villa_name" 	=> $villa["name"],
-					"total"				=> $value % 2 == 0 ? rand(1000000, 20000000) : rand(1000000, 20000000) * $value,
+					"total_cost"				=> $value % 2 == 0 ? rand(1000000, 20000000) : rand(1000000, 20000000) * $value,
 				];
 			}
 		}
