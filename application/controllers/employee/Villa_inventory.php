@@ -50,7 +50,14 @@ class Villa_inventory extends MY_Controller {
     ];
 	}
 
-	//=================================================================
+//=================================================================
+	public function _list($postData, $option) {
+		unset($postData["start_date"]);
+		unset($postData["end_date"]);
+
+		return parent::_list($postData, $option);
+	}
+//=================================================================
 	public function _cctv_list($postData) {
 		$filter = [
 			"villa_code" => $postData["villa_code"]
