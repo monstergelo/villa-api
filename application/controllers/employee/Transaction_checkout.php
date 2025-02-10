@@ -116,7 +116,7 @@ class Transaction_checkout extends MY_Controller {
 			srand(crc32($postData["villa_code"]));
 			foreach (range(1, 12) as $key => $value) {
 				$payroll = rand(0, 100000);
-				$expenses = (rand(0, 100000)) + 1000000;
+				$expenses = (rand(0, 100000)) + 100000;
 				$list[] = [
 					"year"				=> "2024",
 					"monthly"			=> $value,
