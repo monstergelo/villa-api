@@ -64,7 +64,7 @@ class Transaction_checkout extends MY_Controller {
 
 		//fill empty
 		$current_date = $postData["start_date"];
-
+		srand(crc32($postData["villa_code"]));
 		while($postData["end_date"] > $current_date) {
 			$year = date("Y", strtotime($current_date));
 			$month = date("n", strtotime($current_date));
@@ -75,7 +75,7 @@ class Transaction_checkout extends MY_Controller {
 					"monthly" => $month,
 					"villa_code" => $postData["villa_code"],
 					"villa_name" => $villa_name,
-					"total_cost" => 0,
+					"total_cost" => $month % 2 == 0 ? rand(1000000, 20000000) : rand(1000000, 20000000) * $month,
 				];
 			}
 
@@ -235,7 +235,7 @@ class Transaction_checkout extends MY_Controller {
 					"monthly"			=> $value,
 					"villa_code" 	=> $villa["code"],
 					"villa_name" 	=> $villa["name"],
-					"total"				=> rand(1000000, 20000000)
+					"total"				=> $value % 2 == 0 ? rand(1000000, 20000000) : rand(1000000, 20000000) * $value,
 				];
 			}
 		}
