@@ -55,7 +55,20 @@ class Villa_inventory extends MY_Controller {
 		unset($postData["start_date"]);
 		unset($postData["end_date"]);
 
-		return parent::_list($postData, $option);
+		$list = parent::_list($postData, $option);
+		if(isset($postData["status"]) AND $postData["status"] == '0') {
+			$filter = $postData;
+			$filter["status"] = 1;
+			$actual = parent::_list($filter, null);
+			$actual = array_column($actual, null, "code");
+
+			foreach ($list as $key => &$value) {
+				$actual_qty = !empty($actual[$value["code"]]) ? $actual[$value["code"]]["qty"] : 0;
+				$value["actual_qty"] = $actual_qty;
+			}
+		}
+
+		return $list;
 	}
 //=================================================================
 	public function _cctv_list($postData) {
