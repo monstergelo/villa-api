@@ -161,7 +161,9 @@ class TransactionMaintenanceModel extends MY_Model {
 												CASE WHEN t.status > 1 THEN 1
 												ELSE 0 END
 											) AS work_done');
-		$this->db->select('AVG(TIMESTAMPDIFF(hour, check_in, check_out)) AS average_work_time');
+		$this->db->select('ROUND(AVG(TIMESTAMPDIFF(second, check_in, check_out)) / 3600, 0) AS average_work_time_hour');
+		$this->db->select('ROUND(AVG(TIMESTAMPDIFF(second, check_in, check_out)) / 60 mod 60, 0) AS average_work_time_minute');
+		$this->db->select('ROUND(AVG(TIMESTAMPDIFF(second, check_in, check_out)) mod 60, 0) AS average_work_time_second');
 		$this->db->from("transaction_maintenance t");
 		// $this->db->join("user_info u", "u.employee_code = t.receiver_employee_code");
 		$this->db->group_by(["t.villa_code"]);
