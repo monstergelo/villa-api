@@ -214,10 +214,64 @@ class TransactionVillaModel extends MY_Model {
 
 		$this->db->select("SUM(qty*price) AS service_income");
 		$this->db->from("transaction_booking_service s");
-		$this->db->from("transaction_booking b");
+		$this->db->join("transaction_booking b", "b.id = s.transaction_id");
 		$service = $this->db->get()->row_array();
 
 		return $villa + $service;
+	}
+//=================================================================
+	public function report_financial($filter = []) {
+		//ROOM income
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
+
+		if(!empty($option["limit"])) {
+			$limit = $option["limit"] ?? 0;
+			$offset = $option["offset"] ?? 0;
+			$this->db->limit($limit, $offset);
+		}
+
+		$this->db->select("transaction_date");
+		$this->db->select("villa_code");
+		$this->db->select("villa_name");
+		$this->db->select("'villa' AS category");
+		$this->db->select("'income' AS type");
+		$this->db->select("total_cost AS amount");
+		$this->db->from("transaction_villa");
+		$this->db->group_by(["villa_code"]);
+		$villa = $this->db->get()->result_array();
+
+		//Service income
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
+
+		if(!empty($option["limit"])) {
+			$limit = $option["limit"] ?? 0;
+			$offset = $option["offset"] ?? 0;
+			$this->db->limit($limit, $offset);
+		}
+
+		$this->db->select("transaction_date");
+		$this->db->select("villa_code");
+		$this->db->select("villa_name");
+		$this->db->select("'service' AS category");
+		$this->db->select("'income' AS type");
+		$this->db->select("qty*price AS amount", false);
+		$this->db->from("transaction_booking_service s");
+		$this->db->join("transaction_booking b", "b.id = s.transaction_id");
+		$service = $this->db->get()->result_array();
+
+		return array_merge($villa, $service);
 	}
 }
 
