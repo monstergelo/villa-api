@@ -97,13 +97,11 @@ class Transaction_villa extends MY_Controller {
 		$filter_previous["transaction_date >="] = date("Y-m-d", strtotime($postData["start_date"]." -1 year"));
 		$filter_previous["transaction_date <="] = date("Y-m-d", strtotime($postData["end_date"]." -1 year"));
 		$previous = $this->model->occupancy_summary($filter_previous);
-		if(!empty($previous)) {
-			$list["day_available_percent"] 			= empty($previous["day_available"]) ? 0 : ($list["day_available"] - $previous["day_available"]) / $previous["day_available"]  * 100;
-			$list["day_empty_percent"] 					= empty($previous["day_empty"]) ? 0 : ($list["day_empty"] - $previous["day_empty"]) / $previous["day_empty"] * 100;
-			$list["day_occupied_percent"] 			= empty($previous["day_occupied"]) ? 0 : ($list["day_occupied"] - $previous["day_occupied"]) / $previous["day_occupied"] * 100;
-			$list["room_paid_percent"] 					= empty($previous["room_paid"]) ? 0 : ($list["room_paid"] - $previous["room_paid"]) / $previous["room_paid"] * 100;
-			$list["room_complimentary_percent"] = empty($previous["room_complimentary"]) ? 0 : ($list["room_complimentary"] - $previous["room_complimentary"]) / $previous["room_complimentary"] * 100;
-		}
+		$list["day_available_percent"] 			= empty($previous["day_available"]) ? 0 : ($list["day_available"] - $previous["day_available"]) / $previous["day_available"]  * 100;
+		$list["day_empty_percent"] 					= empty($previous["day_empty"]) ? 0 : ($list["day_empty"] - $previous["day_empty"]) / $previous["day_empty"] * 100;
+		$list["day_occupied_percent"] 			= empty($previous["day_occupied"]) ? 0 : ($list["day_occupied"] - $previous["day_occupied"]) / $previous["day_occupied"] * 100;
+		$list["room_paid_percent"] 					= empty($previous["room_paid"]) ? 0 : ($list["room_paid"] - $previous["room_paid"]) / $previous["room_paid"] * 100;
+		$list["room_complimentary_percent"] = empty($previous["room_complimentary"]) ? 0 : ($list["room_complimentary"] - $previous["room_complimentary"]) / $previous["room_complimentary"] * 100;
 
 		return [
 			"data" => $list,
