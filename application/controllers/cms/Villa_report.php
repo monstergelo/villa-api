@@ -95,7 +95,7 @@ class Villa_report extends MY_Controller {
 			$postData_previous["start_date"] = date("Y-m-d", strtotime($postData["start_date"]." -1 month"));
 			$postData_previous["end_date"] = date("Y-m-t", strtotime($postData["start_date"]." -1 month"));
 			$previous = $this->_financial($postData_previous, false);
-			$previous = $previous["data"];
+			$previous = !empty($previous) ? $previous["data"] : null;
 			unset($previous["list"]);
 			unset($previous["previous"]);
 		}
