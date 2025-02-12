@@ -158,6 +158,10 @@ class Villa_report extends MY_Controller {
 				$valid = ($valid AND strtolower($item["type"]) == strtolower($postData["type"]));
 			}
 
+			if(!empty($postData["merchant_code"])) {
+				$valid = ($valid AND strtolower($item["merchant_code"]) == strtolower($postData["merchant_code"]));
+			}
+
 			return $valid;
 		});
 		usort($list, function($a, $b) {
