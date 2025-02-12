@@ -97,6 +97,13 @@ class Transaction_villa extends MY_Controller {
 		$filter_previous["transaction_date >="] = date("Y-m-d", strtotime($postData["start_date"]." -1 year"));
 		$filter_previous["transaction_date <="] = date("Y-m-d", strtotime($postData["end_date"]." -1 year"));
 		$previous = $this->model->occupancy_summary($filter_previous);
+		if(!empty($previous)) {
+			$previous["day_available"] 			= empty($previous["day_available"]) ? 0 : ($list["day_available"] - $previous["day_available"]) / $previous["day_available"]  * 100;
+			$previous["day_empty"] 					= empty($previous["day_empty"]) ? 0 : ($list["day_empty"] - $previous["day_empty"]) / $previous["day_empty"] * 100;
+			$previous["day_occupied"] 			= empty($previous["day_occupied"]) ? 0 : ($list["day_occupied"] - $previous["day_occupied"]) / $previous["day_occupied"] * 100;
+			$previous["room_paid"] 					= empty($previous["room_paid"]) ? 0 : ($list["room_paid"] - $previous["room_paid"]) / $previous["room_paid"] * 100;
+			$previous["room_complimentary"] = empty($previous["room_complimentary"]) ? 0 : ($list["room_complimentary"] - $previous["room_complimentary"]) / $previous["room_complimentary"] * 100;
+		}
 
 		return [
 			"data" => [
