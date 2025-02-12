@@ -93,8 +93,16 @@ class Transaction_villa extends MY_Controller {
 		
 		$list = $this->model->occupancy_summary($filter);
 
+		$filter_previous = $filter;
+		$filter_previous["transaction_date >="] = date("Y-m-d", strtotime($postData["start_date"]." -1 year"));
+		$filter_previous["transaction_date <="] = date("Y-m-d", strtotime($postData["end_date"]." -1 year"));
+		$previous = $this->model->occupancy_summary($filter_previous);
+
 		return [
-			"data" => $list,
+			"data" => [
+				"current" => $list,
+				"previous" => $previous,
+			],
 			"additional" => [
 				"message" => "occupancy_summary is successful"
 			]

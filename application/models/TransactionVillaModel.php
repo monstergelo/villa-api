@@ -97,7 +97,7 @@ class TransactionVillaModel extends MY_Model {
 		$this->db->from("transaction_villa t");
 		$this->db->group_by(["t.villa_code"]);
 
-		return $this->db->get()->result_array();
+		return $this->db->get()->row_array();
 	}
 //=================================================================
 	public function inventory_summary($filter = [], $option = []) {
