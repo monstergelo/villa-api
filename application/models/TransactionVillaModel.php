@@ -273,6 +273,36 @@ class TransactionVillaModel extends MY_Model {
 
 		return array_merge($villa, $service);
 	}
+//=================================================================
+	public function report_guest($filter = []) {
+		foreach ($filter as $key => $value) {
+			if(is_array($value)) {
+				$this->db->where_in($key, $value);
+			} else {
+				$this->db->where($key, $value);
+			}
+		}
+
+		if(!empty($option["limit"])) {
+			$limit = $option["limit"] ?? 0;
+			$offset = $option["offset"] ?? 0;
+			$this->db->limit($limit, $offset);
+		}
+
+		$this->db->select("v.guest_email");
+		$this->db->select("v.guest_phone_number");
+		$this->db->select("v.guest_name");
+		$this->db->select("COUNT(DISTINCT v.id) AS villa_booking_count");
+		$this->db->select("COUNT(DISTINCT b.id) AS service_booking_count");
+		$this->db->select("COUNT(DISTINCT r.id) AS request_count");
+		$this->db->from("transaction_villa v");
+		$this->db->join("transaction_booking b", "b.guest_email = v.guest_email", "left");
+		$this->db->join("transaction_villa_request r", "r.transaction_id = v.id", "left");
+		$this->db->group_by("v.guest_email");
+		$result = $this->db->get()->result_array();
+
+		return $result;
+	}
 }
 
 /* End of file VillaModel.php */
