@@ -471,6 +471,9 @@ class Villa_report extends MY_Controller {
 
 		$max_service = !empty($service_count) ? $service_count[0] : null;
 		$min_service = !empty($service_count) ? $service_count[count($service_count) - 1] : null;
+		$total_service = array_reduce($service_count, function($total, $current) {
+			return $total + $current["value"];
+		}, 0);
 
 		$previous = [];
 		if($root) {
@@ -488,6 +491,7 @@ class Villa_report extends MY_Controller {
 				"list" => $list,
 				"max_service" => $max_service,
 				"min_service" => $min_service,
+				"total_service" => $total_service,
 				"previous" => $previous
 			],
 			"additional" => [
