@@ -79,6 +79,7 @@ class Transaction_maintenance_summary extends MY_Controller {
         "category" => null,
         "type" => null,
         "requestor_name" => null,
+				"repeat_type" => null,
         "provider_employee_code" => null,
         "receiver_employee_code" => null,
         "provider" => null,
@@ -233,6 +234,7 @@ class Transaction_maintenance_summary extends MY_Controller {
 
 		foreach ($list as $key => &$value) {
 			$value["deadline"] = $value["check_out"];
+			$value["repeat_type"] = !empty($value["repeat_type"]) ? strtolower($value["repeat_type"]) : "request";
 		}
 		
 		return $list;
