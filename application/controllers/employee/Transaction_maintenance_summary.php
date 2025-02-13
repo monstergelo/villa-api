@@ -225,11 +225,17 @@ class Transaction_maintenance_summary extends MY_Controller {
 			$postData["transaction_date <="] = $postData["end_date"];
 			unset($postData["end_date"]);
 		}
-		
-		return parent::_list($postData, [
+
+		$list = parent::_list($postData, [
 			"order_by" => "transaction_date",
 			"order" => "desc"
 		]);
+
+		foreach ($list as $key => &$value) {
+			$value["deadline"] = $value["check_out"];
+		}
+		
+		return $list;
 	}
 //========================================================================================
 	public function _work_count($postData) {
