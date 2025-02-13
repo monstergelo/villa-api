@@ -190,6 +190,19 @@ class MY_Model extends CI_Model{
 
     return $this->db->affected_rows();    
   }
+	//=========================================================================================
+	public function get_distinct_value($column) {
+		if(empty($column)) {
+			return [];
+		}
+
+		$this->db->distinct();
+		$this->db->select($column." AS values");
+		$query = $this->db->get($this->tablename);
+		$query = $query->result_array();
+
+		return $query;
+	}
   //=========================================================================================
   public function generate_code($head, $codeColumn) {
     $query = $this->getLatest();

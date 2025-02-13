@@ -523,6 +523,24 @@ class MY_Controller extends CI_Controller {
     return $result;
   }
 	//=============================================================================
+	public function _option($postData)
+	{
+		$filter = !empty($postData["column"]) ? $postData["column"] : null;
+		$data = $this->model->get_distinct_value($filter);
+		$list = array_column($data, "values");
+		$list = filter_null($list);
+
+		return $list;
+	}
+	public function option(){
+		$postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+		$result = $this->FunctionWrapper(array($this, "_option"), [
+			"postData" => $postData
+		]);
+
+		return $result;
+	}
+	//=============================================================================
 	public function _update($postData)
 	{
     $postData['pic'] = $this->get_username();
