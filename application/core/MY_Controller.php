@@ -525,8 +525,11 @@ class MY_Controller extends CI_Controller {
 	//=============================================================================
 	public function _option($postData)
 	{
-		$filter = !empty($postData["column"]) ? $postData["column"] : null;
-		$data = $this->model->get_distinct_value($filter);
+		$column = !empty($postData["column"]) ? $postData["column"] : null;
+		unset($postData["column"]);
+    $filter = $postData ?? [];
+    $filter = filter_null($filter);
+		$data = $this->model->get_distinct_value($column, $filter);
 		$list = array_column($data, "values");
 		$list = filter_null($list);
 

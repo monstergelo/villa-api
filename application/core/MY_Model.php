@@ -191,10 +191,20 @@ class MY_Model extends CI_Model{
     return $this->db->affected_rows();    
   }
 	//=========================================================================================
-	public function get_distinct_value($column) {
+	public function get_distinct_value($column, $filter) {
 		if(empty($column)) {
 			return [];
 		}
+
+		foreach ($filter as $key => $value) {
+      if(is_array($value)) {
+				if(!empty($value)) {
+					$this->db->where_in($key, $value);
+				}
+      } else {
+        $this->db->where($key, $value);
+      }
+    }
 
 		$this->db->distinct();
 		$this->db->select($column." AS values");
