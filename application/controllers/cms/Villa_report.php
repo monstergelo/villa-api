@@ -551,6 +551,7 @@ class Villa_report extends MY_Controller {
 			$temp[] = [
 				"villa_code" => $value["code"],
 				"villa_name" => $value["name"],
+				"owner_name" => "John Doe",
 				"address" => $value["geolocation_name"],
 				"status" => $value["status"],
 			];
