@@ -321,11 +321,13 @@ class Transaction_maintenance extends MY_Controller {
         "type" => $this->mapping["type"][$item["type"]] ?? '',
         "provider" => [
           "name" => $item["provider"]["employee_name"] ?? '',
+          "profile_picture" => $item["provider"]["profile_picture"] ?? '',
           "department" => $item["provider"]["acl"]["name"] ?? '',
           "employee_code" => $item["provider_employee_code"] ?? '',
         ],
         "receiver" => [
           "name" => $item["receiver"]["employee_name"] ?? '',
+          "profile_picture" => $item["receiver"]["profile_picture"] ?? '',
           "department" => $item["receiver"]["acl"]["name"] ?? '',
           "employee_code" => $item["receiver_employee_code"] ?? '',
         ],
@@ -431,11 +433,13 @@ public function personal_monthly_list() {
       "priority" => $this->mapping["priority"][$detail["priority"]] ?? '',
       "provider" => [
         "name" => $detail["provider"]["employee_name"] ?? '',
+        "profile_picture" => $detail["provider"]["profile_picture"] ?? '',
         "department" => $detail["provider"]["acl"]["name"] ?? '',
         "employee_code" => $detail["provider_employee_code"] ?? '',
       ],
       "receiver" => [
         "name" => $detail["receiver"]["employee_name"] ?? '',
+        "profile_picture" => $detail["receiver"]["profile_picture"] ?? '',
         "department" => $detail["receiver"]["acl"]["name"] ?? '',
         "employee_code" => $detail["receiver_employee_code"] ?? '',
       ],
@@ -450,7 +454,7 @@ public function personal_monthly_list() {
       "description" => $detail["description"],
       "status" => $this->mapping["status"][$detail["status"]] ?? '',
       "date_inserted" => $detail["date_inserted"],
-      "repeat_type" => !empty($detail["repeat_type"]) ? $detail["repeat_type"] : "one-time",
+      "repeat_type" => !empty($detail["repeat_type"]) ? $detail["repeat_type"] : "request",
       "transaction_maintenance_to_do" => array_reduce($detail["transaction_maintenance_to_do"], function($result, $current) use($detail) {
         $key = $current["category"];
         $val = [
