@@ -336,7 +336,7 @@ class Transaction_maintenance extends MY_Controller {
         "start_task" => date("H:i:s", strtotime($item["check_in"])),
         "end_task" => date("H:i:s", strtotime($item["check_out"])),
         "duration" => $duration,
-        "priority" => $this->mapping["priority"][$item["priority"]] ?? '',
+        "priority" => $item["priority"],
         "status" => $this->mapping["status"][$item["status"]] ?? '',
         "repeat_type" => !empty($item["repeat_type"]) ? $item["repeat_type"] : "one-time",
         "date_inserted" => $item["date_inserted"],
@@ -430,7 +430,7 @@ public function personal_monthly_list() {
       "id" => $detail["id"],
       "transaction_no" => $detail["transaction_no"],
       "category" => $detail["category"],
-      "priority" => $this->mapping["priority"][$detail["priority"]] ?? '',
+      "priority" => $detail["priority"],
       "provider" => [
         "name" => $detail["provider"]["employee_name"] ?? '',
         "profile_picture" => $detail["provider"]["profile_picture"] ?? '',
