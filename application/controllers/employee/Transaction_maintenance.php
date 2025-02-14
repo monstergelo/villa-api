@@ -434,13 +434,15 @@ public function personal_monthly_list() {
       "provider" => [
         "name" => $detail["provider"]["employee_name"] ?? '',
         "profile_picture" => $detail["provider"]["profile_picture"] ?? '',
-        "department" => $detail["provider"]["acl"]["name"] ?? '',
+        "department" => $detail["provider"]["acl"]["id"] ?? '',
+        "department_name" => $detail["provider"]["acl"]["name"] ?? '',
         "employee_code" => $detail["provider_employee_code"] ?? '',
       ],
       "receiver" => [
         "name" => $detail["receiver"]["employee_name"] ?? '',
         "profile_picture" => $detail["receiver"]["profile_picture"] ?? '',
-        "department" => $detail["receiver"]["acl"]["name"] ?? '',
+        "department" => $detail["receiver"]["acl"]["id"] ?? '',
+        "department_name" => $detail["receiver"]["acl"]["name"] ?? '',
         "employee_code" => $detail["receiver_employee_code"] ?? '',
       ],
       "start_date" => $detail["check_in"],
