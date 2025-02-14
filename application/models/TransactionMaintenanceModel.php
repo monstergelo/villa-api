@@ -62,9 +62,19 @@ class TransactionMaintenanceModel extends MY_Model {
 		}
 
     if(!empty($option["order_by"])) {
-      $order = $option["order"] ?? 'ASC';
-      $order_by = $option["order_by"];
-      $this->db->order_by($order_by, $order);
+			if(is_array($option["order_by"])) {
+				foreach ($option["order_by"] as $key => $value) {
+					$order = !empty($option["order"][$key]) ? $option["order"][$key] : 'ASC';
+					$order_by = $option["order_by"][$key];
+
+					$this->db->order_by($order_by, $order);
+				}
+
+			} else {
+				$order = !empty($option["order"]) ? $option["order"] : 'ASC';
+				$order_by = $option["order_by"];
+				$this->db->order_by($order_by, $order);
+			}
     }
 		$result = $this->db->get($this->tablename)->result_array();
 

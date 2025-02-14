@@ -228,8 +228,20 @@ class Transaction_maintenance_summary extends MY_Controller {
 		}
 
 		$list = parent::_list($postData, [
-			"order_by" => "transaction_date",
-			"order" => "desc"
+			"order_by" => [
+				'(CASE WHEN STATUS = 2 THEN 100
+					WHEN STATUS = "" THEN 200
+					ELSE 1 END)',
+				'priority',
+				'status',
+				'transaction_date',
+			],
+			"order" => [
+				'ASC',
+				'DESC',
+				'ASC',
+				'ASC',
+			]
 		]);
 
 		foreach ($list as $key => &$value) {
