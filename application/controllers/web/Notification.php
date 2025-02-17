@@ -75,15 +75,33 @@ class Notification extends MY_Controller {
 			"user_id" => $employee["employee_id"],
 			"type <>" => '1', 
 		]);
+
 		foreach ($assign_notif as $key => &$value) {
-			$value = [
-				"id" => $value["id"],
-				"user_id" => $value["user_id"],
-				"username" => $value["pic"],
-				"status" => $value["status"],
-				"title" => $value["title"]." - ".$value["body"],
-				"date_inserted" => $value["date_inserted"],
-			];
+			if($value["type"] == 1) {
+				$value = [
+					"id" => $value["id"],
+					"type" => "1",
+					"type_name" => "chat",
+					"user_id" => $value["user_id"],
+					"username" => $value["pic"],
+					"status" => $value["status"],
+					"title" => $value["title"]." - ".$value["body"],
+					"date_inserted" => $value["date_inserted"],
+				];
+			} else if($value["type"] == 2) {
+				$data = (array) json_decode($value["data"]);
+				$value = [
+					"id" => $value["id"],
+					"type" => "2",
+					"type_name" => "task",
+					"task_id" => $data["task_id"],
+					"user_id" => $value["user_id"],
+					"username" => $value["pic"],
+					"status" => $value["status"],
+					"title" => $value["title"]." - ".$value["body"],
+					"date_inserted" => $value["date_inserted"],
+				];
+			}
 		}
 
 		$list = array_merge($list, $assign_notif);
