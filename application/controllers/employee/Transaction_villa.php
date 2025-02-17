@@ -154,6 +154,9 @@ class Transaction_villa extends MY_Controller {
 		];
 		
 		$list = $this->model->cost_summary($filter);
+		foreach ($list as $key => &$value) {
+			$value = $value + 0; //remove trailing zero
+		}
 
 		return [
 			"data" => $list,
