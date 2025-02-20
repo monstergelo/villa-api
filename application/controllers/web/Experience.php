@@ -323,29 +323,38 @@ class Experience extends MY_Controller {
 			$list = $this->VillaServiceModel->getAll($postData, $option);
 		} else {
 			$list = $this->VillaGroupServiceModel->getAll($postData, $option);
+			foreach ($list as $key => &$value) {
+				$value["name"] = $value["content"];
+			}
 		}
-    
+
+		$parent_id = !empty($postData["parent_id"]) ? $postData["parent_id"] : null;
     $list_reference = $this->GroupServiceModel->getAll([], $option); 
 		$list_reference = array_column($list_reference, null, "code");
     $variant = $this->VillaServiceModel->getAll($postData, $option);
 		$variant = array_column($variant, null, "group_service_code");
-		$images = $this->VillaGroupServiceImageModel->getAll(["villa_id" => $postData["parent_id"], "position >" => 0], $option);
+		$images = $this->VillaGroupServiceImageModel->getAll(["villa_id" => $parent_id, "position >" => 0], $option);
 		$images = array_column($images, null, "group_service_code");
-		$description = $this->VillaGroupServiceDescriptionModel->getAll(["villa_id" => $postData["parent_id"]], $option);
+		$description = $this->VillaGroupServiceDescriptionModel->getAll(["villa_id" => $parent_id], $option);
 		$description = array_column($description, null, "group_service_code");
 
     $data = array_map(function($item) use($list_reference, $variant, $images, $description) {
-			$curr_reference = coalesce($list_reference[$item["group_service_code"]], []);
-			$curr_image = coalesce($images[$item["group_service_code"]], []);
+			$curr_reference 	= coalesce($list_reference[$item["group_service_code"]], []);
+			$curr_reference_name = !empty($curr_reference["name"]) ? $curr_reference["name"] : "";
+			$curr_reference_content = !empty($curr_reference["content"]) ? $curr_reference["content"] : "";
+			$curr_image 			= coalesce($images[$item["group_service_code"]], []);
 			$curr_description = coalesce($description[$item["group_service_code"]], []);
-			$curr_variant = coalesce($variant[$item["group_service_code"]], []);
+			$curr_variant 		= coalesce($variant[$item["group_service_code"]], []);
+			$curr_variant_price 		= !empty($curr_reference["price"]) ? $curr_reference["price"] : "";
+			$curr_variant_unit 			= !empty($curr_reference["unit"]) ? $curr_reference["unit"] : "";
+			$curr_variant_code 			= !empty($curr_reference["service_code"]) ? $curr_reference["service_code"] : "";
 			
-			$name = coalesce($item["name"], $curr_reference["name"]);
-			$dir_image = coalesce($curr_image["dir_image"], "");
-			$title = coalesce($curr_description["title"], "");
-			$price = coalesce($item["price"], $curr_variant["price"]);
-			$unit = coalesce($item["unit"], $curr_variant["unit"]);
-			$service_code = coalesce($item["service_code"], $curr_variant["service_code"]);
+			$name 				= coalesce($item["name"], $curr_reference_name);
+			$dir_image 		= coalesce($curr_image["dir_image"], "");
+			$title 				= coalesce($curr_description["title"], "");
+			$price 				= coalesce($item["price"], $curr_variant_price);
+			$unit 				= coalesce($item["unit"], $curr_variant_unit);
+			$service_code = coalesce($item["service_code"], $curr_variant_code);
 
       return [
 				"id" => $item["id"],
@@ -354,7 +363,7 @@ class Experience extends MY_Controller {
 				"group_service_code" => $item["group_service_code"],
 				"service_code" => $service_code,
 				"title" => $title,
-				"description" => $curr_reference["content"],
+				"description" => $curr_reference_content,
 				"first_image" => $dir_image,
 				"unit" => $unit,
 				"price" => $price,
