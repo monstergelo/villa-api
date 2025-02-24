@@ -262,7 +262,7 @@ class Villa_report extends MY_Controller {
 				$valid = ($valid AND strtolower($item["assign_to"]) == strtolower($postData["staff"]));
 			}
 
-			if(!empty($postData["status"])) {
+			if(isset($postData["status"])) {
 				$valid = ($valid AND strtolower($item["status"]) == strtolower($postData["status"]));
 			}
 
@@ -365,7 +365,7 @@ class Villa_report extends MY_Controller {
 				$valid = ($valid AND strtolower($item["assign_to"]) == strtolower($postData["staff"]));
 			}
 
-			if(!empty($postData["status"])) {
+			if(isset($postData["status"])) {
 				$valid = ($valid AND strtolower($item["status"]) == strtolower($postData["status"]));
 			}
 
