@@ -125,8 +125,8 @@ class Villa_report extends MY_Controller {
 //=================================================================
 	public function _purchasing($postData, $root = true) {
 		$filter = [
-			"payment_date >=" => $postData["start_date"],
-			"payment_date <=" => $postData["end_date"],
+			"invoice_date >=" => $postData["start_date"],
+			"invoice_date <=" => $postData["end_date"],
 			"villa_code" => $postData["villa_code"]
 		];
 		$filter = filter_null($filter);

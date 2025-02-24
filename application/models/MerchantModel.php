@@ -30,10 +30,10 @@ class MerchantModel extends MY_Model {
     }
 
     $this->db->select('m.*');
-    $this->db->select('COUNT(p.id) AS product_count');
+    $this->db->select('SUM(CASE WHEN p.id IS NULL THEN 0 ELSE 1 END) AS product_count');
     $this->db->from('merchant m');
     $this->db->join('transaction_merchant_product p', 'p.merchant_code = m.code', 'left');
-    $this->db->group_by('p.merchant_code');
+    $this->db->group_by('m.code');
     $query = $this->db->where($filter); 
 
     if(!empty($option["limit"])) {
