@@ -255,8 +255,9 @@ class Guest_chat extends MY_Controller {
       "reply_type" => $postData["reply_type"] ?? '',
     ];
     
-    $check = $this->TransactionVillaRequestModel->getAll(["transaction_id" => $guest["id"]]);
-    if(empty($check)) {
+    $check = $this->TransactionVillaRequestModel->getAll(["transaction_id" => $guest["id"], "status" => 0]);
+		$valid_date = !empty($guest["check_in"]) ? date("Y-m-d H:i:s") >= $guest["check_in"] : false;
+    if(empty($check) AND $valid_date) {
       $this->TransactionVillaRequestModel->insert(
         [
           "transaction_id" => $guest["id"],

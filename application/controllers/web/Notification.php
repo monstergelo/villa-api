@@ -80,8 +80,8 @@ class Notification extends MY_Controller {
 			if($value["type"] == 1) {
 				$value = [
 					"id" => $value["id"],
-					"type" => "1",
-					"type_name" => "chat",
+					"type" => "chat",
+					"type_id" => "1",
 					"user_id" => $value["user_id"],
 					"username" => $value["pic"],
 					"status" => $value["status"],
@@ -92,8 +92,8 @@ class Notification extends MY_Controller {
 				$data = (array) json_decode($value["data"]);
 				$value = [
 					"id" => $value["id"],
-					"type" => "2",
-					"type_name" => "task",
+					"type" => "task",
+					"type_id" => "2",
 					"task_id" => $data["task_id"],
 					"user_id" => $value["user_id"],
 					"username" => $value["pic"],

@@ -102,8 +102,10 @@ class TransactionMerchantOrderDetailModel extends MY_Model {
   }
   public function insert_detail($data){
     try {
-			$data["date_inserted"] = !empty($data["date_inserted"]) ? $data["date_inserted"] : date("Y-m-d H:i:s"); 
-			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+			foreach ($data as $key => &$value) {
+				$value["date_inserted"] = !empty($value["date_inserted"]) ? $value["date_inserted"] : date("Y-m-d H:i:s"); 
+				$value["date_last_updated"] = !empty($value["date_last_updated"]) ? $value["date_last_updated"] : date("Y-m-d H:i:s");
+			}
 
       $this->db->insert_batch('transaction_merchant_order_detail', $data);
     } catch (Exception $e) {

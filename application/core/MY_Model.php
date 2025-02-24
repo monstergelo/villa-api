@@ -68,12 +68,12 @@ class MY_Model extends CI_Model{
 
 		if(!empty($filter)) {
 			foreach ($filter as $key => $value) {
-				if(!empty($value)) {
-					if(is_array($value)) {
+				if(is_array($value)) {
+					if(!empty($value)) {
 						$this->db->where_in($key, $value);
-					} else {
-						$this->db->where($key, $value);
 					}
+				} else {
+					$this->db->where($key, $value);
 				}
 			}
 		}
