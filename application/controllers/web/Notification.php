@@ -49,14 +49,23 @@ class Notification extends MY_Controller {
 		if(!empty($chat_notif)) {
 			$temp = $chat_notif[0];
 			$title = "";
-			foreach ($chat_notif as $key => $value) {
+			foreach ($chat_notif as $key => &$value) {
 				$title .= $value["message_count"] . " ". $value["title"];
 
 				if($key < count($chat_notif) - 1) {
 					$title .= ", ";
 				}
+
 			}
+			$additional = (array) json_decode($temp["data"]);
+			
+			$temp["type"] 						= !empty($additional["type"]) ? $additional["type"] : "";
+			$temp["department"] 			= !empty($additional["department"]) ? $additional["department"] : "";
+			$temp["villa_code"] 			= !empty($additional["villa_code"]) ? $additional["villa_code"] : "";
+			$temp["maintenance_no"] 	= !empty($additional["maintenance_no"]) ? $additional["maintenance_no"] : "";
 			$temp["title"] = $title;
+			
+			unset($temp["data"]);
 			unset($temp["message_count"]);
 		
 			$list[] = $temp;
@@ -77,36 +86,23 @@ class Notification extends MY_Controller {
 		]);
 
 		foreach ($assign_notif as $key => &$value) {
-			if($value["type"] == 1) {
-				$value = [
-					"id" => $value["id"],
-					"type" => "chat",
-					"type_id" => "1",
-					"user_id" => $value["user_id"],
-					"username" => $value["pic"],
-					"status" => $value["status"],
-					"title" => $value["title"]." - ".$value["body"],
-					"date_inserted" => $value["date_inserted"],
-				];
-			} else if($value["type"] == 2) {
-				$data = (array) json_decode($value["data"]);
-				$value = [
-					"id" => $value["id"],
-					"type" => "task",
-					"type_id" => "2",
-					"task_id" => $data["task_id"],
-					"user_id" => $value["user_id"],
-					"username" => $value["pic"],
-					"status" => $value["status"],
-					"title" => $value["title"]." - ".$value["body"],
-					"date_inserted" => $value["date_inserted"],
-				];
-			}
+			$data = (array) json_decode($value["data"]);
+			$value = [
+				"id" => $value["id"],
+				"type" => "task",
+				"task_id" => $data["task_id"],
+				"user_id" => $value["user_id"],
+				"username" => $value["pic"],
+				"status" => $value["status"],
+				"title" => $value["title"],
+				"description" => $value["body"],
+				"date_inserted" => $value["date_inserted"],
+			];
 		}
 
 		$list = array_merge($list, $assign_notif);
 		usort($list, function($a, $b) {
-			return $a["date_inserted"] < $b["date_inserted"];
+			return $a["date_inserted"] > $b["date_inserted"];
 		});
 
     return $list;
@@ -120,7 +116,6 @@ class Notification extends MY_Controller {
 
     return $result;
   }
-
 //=========================================================================================
 	public function _update($postData) {
 		if(empty($postData["id"])) {

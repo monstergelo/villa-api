@@ -26,7 +26,9 @@ class NotificationMessageModel extends MY_Model {
 		$this->db->select("user_id");
 		$this->db->select("pic AS username");
 		$this->db->select("status");
+		$this->db->select("data");
 		$this->db->select("title");
+		$this->db->select("body");
 		$this->db->select("COUNT(id) AS message_count");
 		$this->db->select("date_inserted");
 		$this->db->from("notification_message");
@@ -178,6 +180,29 @@ class NotificationMessageModel extends MY_Model {
     
     return $result;
   }
+//=================================================================================
+	public function task_message_push($data) {
+		$title = "";
+		$status = !empty($data["status"]) ? $data["status"] : 0;
+		if($status == 2) {
+			$title = "Work Completed"; 
+		} else {
+			return false;
+		}
+
+		$result = $this->insert([
+			"user_id" => $data["user_id"],
+			"user_type" => "1", //1: employee, 2: guest
+			"type" => "4", //1: chat, 2: assigner, 3: overdue
+			"title" => $title,
+			"body" => $data["description"],
+			"data" => json_encode($data),
+			"status" => "1",
+			"pic" => $data["pic"],
+		]);
+
+		return $result;
+	}
 //=================================================================================
   public function task_assign_push($data) {
     $this->load->model('NotificationTokenModel');

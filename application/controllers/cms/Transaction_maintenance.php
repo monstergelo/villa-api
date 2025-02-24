@@ -301,9 +301,15 @@ class Transaction_maintenance extends MY_Controller {
 
   public function update() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+		$maintenance = $this->TransactionMaintenanceModel->getOne(["id" => $postData["id"]]);
+		$employee = $this->UserInfo->getOne(["employee_code" => $maintenance["receiver_employee_code"]]);
     if(!empty($postData["receiver_employee_code"])) {
-      $maintenance = $this->TransactionMaintenanceModel->getOne(["id" => $postData["id"]]);
-      $employee = $this->UserInfo->getOne(["employee_code" => $postData["receiver_employee_code"]]);
+			$this->NotificationMessageModel->task_assign_push([
+        "user_id" => $employee["id"],
+        "task_id" => $maintenance["id"],
+        "description" => $maintenance["title"].": ".$maintenance["description"],
+        "villa_name" => $maintenance["villa_name"],
+      ]);
 
       $postData["log_data"] = [
         "command_code" => "CHAT_LOG_REQUEST_ASSIGN",
@@ -315,6 +321,15 @@ class Transaction_maintenance extends MY_Controller {
     }
 
     if(!empty($postData["status"])) {
+			$this->NotificationMessageModel->task_message_push([
+        "user_id" => $employee["id"],
+        "task_id" => $maintenance["id"],
+        "description" => $maintenance["title"].": ".$maintenance["description"],
+        "villa_name" => $maintenance["villa_name"],
+        "status" => $postData["status"],
+        "pic" => $maintenance["pic"],
+      ]);
+
       $new_status = $this->mapping["status"][$postData["status"]];
       $postData["log_data"] = [
         "command_code" => "CHAT_LOG_REQUEST_STATUS",
