@@ -74,6 +74,7 @@ class Notification extends MY_Controller {
 		} else {
 			$list[] = [
 				"id" => null,
+				"type" => "chat",
 				"user_id" => $employee["employee_id"],
 				"username" => $employee["username"],
 				"status" => '0',
@@ -85,7 +86,10 @@ class Notification extends MY_Controller {
 		$assign_notif = $this->model->getAll([
 			// "user_id" => $employee["employee_id"],
 			"type" => ['2', '4'], 
-		]); 
+		], [
+      "order_by" => "date_inserted",
+      "order" => "desc",
+    ]);
 
 		foreach ($assign_notif as $key => &$value) {
 			$data = (array) json_decode($value["data"]);
@@ -109,7 +113,11 @@ class Notification extends MY_Controller {
 
 		$list = array_merge($list, $assign_notif);
 		usort($list, function($a, $b) {
-			return $a["date_inserted"] > $b["date_inserted"];
+      if(empty($a["date_inserted"])) {
+        return true;
+      }
+
+			return $a["date_inserted"] < $b["date_inserted"];
 		});
 
     return $list;

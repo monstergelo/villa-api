@@ -105,15 +105,19 @@
     public function authenticateGuest($email, $villa_code) {
 			try {
 				$thisDb = $this->load->database('default', TRUE);
-				$query = $thisDb->query("
-          SELECT * FROM transaction_villa
-          WHERE guest_email = ?
-            AND villa_code = ?
-            AND check_out > CURRENT_TIMESTAMP
-            AND check_in < CURRENT_TIMESTAMP
-            AND is_void = 0
-          LIMIT 1
-        ", [$email, $villa_code]);
+
+        $thisDb = $this->load->database('default', TRUE);
+        $thisDb->select("transaction_villa.*");
+        $thisDb->from("transaction_villa");
+        $thisDb->where("guest_email", $email);
+        $thisDb->where("villa_code", $villa_code);
+        $thisDb->where("check_out >=", date("Y-m-d H:i:s"));
+        $thisDb->where("check_in <=", date("Y-m-d H:i:s"));
+        $thisDb->where("is_void", 0);
+        $thisDb->order_by("transaction_date", "DESC");
+        $thisDb->limit(1);
+        $query = $thisDb->get();
+
 				$result = $query->row(); 
 				return $result;
 			} 
@@ -125,17 +129,16 @@
     public function selectInfoFromMd5($villa_code) {
 			try {
 				$thisDb = $this->load->database('default', TRUE);
-				$query = $thisDb->query("
-          SELECT transaction_villa.*
-          FROM transaction_villa
-          WHERE TRUE
-            AND md5(transaction_villa.villa_code) = ?
-            AND check_out > CURRENT_TIMESTAMP
-            AND check_in < CURRENT_TIMESTAMP
-            AND is_void = 0
-          ORDER BY transaction_date DESC
-          LIMIT 1        
-        ", [$villa_code]);
+        $thisDb->select("transaction_villa.*");
+        $thisDb->from("transaction_villa");
+        $thisDb->where("md5(transaction_villa.villa_code)", $villa_code);
+        $thisDb->where("check_out >=", date("Y-m-d H:i:s"));
+        $thisDb->where("check_in <=", date("Y-m-d H:i:s"));
+        $thisDb->where("is_void", 0);
+        $thisDb->order_by("transaction_date", "DESC");
+        $thisDb->limit(1);
+        $query = $thisDb->get();
+
 				$result = $query->row();
 				return $result;
 			} 
