@@ -28,6 +28,7 @@ class Villa extends MY_Controller {
         "2" => "occupied",
         "0" => "occupied",
         "3" => "maintenance",
+        "9" => "inactive",
       ]
     ];
 
