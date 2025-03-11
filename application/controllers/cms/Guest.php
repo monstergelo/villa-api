@@ -26,14 +26,23 @@ class Guest extends MY_Controller {
           ];
           $filter = array_filter($filter, function ($value) { return !is_null($value);});
 					$list = $this->GuestModel->getGuest($filter);
+          usort($list, function($a, $b) {
+            return $a->check_in > $b->check_in;
+          });
+
+          $temp = [];
+          foreach ($list as $key => $value) {
+            $temp[$value->guest_email.'|'.$value->guest_name] = $value;
+          }
+          $list = array_values($temp);
+
 					$data = [];
-	
 					if (!empty($list)) {
 						foreach ($list as $key => $value) {
 
 							$data[] = [
 								'Id' => $value->id,
-								'TransactionDate' => $value->room_no,
+								'TransactionDate' => $value->transaction_date,
                 "GuestName" => $value->guest_name ?? null,
                 "GuestEmail" => $value->guest_email ?? null,
                 "RoomNo" => $value->room_no ?? null,
