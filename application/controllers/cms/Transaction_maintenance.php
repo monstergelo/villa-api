@@ -302,7 +302,7 @@ class Transaction_maintenance extends MY_Controller {
   public function update() {
     $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
 		$maintenance = $this->TransactionMaintenanceModel->getOne(["id" => $postData["id"]]);
-		$employee = $this->UserInfo->getOne(["employee_code" => $maintenance["receiver_employee_code"]]);
+		$employee = $this->UserInfoModel->getOne(["employee_code" => $maintenance["receiver_employee_code"]]);
     if(!empty($postData["receiver_employee_code"])) {
 			$this->NotificationMessageModel->task_assign_push([
         "user_id" => $employee["id"],
