@@ -65,6 +65,29 @@ class Transaction_merchant_order extends MY_Controller {
     ];
 
     $this->params = [
+      "list" => [
+        "invoice_no" => null,
+        "invoice_date" => null,
+        "invoice_term" => null,
+        "delivery_date" => null,
+        "merchant_code" => null,
+        "merchant_name" => null,
+        "merchant_address" => null,
+        "merchant_province" => null,
+        "merchant_district" => null,
+        "villa_code" => null,
+        "villa_name" => null,
+        "total" => null,
+        "discount_type" => null,
+        "discount" => null,
+        "discount_percent" => null,
+        "grand_total" => null,
+        "status" => null,
+        "payment_type" => null,
+        "is_paid" => null,
+        "notes" => null,
+        "transaction_merchant_order_detail" => null,
+      ],
       "detail" => [
         "invoice_no" => null,
         "invoice_date" => null,
@@ -92,6 +115,25 @@ class Transaction_merchant_order extends MY_Controller {
       ]
     ];
 	}
+//=========================================================================================================
+public function _list($postData, $option) {
+  $list = parent::_list($postData, $option);
+  foreach ($list as $key => &$value) {
+
+    $total = 0;
+    if(!empty($value["transaction_merchant_order_detail"])) {
+      foreach ($value["transaction_merchant_order_detail"] as $detail) {
+        $total += $detail["qty"] * $detail["price"];
+      }
+    }
+
+    $value["total"] = $total;
+    $value["grand_total"] = $total - $value["discount"];
+    unset($value["transaction_merchant_order_detail"]);
+  }
+
+  return $list;
+}
 //=========================================================================================================
 public function createOrder() {
   $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
@@ -343,6 +385,16 @@ public function deleteOrder() {
       'owner_name' => $data['merchant']['owner_name'],
       'address' => $data['merchant']['address'],
     ];
+
+    $total = 0;
+    if(!empty($data["transaction_merchant_order_detail"])) {
+      foreach ($data["transaction_merchant_order_detail"] as $detail) {
+        $total += $detail["qty"] * $detail["price"];
+      }
+    }
+
+    $merch["total"] = $total;
+    $merch["grand_total"] = $total - $merch["discount"];
 
     $resp = array_merge(
       ['status' => 1], 
