@@ -70,24 +70,34 @@ class Transaction_merchant_order extends MY_Controller {
           $filter_arr = filter_null($filter_arr);
           $search = !empty($postData["SearchValue"]) ? $postData["SearchValue"] : null; 
           $list = $this->TransactionMerchantOrderModel->getSearch($filter, $search, $filter_arr);
+          $list_id = array_column($list, "id");
+          $detail = $this->TransactionMerchantOrderDetailModel->getAll(["parent_id" => $list_id]);
+          $detail = array_compact($detail, "parent_id");
           $data = [];
 
           if(!empty($list)){
             foreach ($list as $key => $value) {
               $payment_type = ($value['payment_type'] == 0) ? "CBD" : "COD";
+              $total = 0;
+              $curr_detail = !empty($detail[$value["id"]]) ? $detail[$value["id"]] : [];
+              if(!empty($curr_detail)) {
+                foreach ($curr_detail as $order_detail) {
+                  $total = $order_detail["qty"] * $order_detail["price"];
+                }
+              } 
 
-                  $data[] = [
-                    'id' => $value['id'],
-                    'invoice_no' => $value['invoice_no'], 
-                    'payment_status' => $value['payment_status'],
-                    'payment_type' => $payment_type,
-                    'status' => $value['status'],
-                    'invoice_date' => $value['invoice_date'],
-                    'order_name' => $value['pic'],
-                    'villa_name' => $value['villa_name'],
-                    'is_paid' => $value['is_paid'],
-                    'total' => $value['total'],
-                  ];
+              $data[] = [
+                'id' => $value['id'],
+                'invoice_no' => $value['invoice_no'], 
+                'payment_status' => $value['payment_status'],
+                'payment_type' => $payment_type,
+                'status' => $value['status'],
+                'invoice_date' => $value['invoice_date'],
+                'order_name' => $value['pic'],
+                'villa_name' => $value['villa_name'],
+                'is_paid' => $value['is_paid'],
+                'total' => $total,
+              ];
             }
 
           }
@@ -139,19 +149,24 @@ class Transaction_merchant_order extends MY_Controller {
           if(!empty($list)){
 
               $orderStatus = ($list->payment_type == 0) ? "CBD" : "COD";
+              $total = 0;
 
-                  $data = [
-                    'id' => $list->id,
-                    'invoice_no' => $list->invoice_no, 
-                    'payment_status' => $orderStatus,
-                    'status' => $list->status,
-                    'invoice_date' => $list->invoice_date,
-                    'order_name' => $list->pic,
-                    'villa_name' => $list->villa_name,
-                    'is_paid' => $list->is_paid,
-                    'total' => $list->total,
-                    'grand_total' => $list->grand_total,
-                  ];
+              foreach ($detailList as $key => $detail) {
+                $total = $detail["qty"] * $detail["price"];
+              }
+          
+              $data = [
+                'id' => $list->id,
+                'invoice_no' => $list->invoice_no, 
+                'payment_status' => $orderStatus,
+                'status' => $list->status,
+                'invoice_date' => $list->invoice_date,
+                'order_name' => $list->pic,
+                'villa_name' => $list->villa_name,
+                'is_paid' => $list->is_paid,
+                'total' => $total,
+                'grand_total' => $total - $list->discount,
+              ];
             
           }
           if(!empty($villaDetail)){
