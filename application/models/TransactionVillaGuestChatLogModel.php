@@ -25,10 +25,10 @@ class TransactionVillaGuestChatLogModel extends MY_Model {
       SELECT
         id,
         villa_code,
-        MAX(check_in) AS check_in
+        MAX(transaction_date) AS transaction_date
       FROM transaction_villa
       GROUP BY villa_code
-    ) t2', 't2.check_in = t.check_in AND t2.villa_code = t.villa_code');
+    ) t2', 't2.transaction_date = t.transaction_date AND t2.villa_code = t.villa_code');
   
     $filter = [
       "t.villa_code" => $villa_code
