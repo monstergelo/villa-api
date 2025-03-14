@@ -141,8 +141,21 @@ class Transaction_merchant_received_order extends MY_Controller {
     if (!empty($data)) {
       $this->TransactionMerchantOrderModel->updateData($data, $postData['id']);
     }
-    return 'update Success';
 
+    $newData = $this->TransactionMerchantReceivedOrderModel->getOne(["id" => $postData["id"]]);
+    if($newData["is_approval"] == '2') {
+      $order = $this->TransactionMerchantOrderModel->getOne(["invoice_no" => $newData["reff_merchant_order_no"]]);
+      $payment_type = $order["payment_type"];
+      $order_update = [
+        "status" => 5,
+        "is_paid" => $payment_type == '1' ? '1' : null,
+      ];
+      $order_update = filter_null($order_update);
+
+      $this->TransactionMerchantOrderModel->update($order_update, $order["id"]);
+    }
+
+    return 'update Success';
   }
 
   public function deleteChild() {
