@@ -33,6 +33,7 @@ class Villa_inventory extends MY_Controller {
       "list" => [
         "villa_code" => null,
         "villa_name" => null,
+        "room_name" => null,
         "category" => null,
         "subcategory" => null,
         "code" => null,
@@ -45,6 +46,7 @@ class Villa_inventory extends MY_Controller {
       "detail" => [
         "villa_code" => null,
         "villa_name" => null,
+        "room_name" => null,
         "category" => null,
         "subcategory" => null,
         "code" => null,
