@@ -82,7 +82,7 @@ class Transaction_merchant_order extends MY_Controller {
               $curr_detail = !empty($detail[$value["id"]]) ? $detail[$value["id"]] : [];
               if(!empty($curr_detail)) {
                 foreach ($curr_detail as $order_detail) {
-                  $total = $order_detail["qty"] * $order_detail["price"];
+                  $total += $order_detail["qty"] * $order_detail["price"];
                 }
               } 
 
