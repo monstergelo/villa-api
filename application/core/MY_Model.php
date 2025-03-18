@@ -98,7 +98,7 @@ class MY_Model extends CI_Model{
   }
   //=========================================================================================
   public function getOne($filter = []) {
-    $query = $this->db->where($filter)->limit(1)->get($this->tablename)->row();
+    $query = $this->db->where($filter)->order_by("date_inserted", "DESC")->limit(1)->get($this->tablename)->row();
     return (array) $query;
   }
   //=========================================================================================
