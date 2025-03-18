@@ -26,6 +26,11 @@ class TransactionMerchantOrderModel extends MY_Model {
     "notes",
   ];
 
+  public function getOne($filter = []) {
+    $query = $this->db->where($filter)->order_by("date_inserted", "DESC")->limit(1)->get($this->tablename)->row();
+    return (array) $query;
+  }
+
   public function getSearch($filter, $search, $filter_arr) {
     $this->db->select('order.*');
     $this->db->select('payment.payment_status AS payment_status');
