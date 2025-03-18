@@ -218,7 +218,14 @@ public function updateOrder() {
 
   $parent_id = $postData['parent_id'];
 
-  foreach ($postData['order'] as $key => $value) {
+  $order = $postData['order'];
+  $postData["id"] = $postData["parent_id"];
+  unset($postData['order']);
+  unset($postData["parent_id"]);
+
+  parent::_update($postData);
+
+  foreach ($order as $key => $value) {
 
     if($value['cart_id'] == ""){
 
