@@ -77,7 +77,7 @@ class Villa_group_service extends MY_Controller {
     ];
 
     $this->file = [
-
+      "icon" => null
     ];
 
     $this->params = [
@@ -131,6 +131,28 @@ class Villa_group_service extends MY_Controller {
     $detail["icon"] = !empty($icon) ? $icon[0]["dir_image"] : "";
 
     return $detail;
+  }
+//================================================================================================
+  public function _update($postData) {
+    if(!empty($postData["icon"])) {
+      $icon_data = [
+        "villa_id" => $postData["parent_id"],
+        "group_service_code" => $old_service["group_service_code"],
+        "position" => "0",
+        "title" => "icon",
+      ];
+      $old_icon = $this->VillaGroupServiceImageModel->getOne($icon_data);
+      $icon_data["dir_image"] = $postData["icon"];
+      unset($postData["icon"]);
+			if(empty($old_icon["id"])) {
+				$this->VillaGroupServiceImageModel->insert($icon_data);
+			} else {
+				$this->VillaGroupServiceImageModel->update($icon_data, $old_icon["id"]);
+			}
+    }
+    $transaction = parent::_update($postData);
+
+    return $transaction;
   }
 //================================================================================================
   public function _create($postData) {
