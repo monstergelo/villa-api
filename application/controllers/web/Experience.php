@@ -188,8 +188,8 @@ class Experience extends MY_Controller {
       return $data;
     } else { //----------------------------------------------------------------------------
       $detail = parent::_detail($postData);
-      $detail["service"][0]["service_description"] = $detail["group_service"]["group_service_description"];
-      $detail["service"][0]["service_image"] = $detail["group_service"]["group_service_image"];
+      // $detail["service"][0]["service_description"] = $detail["group_service"]["group_service_description"];
+      // $detail["service"][0]["service_image"] = $detail["group_service"]["group_service_image"];
 
       return [
         "parent_id" => 1,
@@ -198,8 +198,10 @@ class Experience extends MY_Controller {
         "unit" => "trip",
         "content" =>  $detail["content"],
         "status" =>  $detail["status"],
-        "service" =>  $detail["service"][0],
+        "service" =>  $detail["service"],
         "villa_service_faq" => [],
+        "villa_service_description" => $detail["group_service"]["group_service_description"],
+        "images" => $detail["group_service"]["group_service_image"]
       ];
     }
   }
