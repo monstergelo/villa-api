@@ -108,13 +108,29 @@ class Villa_group_service extends MY_Controller {
     foreach ($list as $key => &$value) {
       $value["name"] = !empty($value["group_service"]["name"]) ? $value["group_service"]["name"] : "";
       $value["min_price"] = !empty($value["villa_service"]) ? min(array_column($value["villa_service"], "price")) : 0;
-      $value["max_price"] = !empty($value["villa_service"]) ? max(array_column($value["villa_service"], "price")) : 0;
+      $value["max_price"] = !empty($value["villa_service"]) ? max(array_column($value["villa_service"], "price")) : 0;   
 
       unset($value["group_service"]);
       unset($value["villa_service"]);
     }
 
     return $list;
+  }
+//================================================================================================
+  public function _detail($postData) {
+    $detail = parent::_detail($postData);
+    $icon = array_filter($detail["villa_group_service_image"], function($item) {
+      return $item["position"] == 0;
+    });
+
+    foreach ($icon as $key => &$value) {
+      unset($detail["villa_group_service_image"][$key]);
+    }
+    
+    $detail["villa_group_service_image"] = array_values($detail["villa_group_service_image"]);
+    $detail["icon"] = !empty($icon) ? $icon[0]["dir_image"] : "";
+
+    return $detail;
   }
 //================================================================================================
   public function _create($postData) {
