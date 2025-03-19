@@ -134,10 +134,16 @@ class Villa_group_service extends MY_Controller {
   }
 //================================================================================================
   public function _update($postData) {
+    $old_data = $this->VillaGroupServiceModel->getOne(["id" => $postData["icon"]]);
+
+    if(empty($old_data)) {
+      throw new Exception("group service not found");
+    }
+
     if(!empty($postData["icon"])) {
       $icon_data = [
-        "villa_id" => $postData["parent_id"],
-        "group_service_code" => $old_service["group_service_code"],
+        "villa_id" => $postData["id"],
+        "group_service_code" => $old_data["group_service_code"],
         "position" => "0",
         "title" => "icon",
       ];
