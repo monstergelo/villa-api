@@ -81,6 +81,14 @@ class Villa_group_service extends MY_Controller {
     ];
 
     $this->params = [
+      "list" => [
+        "parent_id" => null,
+        "group_service_code" => null,
+        "content" => null,
+        "status" => null,
+        "group_service" => null,
+        "villa_service" => null,
+      ],
 			"detail" => [
 				"group_service_code" => null,
 				"content" => null,
@@ -94,7 +102,21 @@ class Villa_group_service extends MY_Controller {
 			]
     ];
 	}
+//================================================================================================
+  public function _list($postData, $option) {
+    $list = parent::_list($postData, $option);
+    foreach ($list as $key => &$value) {
+      $value["name"] = !empty($value["group_service"]["name"]) ? $value["group_service"]["name"] : "";
+      $value["min_price"] = !empty($value["villa_service"]) ? min(array_column($value["villa_service"], "price")) : 0;
+      $value["max_price"] = !empty($value["villa_service"]) ? max(array_column($value["villa_service"], "price")) : 0;
 
+      unset($value["group_service"]);
+      unset($value["villa_service"]);
+    }
+
+    return $list;
+  }
+//================================================================================================
   public function _create($postData) {
     $postData["content"] = "";
 
