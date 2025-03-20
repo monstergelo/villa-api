@@ -168,6 +168,10 @@ class Experience extends MY_Controller {
 			}
 			$detail["group_service_image"] = array_values($villa_service_image);
 
+      $service_price = !empty($villa_service) ? array_column($villa_service, "price") : [0];
+      $price_min = min($service_price);
+      $price_max = max($service_price);
+
       $has_description = !empty($detail["group_service_description"]);
       $has_image = !empty($detail["group_service_image"]);
       $data = [
@@ -177,7 +181,8 @@ class Experience extends MY_Controller {
         "service_code" => $detail["service"][0]["service_code"],
         "title" => $has_description ? $detail["group_service_description"][0]["title"] : null,
         "description" => $detail["content"] ?? null,
-        "price" => $detail["service"][0]["price"] ?? null,
+        "price_min" => $price_min,
+        "price_max" => $price_max,
         "unit" => $detail["service"][0]["unit"] ?? null,
         "images" => $has_image ? $detail["group_service_image"] : [],
         "icon" => $has_image ? $detail["icon"] : [],
@@ -412,7 +417,6 @@ class Experience extends MY_Controller {
       //subservice
 			$service = $this->VillaServiceModel->getAll(["group_service_code" => $group_service_codes, "parent_id" => $postData["parent_id"]]);
       $service = array_compact($service, "group_service_code");
-
       
       //template service getName
       $master_group = $this->GroupServiceModel->getAll(["code" => $group_service_codes]);
@@ -433,6 +437,13 @@ class Experience extends MY_Controller {
         $value["description"] = !empty($master_group[$value["group_service_code"]]) ? $master_group[$value["group_service_code"]]["content"] : "";
         $value["title"] = !empty($description[$value["group_service_code"]]) ? $description[$value["group_service_code"]]["title"] : "";
         $value["first_image"] = !empty($images[$value["group_service_code"]]) ? $images[$value["group_service_code"]]["dir_image"] : "";
+
+        $prices = !empty($value["villa_service"]) ? array_column($value["villa_service"], "price") : [0];
+        $price_min = min($prices);
+        $price_max = max($prices);
+
+        $value["price_min"] = $price_min;
+        $value["price_max"] = $price_max;
       }
 		}
 
