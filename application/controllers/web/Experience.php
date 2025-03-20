@@ -147,6 +147,7 @@ class Experience extends MY_Controller {
       $villa_service = $this->VillaServiceModel->getAll([
         "parent_id" => $detail["parent_id"],
         "group_service_code" => $detail["group_service_code"],
+        "status" => 1
       ]);
       $filter = [
         "villa_id" => $villa_service[0]["parent_id"],
@@ -416,7 +417,7 @@ class Experience extends MY_Controller {
       $group_service_codes = array_column($list, "group_service_code");
 
       //subservice
-			$service = $this->VillaServiceModel->getAll(["group_service_code" => $group_service_codes, "parent_id" => $postData["parent_id"]]);
+			$service = $this->VillaServiceModel->getAll(["group_service_code" => $group_service_codes, "parent_id" => $postData["parent_id"], "status" => 1]);
       $service = array_compact($service, "group_service_code");
       
       //template service getName
