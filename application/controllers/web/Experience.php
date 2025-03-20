@@ -159,6 +159,7 @@ class Experience extends MY_Controller {
       $detail["service"] = $villa_service;
       $detail["code"] = $villa_service[0]["group_service_code"];
 
+      $detail["icon"] = "";
 			foreach ($villa_service_image as $key => $value) {
 				if($value["position"] == '0' AND $value["title"] == 'icon') {
 					$detail["icon"] = $value;
