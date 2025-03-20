@@ -152,6 +152,7 @@ class Experience extends MY_Controller {
         "villa_id" => $villa_service[0]["parent_id"],
         "group_service_code" => $villa_service[0]["group_service_code"],
       ];
+      $group = $this->GroupServiceModel->getOne(["code" => $detail["group_service_code"]]);
       $villa_service_description = $this->VillaGroupServiceDescriptionModel->getAll($filter);
       $villa_service_faq = $this->VillaGroupServiceFaqModel->getAll($filter);
       $villa_service_image = $this->VillaGroupServiceImageModel->getAll($filter);
@@ -175,9 +176,9 @@ class Experience extends MY_Controller {
       $has_description = !empty($detail["group_service_description"]);
       $has_image = !empty($detail["group_service_image"]);
       $data = [
-        "id" => $villa_service[0]["id"],
+        "id" => $detail["id"],
         "parent_id" => $detail["parent_id"],
-        "name" => $detail["service"][0]["name"],
+        "name" => !empty($group) ? $group["name"] : "",
         "service_code" => $detail["service"][0]["service_code"],
         "title" => $has_description ? $detail["group_service_description"][0]["title"] : null,
         "description" => $detail["content"] ?? null,
