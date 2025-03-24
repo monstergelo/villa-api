@@ -87,8 +87,8 @@ class Inventory_mutation extends MY_Controller {
     $head = "MU";
     $postData['invoice_no'] = $this->_generate_code($head , 'invoice_no');
     $postData['invoice_date'] = !empty($postData['invoice_date']) ? $postData['invoice_date'] : date('Y-m-d h:i:s');
-    $postData['sender_villa_name'] = !empty($sender) ? $sender['name'] : '';
-    $postData['receiver_villa_name'] = !empty($receiver) ? $receiver['name'] : '';
+    $postData['sender_villa_name'] = !empty($sender) ? $sender['name'] : 'Central Warehouse';
+    $postData['receiver_villa_name'] = !empty($receiver) ? $receiver['name'] : 'Central Warehouse';
 
     $postData["inventory_mutation_detail"] = array_map(function($item) use(&$log_detail) {
       $product = $this->MerchantProductModel->getOne(["code" => $item["product_code"]]);
@@ -122,6 +122,8 @@ class Inventory_mutation extends MY_Controller {
     $sender = $this->VillaModel->getOne(["code" => $postData["sender_villa_code"]]);
     $receiver = $this->VillaModel->getOne(["code" => $postData["receiver_villa_code"]]);
 
+    $sender_id = !empty($sender) ? $sender["id"] : 0;
+    $receiver_id = !empty($receiver) ? $receiver["id"] : 0;
 
     //ini loop untuk memisahkan data baru dan data yang ingin di update 
     foreach ($postData['inventory_mutation_detail'] as $key => $value) {
@@ -154,7 +156,7 @@ class Inventory_mutation extends MY_Controller {
             ];
 
             $insertLog[] = [
-              'branch_id' => $sender['id'],
+              'branch_id' => $sender_id,
               'product_code' => $product['code'],
               'product_name' => $product['name'],
               'unit' => $product['unit'],
@@ -167,7 +169,7 @@ class Inventory_mutation extends MY_Controller {
             ];
 
             $insertLog[] = [
-              'branch_id' => $receiver['id'],
+              'branch_id' => $receiver_id,
               'product_code' => $product['code'],
               'product_name' => $product['name'],
               'unit' => $product['unit'],
@@ -191,7 +193,7 @@ class Inventory_mutation extends MY_Controller {
           $getProductCode = $value['product_code'];
 
           $insertLog[] = [
-            'branch_id' => $sender['id'],
+            'branch_id' => $sender_id,
             'product_code' => $product['code'],
             'product_name' => $product['name'],
             'unit' => $product['unit'],
@@ -204,7 +206,7 @@ class Inventory_mutation extends MY_Controller {
           ];
           
           $insertLog[] = [
-            'branch_id' => $receiver['id'],
+            'branch_id' => $receiver_id,
             'product_code' => $product['code'],
             'product_name' => $product['name'],
             'unit' => $product['unit'],
@@ -244,7 +246,6 @@ class Inventory_mutation extends MY_Controller {
           $this->InventoryMutationModel->insertDetail($insert);
         }
     return 'update Success';
-
   }
 
   public function deleteChild() {
