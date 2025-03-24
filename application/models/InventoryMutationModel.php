@@ -125,7 +125,9 @@ class InventoryMutationModel extends MY_Model {
 //=========================================================================
   public function updateBatch($data) {
 		try {
-			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+			foreach ($data as $key => &$value) {
+			  $value["date_last_updated"] = !empty($value["date_last_updated"]) ? $value["date_last_updated"] : date("Y-m-d H:i:s");
+      }
 			$result = $this->db->update_batch('inventory_log', $data, 'id');
 
 			return $result;
@@ -150,8 +152,10 @@ class InventoryMutationModel extends MY_Model {
 //=========================================================================
   public function insertDetail($data) {
 		try {
-			$data["date_inserted"] = !empty($data["date_inserted"]) ? $data["date_inserted"] : date("Y-m-d H:i:s"); 
-			$data["date_last_updated"] = !empty($data["date_last_updated"]) ? $data["date_last_updated"] : date("Y-m-d H:i:s");
+			foreach ($data as $key => &$value) {
+        $value["date_inserted"] = !empty($value["date_inserted"]) ? $value["date_inserted"] : date("Y-m-d H:i:s"); 
+			  $value["date_last_updated"] = !empty($value["date_last_updated"]) ? $value["date_last_updated"] : date("Y-m-d H:i:s");
+      }
 			$result = $this->db->insert_batch('inventory_mutation_detail', $data);
 
 			return $result;
