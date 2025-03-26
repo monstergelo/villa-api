@@ -152,7 +152,7 @@ class Transaction_merchant_order extends MY_Controller {
               $total = 0;
 
               foreach ($detailList as $key => $detail) {
-                $total = $detail["qty"] * $detail["price"];
+                $total += $detail["qty"] * $detail["price"];
               }
           
               $data = [
