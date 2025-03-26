@@ -148,7 +148,7 @@ class Transaction_merchant_received_order extends MY_Controller {
       $payment_type = $order["payment_type"];
       $order_update = [
         "status" => 5,
-        "is_paid" => $payment_type == '1' ? '1' : null,
+        // "is_paid" => $payment_type == '1' ? '1' : null,
       ];
       $order_update = filter_null($order_update);
 
