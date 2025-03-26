@@ -102,7 +102,9 @@ class Login extends MY_Controller {
         'id' => $guest->id,
         'user_type' => $role,
         'username' => $username,
-        'dir_image' => "https://randomuser.me/api/portraits/men/4.jpg"
+        'dir_image' => "https://randomuser.me/api/portraits/men/4.jpg",
+        'check_in' => $guest->check_in,
+        'check_out' => $guest->check_out,
       ]
     ];
   }
