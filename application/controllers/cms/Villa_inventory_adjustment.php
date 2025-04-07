@@ -109,7 +109,10 @@ class Villa_inventory_adjustment extends MY_Controller {
     
     $inserted_id = parent::_create($postData);
     $inserted_id = !empty($inserted_id["data"]) ? $inserted_id["data"] : $inserted_id;
-    $push = $this->model->pushLog($inserted_id);
+
+    if(!empty($postData["status"]) AND $postData["status"] == 2) {
+      $push = $this->model->pushLog($inserted_id);
+    }
     
     return $inserted_id;
   }
@@ -132,6 +135,10 @@ class Villa_inventory_adjustment extends MY_Controller {
           unset($postData["villa_inventory_adjustment_detail"][$key]["id"]);
         }
       }
+    }
+
+    if(!empty($postData["status"]) AND $postData["status"] == 2) {
+      $push = $this->model->pushLog($postData["id"]);
     }
 
     return parent::_update($postData);

@@ -23,7 +23,7 @@ class VillaInventoryAdjustmentModel extends MY_Model {
         p.name AS product_name,
         p.unit AS unit,
         p.`type` AS 'description',
-        COALESCE(d.qty, 0) - COALESCE(l.qty, 0) AS qty,
+        COALESCE(d.qty, 0) - COALESCE(SUM(l.qty), 0) AS qty,
         'inventory_adjustment' AS ref_table,
         h.id AS ref_id,
         CURRENT_TIMESTAMP AS date_inserted,
@@ -33,13 +33,7 @@ class VillaInventoryAdjustmentModel extends MY_Model {
       JOIN villa_inventory_adjustment_detail d ON h.id = d.parent_id
       JOIN villa v ON v.code = h.villa_code
       LEFT JOIN merchant_product p ON p.code = d.product_code
-      JOIN (
-        SELECT
-          product_code,
-          SUM(qty) AS qty
-        FROM inventory_log
-        GROUP BY product_code
-      ) l ON l.product_code = d.product_code
+      LEFT JOIN inventory_log l ON l.product_code = d.product_code AND l.branch_id = v.id
       WHERE h.id = :inserted_id"
     , 
     [
