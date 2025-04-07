@@ -135,7 +135,7 @@ class Group_service extends MY_Controller {
 				"name" => coalesce($postData["name"]),
 				"content" => coalesce($postData["content"]),
 				"dir_thumbnail" => coalesce($postData["dir_thumbnail"]),
-				"status" => coalesce($postData["status"])
+				"status" => $postData["status"]
 			];
 			$group_service_data = filter_null($group_service_data);
 			$this->GroupServiceModel->update($group_service_data, $postData["id"]);
