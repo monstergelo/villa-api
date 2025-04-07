@@ -17,7 +17,7 @@ class VillaInventoryAdjustmentModel extends MY_Model {
       "INSERT INTO inventory_log
       SELECT
         NULL AS id,
-        0 AS branch_id,
+        v.id AS branch_id,
         h.date_transaction AS 'date',
         p.code AS product_code,
         p.name AS product_name,
@@ -31,6 +31,7 @@ class VillaInventoryAdjustmentModel extends MY_Model {
         NULL AS pic
       FROM villa_inventory_adjustment h
       JOIN villa_inventory_adjustment_detail d ON h.id = d.parent_id
+      JOIN villa v ON v.code = h.villa_code
       JOIN merchant_product p ON p.code = d.product_code
       JOIN (
         SELECT
