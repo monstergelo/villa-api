@@ -93,15 +93,18 @@ class Villa_inventory_adjustment extends MY_Controller {
       $postData['villa_name'] = "central-warehouse";
     }
 
-    $postData["villa_inventory_adjustment_detail"] = array_map(function($item) {
+    $villa_id = !empty($villa) ? $villa["id"] : 0;
+
+    $postData["villa_inventory_adjustment_detail"] = array_map(function($item) use($villa_id) {
       $product = $this->MerchantProductModel->getOne(["code" => $item["product_code"]]);
-      $inventory = $this->InventoryLogModel->getOne(["product_code" => $item["product_code"]]);
+      $inventory = $this->InventoryLogModel->getAll(["product_code" => $item["product_code"], "branch_id" => $villa_id]);
+      $inventory_qty = array_sum(array_column($inventory, "qty"));
 
       return [
         "product_code" => $product["code"],
         "product_name" => $product["name"],
         "unit" => $product["unit"],
-        "qty_system" => !empty($item["qty_system"]) ? $item["qty_system"] : $inventory["qty"],
+        "qty_system" => !empty($item["qty_system"]) ? $item["qty_system"] : $inventory_qty,
         "qty" => $item["qty"],
         "reason" => $item["reason"],
       ];
