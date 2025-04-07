@@ -97,6 +97,7 @@ class Inventory_mutation extends MY_Controller {
         "product_name" => $product["name"],
         "unit" => $product["unit"],
         "qty" => $item["qty"],
+        "pic" => $postData["pic"]
       ];
       $log_detail[] = $detail;
 

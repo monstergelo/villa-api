@@ -95,6 +95,7 @@ class Transaction_merchant_received_order extends MY_Controller {
         "product_name" => $product["name"],
         "unit" => $product["unit"],
         "qty" => $item["qty"],
+        "pic" => $postData["pic"]
       ];
       $log_detail[] = $detail;
 

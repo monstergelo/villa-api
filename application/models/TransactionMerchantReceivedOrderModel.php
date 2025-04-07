@@ -29,6 +29,7 @@ class TransactionMerchantReceivedOrderModel extends MY_Model {
         "qty"           => $value["qty"],
         "ref_table"     => 'received_order',
         "ref_id"        => $data["inserted_id"],
+        "pic"        => $value["pic"],
       ];
   
       $query = $this->db->insert("inventory_log", $pushData); 

@@ -28,7 +28,7 @@ class VillaInventoryAdjustmentModel extends MY_Model {
         h.id AS ref_id,
         CURRENT_TIMESTAMP AS date_inserted,
         CURRENT_TIMESTAMP AS date_last_updated,
-        NULL AS pic
+        h.pic AS pic
       FROM villa_inventory_adjustment h
       JOIN villa_inventory_adjustment_detail d ON h.id = d.parent_id
       JOIN villa v ON v.code = h.villa_code

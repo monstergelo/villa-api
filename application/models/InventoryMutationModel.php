@@ -51,6 +51,7 @@ class InventoryMutationModel extends MY_Model {
         "ref_id"        => $data["inserted_id"],
         "date_inserted"        => date("Y-m-d H:i:s"),
         "date_last_updated"    => date("Y-m-d H:i:s"),
+        "pic"    => $value["pic"],
       ];
   
       $query = $this->db->insert("inventory_log", $pushData); 
