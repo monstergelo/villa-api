@@ -52,27 +52,33 @@ class Chat_log extends MY_Controller {
       "5" => "finance",
       "6" => "customer_service",
       "7" => "general_manager",
-      "8" => "owner"
+      "8" => "owner",
+      "9" => "warehouse",
     ];
 
     $this->department_by_role = [
       "engineering" => [
-        $this->all_roles[0]
+        $this->all_roles[0],
+        $this->all_roles[9]
       ],
       "housekeeping" => [
-        $this->all_roles[1]
+        $this->all_roles[1],
+        $this->all_roles[9]
       ],
       "spv_engineering" => [
         $this->all_roles[0],
         // $this->all_roles[1],
+        $this->all_roles[9]
       ],
       "spv_housekeeping" => [
         // $this->all_roles[0],
         $this->all_roles[1],
+        $this->all_roles[9]
       ],
       "customer_service" => [
         $this->all_roles[0],
         $this->all_roles[1],
+        $this->all_roles[9]
       ],
       "admin" => array_values($this->all_roles)
     ];
