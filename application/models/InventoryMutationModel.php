@@ -18,7 +18,15 @@ class InventoryMutationModel extends MY_Model {
   ];
 //=========================================================================
   public function getAll($filter = [], $option = []) {
-    $query = $this->db->where($filter); 
+    if(!empty($filter["invoice_date <="])) {
+      $this->db->where("cast(invoice_date as date) <=", $filter["invoice_date <="]);
+      unset($filter["invoice_date <="]);
+    }
+    if(!empty($filter["invoice_date >="])) {
+      $this->db->where("cast(invoice_date as date) >=", $filter["invoice_date >="]);
+      unset($filter["invoice_date >="]);
+    }
+    $this->db->where($filter); 
 
     if(!empty($option["limit"])) {
       $limit = $option["limit"] ?? 0;
@@ -32,7 +40,7 @@ class InventoryMutationModel extends MY_Model {
       $this->db->order_by($order_by, $order);
     }
 
-    return $query->get($this->tablename)->result_array();
+    return $this->db->get($this->tablename)->result_array();
   }
 //=========================================================================
   public function pushLog($data) {
