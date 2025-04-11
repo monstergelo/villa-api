@@ -81,7 +81,7 @@ class Group_service extends MY_Controller {
       });
     }
    
-    return $list;
+    return array_values($list);
   }
 //================================================================================================
   public function _create($postData) {
