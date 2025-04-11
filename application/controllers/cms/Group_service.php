@@ -11,6 +11,9 @@ class Group_service extends MY_Controller {
     $this->load->model('GroupServiceDescriptionModel');
     $this->load->model('GroupServiceImageModel');
     $this->load->model('ServiceModel');
+    $this->load->model('VillaGroupServiceModel');
+    $this->load->model('VillaModel');
+    
     $this->model = $this->GroupServiceModel;
     $this->model_field = array_to_associative($this->model->field);
 
@@ -61,6 +64,25 @@ class Group_service extends MY_Controller {
       ]
     ];
 	}
+//================================================================================================
+  public function _list($postData, $option) {
+    $villa_code = !empty($postData["villa_code"]) ? $postData["villa_code"] : null;
+    unset($postData["villa_code"]);
+
+    $list = parent::_list($postData, $option);
+
+    if(!empty($villa_code)) {
+      $villa = $this->VillaModel->getOne(["code" => $villa_code]);
+      $already = $this->VillaGroupServiceModel->getAll(["parent_id" => $villa["id"]]);
+      $already = array_column($already, "group_service_code");
+
+      $list = array_filter($list, function($item) use($already) {
+        return !in_array($item["code"], $already); 
+      });
+    }
+   
+    return $list;
+  }
 //================================================================================================
   public function _create($postData) {
     $code = $this->_generate_code("s", "code");
