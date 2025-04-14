@@ -143,7 +143,7 @@ class Merchant_chat extends MY_Controller {
           "comment" => $reply["comment"],
           "created_date" => local_time($reply["date_inserted"]),
           "sender" => $reply["pic"] ?? 'guest',
-          "additional_data" => $additional_reply,
+          "additional_data" => [],
           "reply" => null,
         ];
       }
