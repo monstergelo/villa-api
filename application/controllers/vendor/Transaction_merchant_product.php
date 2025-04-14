@@ -69,6 +69,7 @@ class Transaction_merchant_product extends MY_Controller {
   public function _list($postData, $option) {
     $filter = filter_null($postData);
     $query_option = filter_null($option);
+    
     $list = $this->model->getSearch($filter, $query_option);
 
     return $list;
