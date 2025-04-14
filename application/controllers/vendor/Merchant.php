@@ -12,6 +12,7 @@ class Merchant extends MY_Controller {
     $this->load->model('MerchantProductModel');
     $this->load->model('ApiUserAuthentication');
     $this->model = $this->MerchantModel;
+    $this->app_name = "Merchant";
 
     $this->relation = [
       [

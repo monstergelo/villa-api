@@ -11,6 +11,7 @@ class Transaction_merchant_order extends MY_Controller {
     $this->load->model('TransactionMerchantOrderModel');
     $this->load->model('TransactionMerchantOrderDetailModel');
     $this->model = $this->TransactionMerchantOrderModel;
+    $this->app_name = "Merchant";
 
     $this->relation = [
       [
