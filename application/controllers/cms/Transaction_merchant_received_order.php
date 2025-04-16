@@ -126,8 +126,19 @@ class Transaction_merchant_received_order extends MY_Controller {
       'is_approval' => $postData['status']
     ];
 
-    foreach ($postData['transaction_merchant_received_order_detail'] as $key => $value) {
+    $oldData = $this->model->getOne(["id" => $postData["id"]]);
+    $oldDetail = $this->TransactionMerchantReceivedOrderDetailModel->getAll(["parent_id" => $postData["id"]]);
 
+    if($postData["status"] == '2') {
+      $push = $this->model->pushLog([
+        "villa" => $oldData["villa_name"],
+        "inserted_id" => $oldData["id"],
+        "date" => date("Y-m-d"),
+        "detail" => $oldDetail
+      ]);
+    }
+
+    foreach ($postData['transaction_merchant_received_order_detail'] as $key => $value) {
       $getRefId = $postData['id'];
       $getProductCode = $value['product_code'];
 
