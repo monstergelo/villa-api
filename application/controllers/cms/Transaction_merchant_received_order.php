@@ -107,7 +107,7 @@ class Transaction_merchant_received_order extends MY_Controller {
     $inserted_id = parent::_create($postData);
     $inserted_id = !empty($inserted_id["data"]) ? $inserted_id["data"] : $inserted_id;
 
-    if(!empty($postData["status"]) AND $postData["status"] == 2) {
+    if(!empty($postData["is_approval"]) AND $postData["is_approval"] == 2) {
       $push = $this->model->pushLog([
         "villa" => $villa,
         "inserted_id" => $inserted_id,
@@ -118,6 +118,7 @@ class Transaction_merchant_received_order extends MY_Controller {
     
     return $inserted_id;
   }
+  
   public function _update($postData){
     parent::_update($postData);
 
