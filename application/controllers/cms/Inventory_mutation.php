@@ -158,6 +158,7 @@ class Inventory_mutation extends MY_Controller {
         if($postData["status"] == '2') {
           $insertLog[] = [
             'branch_id' => $sender_id,
+            'date'  => date('Y-m-d h:i:s'),
             'product_code' => $product['code'],
             'product_name' => $product['name'],
             'unit' => $product['unit'],
@@ -171,6 +172,7 @@ class Inventory_mutation extends MY_Controller {
   
           $insertLog[] = [
             'branch_id' => $receiver_id,
+            'date'  => date('Y-m-d h:i:s'),
             'product_code' => $product['code'],
             'product_name' => $product['name'],
             'unit' => $product['unit'],
@@ -194,6 +196,7 @@ class Inventory_mutation extends MY_Controller {
         if($postData["status"] == '2') {
           $insertLog[] = [
             'branch_id' => $sender_id,
+            'date'  => date('Y-m-d h:i:s'),
             'product_code' => $product['code'],
             'product_name' => $product['name'],
             'unit' => $product['unit'],
@@ -207,6 +210,7 @@ class Inventory_mutation extends MY_Controller {
           
           $insertLog[] = [
             'branch_id' => $receiver_id,
+            'date'  => date('Y-m-d h:i:s'),
             'product_code' => $product['code'],
             'product_name' => $product['name'],
             'unit' => $product['unit'],
