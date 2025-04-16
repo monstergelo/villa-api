@@ -106,12 +106,15 @@ class Transaction_merchant_received_order extends MY_Controller {
     
     $inserted_id = parent::_create($postData);
     $inserted_id = !empty($inserted_id["data"]) ? $inserted_id["data"] : $inserted_id;
-    $push = $this->model->pushLog([
-      "villa" => $villa,
-      "inserted_id" => $inserted_id,
-      "date" => $postData['invoice_date'],
-      "detail" => $log_detail
-    ]);
+
+    if(!empty($postData["status"]) AND $postData["status"] == 2) {
+      $push = $this->model->pushLog([
+        "villa" => $villa,
+        "inserted_id" => $inserted_id,
+        "date" => $postData['invoice_date'],
+        "detail" => $log_detail
+      ]);
+    }
     
     return $inserted_id;
   }
@@ -127,13 +130,14 @@ class Transaction_merchant_received_order extends MY_Controller {
       $getRefId = $postData['id'];
       $getProductCode = $value['product_code'];
 
-
-      $gg = $this->TransactionMerchantOrderModel->getLog($getRefId, $getProductCode);
-      $pushLog[] = [
-        'id' => $gg->id,
-        'qty' => $value['qty'],
-      ];
-
+      $pushLog = [];
+      if($postData["status"] == '2') {
+        $gg = $this->TransactionMerchantOrderModel->getLog($getRefId, $getProductCode);
+        $pushLog[] = [
+          'id' => $gg->id,
+          'qty' => $value['qty'],
+        ];
+      }
     }
 
     if (!empty($pushLog)) {

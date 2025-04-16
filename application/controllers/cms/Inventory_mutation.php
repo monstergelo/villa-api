@@ -106,13 +106,16 @@ class Inventory_mutation extends MY_Controller {
     
     $inserted_id = parent::_create($postData);
     $inserted_id = !empty($inserted_id["data"]) ? $inserted_id["data"] : $inserted_id;
-    $push = $this->model->pushLog([
-      "sender" => $sender,
-      "receiver" => $receiver,
-      "inserted_id" => $inserted_id,
-      "date" => $postData['invoice_date'],
-      "detail" => $log_detail
-    ]);
+
+    if(!empty($postData["status"]) AND $postData["status"] == 2) {
+      $push = $this->model->pushLog([
+        "sender" => $sender,
+        "receiver" => $receiver,
+        "inserted_id" => $inserted_id,
+        "date" => $postData['invoice_date'],
+        "detail" => $log_detail
+      ]);
+    }
     
     return $inserted_id;
   }
@@ -136,63 +139,59 @@ class Inventory_mutation extends MY_Controller {
       }
     }
 
-      if(!empty($newData)){
+    if(!empty($newData)){
+      foreach ($newData as $key => $value) {
+        $product = $this->MerchantProductModel->getOne(["code" => $value["product_code"]]);
+        $getRefId = $postData['id'];
+        $getProductCode = $value['product_code'];
+        $insert[] = [
+          'parent_id' => $postData['id'],
+          'product_code' => $product['code'],
+          'product_name' => $product['name'],
+          'unit' => $product['unit'],
+          'qty' => $value['qty'],
+          'date_inserted' => date('Y-m-d h:i:s'),
+          'date_last_updated' => date('Y-m-d h:i:s'),
+          'pic' => $this->get_username(),
+        ];
 
-          foreach ($newData as $key => $value) {
-            
-            $product = $this->MerchantProductModel->getOne(["code" => $value["product_code"]]);
-            
-            $getRefId = $postData['id'];
-            $getProductCode = $value['product_code'];
-            
-            $insert[]  = [
-              'parent_id' => $postData['id'],
-              'product_code' => $product['code'],
-              'product_name' => $product['name'],
-              'unit' => $product['unit'],
-              'qty' => $value['qty'],
-              'date_inserted' => date('Y-m-d h:i:s'),
-              'date_last_updated' => date('Y-m-d h:i:s'),
-              'pic' => $this->get_username(),
-            ];
-
-            $insertLog[] = [
-              'branch_id' => $sender_id,
-              'product_code' => $product['code'],
-              'product_name' => $product['name'],
-              'unit' => $product['unit'],
-              'qty' => '-' . $value['qty'],
-              'ref_table' => $product['unit'],
-              'ref_id' => $product['unit'],
-              'date_inserted' => date('Y-m-d h:i:s'),
-              'date_last_updated' => date('Y-m-d h:i:s'),
-              'pic' => $this->get_username(),
-            ];
-
-            $insertLog[] = [
-              'branch_id' => $receiver_id,
-              'product_code' => $product['code'],
-              'product_name' => $product['name'],
-              'unit' => $product['unit'],
-              'qty' => $value['qty'],
-              'ref_table' => $product['unit'],
-              'ref_id' => $product['unit'],
-              'date_inserted' => date('Y-m-d h:i:s'),
-              'date_last_updated' => date('Y-m-d h:i:s'),
-              'pic' => $this->get_username(),
-            ];
-          
-        } 
-        
-      }
+        if($postData["status"] == '2') {
+          $insertLog[] = [
+            'branch_id' => $sender_id,
+            'product_code' => $product['code'],
+            'product_name' => $product['name'],
+            'unit' => $product['unit'],
+            'qty' => '-' . $value['qty'],
+            'ref_table' => $product['unit'],
+            'ref_id' => $product['unit'],
+            'date_inserted' => date('Y-m-d h:i:s'),
+            'date_last_updated' => date('Y-m-d h:i:s'),
+            'pic' => $this->get_username(),
+          ];
+  
+          $insertLog[] = [
+            'branch_id' => $receiver_id,
+            'product_code' => $product['code'],
+            'product_name' => $product['name'],
+            'unit' => $product['unit'],
+            'qty' => $value['qty'],
+            'ref_table' => $product['unit'],
+            'ref_id' => $product['unit'],
+            'date_inserted' => date('Y-m-d h:i:s'),
+            'date_last_updated' => date('Y-m-d h:i:s'),
+            'pic' => $this->get_username(),
+          ];
+        }
+      } 
+    }
       
-      if(!empty($update)){
-        
-        foreach ($update as $key => $value) {
-          $product = $this->MerchantProductModel->getOne(["code" => $value["product_code"]]);
-          $getRefId = $postData['id'];
-          $getProductCode = $value['product_code'];
+    if(!empty($update)){
+      foreach ($update as $key => $value) {
+        $product = $this->MerchantProductModel->getOne(["code" => $value["product_code"]]);
+        $getRefId = $postData['id'];
+        $getProductCode = $value['product_code'];
 
+        if($postData["status"] == '2') {
           $insertLog[] = [
             'branch_id' => $sender_id,
             'product_code' => $product['code'],
@@ -219,23 +218,9 @@ class Inventory_mutation extends MY_Controller {
             'pic' => $this->get_username(),
           ];
         }
-        // foreach ($update as $key => $value) {
-        //   $getRefId = $postData['id'];
-        //   $getProductCode = $value['product_code'];
-          
-        //   $gg = $this->InventoryMutationModel->getLog($getRefId, $getProductCode, $receiver['id']);
-        //   $pushLog[] = [
-        //     'id' => $gg->id,
-        //     'branch_id' => $receiver['id'],
-        //     'qty' => $value['qty'],
-        //   ];
-        // }
-        
       }
+    }
 
-        // if (!empty($pushLog)) {
-        //   $this->InventoryMutationModel->updateBatch($pushLog);
-        // }
         if (!empty($insertLog)) {
           $this->InventoryLogModel->delete([
             "ref_table" => "inventory_mutation", 
