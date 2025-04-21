@@ -103,7 +103,22 @@ class Inventory_mutation extends MY_Controller {
 
       return $detail;
     }, $postData["inventory_mutation_detail"]);
-    
+
+    //check quantity
+    $villa = $this->VillaModel->getOne(["code" => $sender]);
+    $villa_id = empty($sender) ? '0' : $villa["id"];
+    $old_log = $this->InventoryLogModel->getAll(["branch_id" => $villa_id]);
+    $old_log = array_column($old_log, null, "product_code");
+    foreach ($log_detail as $key => $value) {
+      if(empty($old_log[$value["product_code"]])) {
+        throw new Exception("barang tidak ada di stok");
+      }
+
+      if($old_log[$value["product_code"]]["qty"] < $value["qty"]) {
+        throw new Exception("Stok kurang: mutasi (".$value["qty"]."), tersedia (".$old_log[$value["product_code"]]["qty"].")");
+      }
+    }
+  
     $inserted_id = parent::_create($postData);
     $inserted_id = !empty($inserted_id["data"]) ? $inserted_id["data"] : $inserted_id;
 
