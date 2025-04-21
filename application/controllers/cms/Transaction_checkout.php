@@ -8,6 +8,7 @@ class Transaction_checkout extends MY_Controller {
 
 		$this->load->model('TransactionCheckoutDetailModel');
 		$this->load->model('TransactionCheckoutModel');
+		$this->load->model('TransactionVillaModel');
     $this->model = $this->TransactionCheckoutModel;
 
     $this->relation = [
@@ -44,6 +45,21 @@ class Transaction_checkout extends MY_Controller {
       ]
     ];
 	}
+
+  public function _list($postData, $option){
+    $list = parent::_list($postData, $option);
+    $email_list = array_column($list, "guest_email");
+
+    $guest = $this->TransactionVillaModel->getAll(["guest_email" => $email_list]);
+    $guest = array_column($guest, null, "guest_email");
+
+    foreach ($list as $key => &$value) {
+      $email = $value["guest_email"];
+      $value["guest_phone_number"] = !empty($guest[$email]) ? $guest[$email]["guest_phone_number"] : "";
+    }
+
+    return $list;
+  }
 }
 
 //======================================================================
