@@ -8,6 +8,8 @@ class Transaction_checkout extends MY_Controller {
 
 		$this->load->model('TransactionCheckoutDetailModel');
 		$this->load->model('TransactionCheckoutModel');
+		$this->load->model('TransactionCheckoutHousekeepingModel');
+		$this->load->model('TransactionCheckoutHousekeepingDetailModel');
 		$this->load->model('TransactionVillaModel');
     $this->model = $this->TransactionCheckoutModel;
 
@@ -59,6 +61,31 @@ class Transaction_checkout extends MY_Controller {
     }
 
     return $list;
+  }
+
+  public function _detail($postData){
+    $detail = parent::_detail($postData);
+    $email = $detail["guest_email"];
+
+    //guest data
+    $guest = $this->TransactionVillaModel->getAll(["guest_email" => $email]);
+    $guest = array_column($guest, null, "guest_email");
+    $detail["guest_phone_number"] = !empty($guest[$email]) ? $guest[$email]["guest_phone_number"] : "";
+
+    //housekeeping log
+    $log = $this->TransactionCheckoutHousekeepingModel->getAll(["transaction_id" => $detail["transaction_no"]]);
+    $log_detail = $this->TransactionCheckoutHousekeepingDetailModel->getAll(["transaction_id" => $detail["transaction_no"]]);
+    $log_detail = array_compact($log_detail, "housekeeping_id");
+
+    $log_per_room = [];
+    foreach ($log as $key => &$value) {
+      $value["detail"] = !empty($log_detail[$value["id"]]) ? $log_detail[$value["id"]] : [];
+    }
+
+    // $log = array_column($log, null, "room_name");
+    $detail["transaction_checkout_housekeeping"] = $log;
+
+    return $detail;
   }
 }
 
