@@ -11,6 +11,7 @@ class Transaction_checkout extends MY_Controller {
 		$this->load->model('TransactionCheckoutHousekeepingModel');
 		$this->load->model('TransactionCheckoutHousekeepingDetailModel');
 		$this->load->model('TransactionVillaModel');
+		$this->load->model('UserInfoModel');
     $this->model = $this->TransactionCheckoutModel;
 
     $this->relation = [
@@ -77,9 +78,14 @@ class Transaction_checkout extends MY_Controller {
     $log_detail = $this->TransactionCheckoutHousekeepingDetailModel->getAll(["transaction_id" => $detail["transaction_no"]]);
     $log_detail = array_compact($log_detail, "housekeeping_id");
 
+    $employee_code_list = array_column($log, "receiver_employee_code");
+    $employee = $this->UserInfoModel->getAll(["employee_code" => $employee_code_list]);
+    $employee = array_column($employee, "employee_name", "employee_code");
+
     $log_per_room = [];
     foreach ($log as $key => &$value) {
       $value["detail"] = !empty($log_detail[$value["id"]]) ? $log_detail[$value["id"]] : [];
+      $value["receiver_employee_name"] = !empty($employee[$value["receiver_employee_code"]]) ? $employee[$value["receiver_employee_code"]] : "";
     }
 
     // $log = array_column($log, null, "room_name");
