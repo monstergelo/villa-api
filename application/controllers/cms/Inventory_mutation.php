@@ -115,7 +115,7 @@ class Inventory_mutation extends MY_Controller {
       }
 
       if($old_log[$value["product_code"]]["qty"] < $value["qty"]) {
-        throw new Exception("Stok kurang: mutasi (".$value["qty"]."), tersedia (".$old_log[$value["product_code"]]["qty"].")");
+        throw new Exception("Stok ".$old_log[$value["product_code"]]["product_name"]."(".$old_log[$value["product_code"]]["product_code"].") kurang: mutasi (".$value["qty"]."), tersedia (".$old_log[$value["product_code"]]["qty"].")");
       }
     }
   
