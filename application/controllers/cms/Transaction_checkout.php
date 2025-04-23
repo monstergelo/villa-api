@@ -11,6 +11,7 @@ class Transaction_checkout extends MY_Controller {
 		$this->load->model('TransactionCheckoutHousekeepingModel');
 		$this->load->model('TransactionCheckoutHousekeepingDetailModel');
 		$this->load->model('TransactionVillaModel');
+		$this->load->model('VillaInventoryModel');
 		$this->load->model('UserInfoModel');
     $this->model = $this->TransactionCheckoutModel;
 
@@ -82,10 +83,32 @@ class Transaction_checkout extends MY_Controller {
     $employee = $this->UserInfoModel->getAll(["employee_code" => $employee_code_list]);
     $employee = array_column($employee, "employee_name", "employee_code");
 
+    $inventory = $this->VillaInventoryModel->getAll(["villa_code" => $detail["villa_code"]]);
+    $inventory_room = array_column($inventory, null, "room_name");
+
+    $log = array_column($log, null, "room_name");
     $log_per_room = [];
-    foreach ($log as $key => &$value) {
-      $value["detail"] = !empty($log_detail[$value["id"]]) ? $log_detail[$value["id"]] : [];
-      $value["receiver_employee_name"] = !empty($employee[$value["receiver_employee_code"]]) ? $employee[$value["receiver_employee_code"]] : "";
+    foreach ($inventory_room as $key => $_) {
+      if(empty($log[$key])) {
+        $log[$key] = [
+          "id"                      => null,
+          "transaction_id"          => $detail["transaction_no"],
+          "inspection_date"         => null,
+          "room_name"               => $key,
+          "receiver_employee_code"  => null,
+          "status"                  => 0,
+          "notes"                   => "",
+          "date_inserted"           => null,
+          "date_last_updated"       => null,
+          "pic"                     => "",
+          "detail" => []
+        ];
+      } else {
+        $value = &$log[$key];
+  
+        $value["detail"] = !empty($log_detail[$value["id"]]) ? $log_detail[$value["id"]] : [];
+        $value["receiver_employee_name"] = !empty($employee[$value["receiver_employee_code"]]) ? $employee[$value["receiver_employee_code"]] : "";
+      }
     }
 
     // $log = array_column($log, null, "room_name");
