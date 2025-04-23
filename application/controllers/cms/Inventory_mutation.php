@@ -220,14 +220,20 @@ class Inventory_mutation extends MY_Controller {
         $product = $this->MerchantProductModel->getOne(["code" => $value["product_code"]]);
         $getRefId = $postData['id'];
         $getProductCode = $value['product_code'];
-        $old_qty = $this->InventoryMutationDetailModel->getOne(["parent_id" => $postData["id"], "product_code" => $value["product_code"]]);
-        $old_qty = !empty($old_qty["qty"]) ? $old_qty["qty"] : 0; 
+
+        $old_qty = $this->InventoryLogModel->getAll([
+          "product_code" => $value["product_code"], 
+          "ref_id" => $postData["id"], 
+          "ref_table" => "inventory_mutation",
+          "branch_id" => $sender_id,
+        ]);
+        $old_qty = !empty($old_qty["qty"]) ? $old_qty["qty"] : 0;
 
         if(empty($old_log[$value["product_code"]])) {
           throw new Exception("barang tidak ada di stok");
         }
   
-        if(($old_log[$value["product_code"]]["qty"] + $old_qty) < $value["qty"]) {
+        if(($old_log[$value["product_code"]]["qty"] - $old_qty) < $value["qty"]) {
           throw new Exception("Stok ".$old_log[$value["product_code"]]["product_name"]."(".$old_log[$value["product_code"]]["product_code"].") kurang: mutasi (".$value["qty"]."), tersedia (".$old_log[$value["product_code"]]["qty"].")");
         }
 
