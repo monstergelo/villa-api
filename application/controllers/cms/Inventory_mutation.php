@@ -144,10 +144,14 @@ class Inventory_mutation extends MY_Controller {
     $sender_id = !empty($sender) ? $sender["id"] : 0;
     $receiver_id = !empty($receiver) ? $receiver["id"] : 0;
 
+    //check quantity
+    $old_log = $this->InventoryLogModel->getAll(["branch_id" => $sender_id]);
+    $old_log = array_column($old_log, null, "product_code");
+
     //ini loop untuk memisahkan data baru dan data yang ingin di update 
     foreach ($postData['inventory_mutation_detail'] as $key => $value) {
 
-      if($value['id'] == ''){
+      if(empty($value['id'])){
         $newData[] = $value;
       }else{
         $update[] = $value;
@@ -159,6 +163,15 @@ class Inventory_mutation extends MY_Controller {
         $product = $this->MerchantProductModel->getOne(["code" => $value["product_code"]]);
         $getRefId = $postData['id'];
         $getProductCode = $value['product_code'];
+
+        if(empty($old_log[$value["product_code"]])) {
+          throw new Exception("barang tidak ada di stok");
+        }
+  
+        if($old_log[$value["product_code"]]["qty"] < $value["qty"]) {
+          throw new Exception("Stok ".$old_log[$value["product_code"]]["product_name"]."(".$old_log[$value["product_code"]]["product_code"].") kurang: mutasi (".$value["qty"]."), tersedia (".$old_log[$value["product_code"]]["qty"].")");
+        }
+
         $insert[] = [
           'parent_id' => $postData['id'],
           'product_code' => $product['code'],
@@ -207,6 +220,15 @@ class Inventory_mutation extends MY_Controller {
         $product = $this->MerchantProductModel->getOne(["code" => $value["product_code"]]);
         $getRefId = $postData['id'];
         $getProductCode = $value['product_code'];
+        $old_qty = $this->InventoryMutationDetailModel(["parent_id" => $postData["id"], "product_code" => $postData["product_code"]]);
+
+        if(empty($old_log[$value["product_code"]])) {
+          throw new Exception("barang tidak ada di stok");
+        }
+  
+        if(($old_log[$value["product_code"]]["qty"] + $old_qty) < $value["qty"]) {
+          throw new Exception("Stok ".$old_log[$value["product_code"]]["product_name"]."(".$old_log[$value["product_code"]]["product_code"].") kurang: mutasi (".$value["qty"]."), tersedia (".$old_log[$value["product_code"]]["qty"].")");
+        }
 
         if($postData["status"] == '2') {
           $insertLog[] = [
@@ -240,16 +262,17 @@ class Inventory_mutation extends MY_Controller {
       }
     }
 
-        if (!empty($insertLog)) {
-          $this->InventoryLogModel->delete([
-            "ref_table" => "inventory_mutation", 
-            "ref_id" => $postData["id"]
-          ]);
-          $this->InventoryMutationModel->insertLog($insertLog);
-        }
-        if (!empty($insert)) {
-          $this->InventoryMutationModel->insertDetail($insert);
-        }
+    if (!empty($insertLog)) {
+      $this->InventoryLogModel->delete([
+        "ref_table" => "inventory_mutation", 
+        "ref_id" => $postData["id"]
+      ]);
+      $this->InventoryMutationModel->insertLog($insertLog);
+    }
+    if (!empty($insert)) {
+      $this->InventoryMutationModel->insertDetail($insert);
+    }
+
     return 'update Success';
   }
 
