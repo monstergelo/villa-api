@@ -25,6 +25,15 @@ class Transaction_checkout extends MY_Controller {
         "relation" => [],
         "cascade_delete" => false,
       ],
+      [
+        "name"  => "transaction_checkout_housekeeping",
+        "model" => $this->TransactionCheckoutHousekeepingModel,
+        "type"  => "many",
+        "from"  => "transaction_id",
+        "to"    => "transaction_no",
+        "relation" => [],
+        "cascade_delete" => false,
+      ],
     ];
 
     $this->file = [
