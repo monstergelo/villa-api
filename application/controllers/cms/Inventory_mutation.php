@@ -220,7 +220,8 @@ class Inventory_mutation extends MY_Controller {
         $product = $this->MerchantProductModel->getOne(["code" => $value["product_code"]]);
         $getRefId = $postData['id'];
         $getProductCode = $value['product_code'];
-        $old_qty = $this->InventoryMutationDetailModel(["parent_id" => $postData["id"], "product_code" => $postData["product_code"]]);
+        $old_qty = $this->InventoryMutationDetailModel->getOne(["parent_id" => $postData["id"], "product_code" => $value["product_code"]]);
+        $old_qty = !empty($old_qty["qty"]) ? $old_qty["qty"] : 0; 
 
         if(empty($old_log[$value["product_code"]])) {
           throw new Exception("barang tidak ada di stok");
