@@ -78,7 +78,7 @@ class Acl extends MY_Controller {
       }
     }
 
-    if(!empty($postData["status"])) {
+    if(isset($postData["status"])) {
       $postData["approval_term"] = $postData["status"];
       unset($postData["status"]);
     }
