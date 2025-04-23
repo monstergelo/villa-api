@@ -344,6 +344,13 @@ class Transaction_maintenance extends MY_Controller {
   }
 //======================================================================================
   public function _list($postData, $option) {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+    if(strtolower($employee["department"]) == 'customer_service'){
+      $postData["villa_code"] = $employee["villa_code"];
+    }
+
     $list = parent::_list($postData, $option);
     $list = array_map(function($item) {
       $simplified = [

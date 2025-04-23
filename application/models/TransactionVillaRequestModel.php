@@ -24,7 +24,17 @@ class TransactionVillaRequestModel extends MY_Model {
     $this->db->join('transaction_villa t', 't.id = r.transaction_id', 'left');
     $this->db->join('villa v', 't.villa_code = v.code', 'left');
 
-    $this->db->where($filter ?? []); 
+    if(!empty($filter)) {
+			foreach ($filter as $key => $value) {
+				if(is_array($value)) {
+					if(!empty($value)) {
+						$this->db->where_in($key, $value);
+					}
+				} else {
+					$this->db->where($key, $value);
+				}
+			}
+		}
     $this->db->group_by('t.id'); 
 
     if(!empty($option["limit"])) {

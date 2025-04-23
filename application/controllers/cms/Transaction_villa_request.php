@@ -84,8 +84,14 @@ class Transaction_villa_request extends MY_Controller {
 	}
 
   public function _list($postData = [], $option = []) {
-    $model_field = array_to_associative($this->model->field);
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+    if(strtolower($employee["department"]) == 'customer_service'){
+      $postData["villa_code"] = $employee["villa_code"];
+    }
 
+    $model_field = array_to_associative($this->model->field);
 		if(!empty($postData["villa_code"])) {
 			$postData["v.code"] = $postData["villa_code"];
 			unset($postData["villa_code"]);

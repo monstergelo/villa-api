@@ -51,7 +51,18 @@ class TransactionBookingModel extends MY_Model {
 
       unset($filter["service_type"]);
     }
-    $this->db->where($filter);
+    
+    if(!empty($filter)) {
+			foreach ($filter as $key => $value) {
+				if(is_array($value)) {
+					if(!empty($value)) {
+						$this->db->where_in($key, $value);
+					}
+				} else {
+					$this->db->where($key, $value);
+				}
+			}
+		}
 
     if(!empty($option["limit"])) {
       $limit = $option["limit"] ?? 0;
