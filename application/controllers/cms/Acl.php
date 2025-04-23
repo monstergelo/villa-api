@@ -27,9 +27,6 @@ class Acl extends MY_Controller {
     ];
 
     $this->params = [
-      "create" => [
-        "name" => null,
-      ],
       "list" => [
         "name" => null,
         "acl_detail" => null,
