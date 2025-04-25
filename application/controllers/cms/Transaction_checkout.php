@@ -74,6 +74,21 @@ class Transaction_checkout extends MY_Controller {
     return $list;
   }
 
+  public function _room_list($postData) {
+    $inventory = $this->VillaInventoryModel->getAll(["villa_code" => $postData["villa_code"]]);
+    $inventory_room = array_column($inventory, "room_name", "room_name");
+
+    return array_values($inventory_room);
+  }
+  public function room_list(){
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    $result = $this->FunctionWrapper(array($this, "_room_list"), [
+      "postData" => $postData
+    ]);
+
+    return $result;
+  }
+
   public function _detail($postData){
     $detail = parent::_detail($postData);
     $email = $detail["guest_email"];
