@@ -193,7 +193,7 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 				$this->TransactionCheckoutDetailModel->delete(["id" => $old_checkout_detail_ids]);
 			}
 
-      //update checkout-detail
+      //update checkout-detail------------------------------------------------------------------------------------------------
 			$missing_item = [];
 			$checkout_detail = [];
 			foreach ($detail as $key => $value) {
@@ -216,7 +216,7 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 			}
 			$this->TransactionCheckoutDetailModel->insert_batch($checkout_detail);
 
-      //update villa-inventory
+      //update villa-inventory---------------------------------------------------------------------------------------------------
       $product_code = array_column($detail, "product_code");
       $transaction = $this->TransactionCheckoutModel->getOne(["transaction_no" => $housekeeping["transaction_id"]]);
       $villa_inventory = $this->VillaInventoryModel->getAll([
@@ -287,6 +287,33 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 			$missing_report = $this->TransactionCheckoutDetailModel->getAll(["transaction_id" => $housekeeping["transaction_id"]]);
 			$missing_report = array_multicolumn($missing_report, ["room_name", "product_code", "product_name", "product_unit", "total_qty"]);
 
+      //==check if all done----------------------------------------------------------------------------------------------------
+      $list_housekeeping = $this->TransactionCheckoutHousekeepingModel->getAll(["transaction_id" => $housekeeping["transaction_id"]]);
+      $list_detail = $this->TransactionCheckoutHousekeepingDetailModel->getAll(["transaction_id" => $housekeeping["transaction_id"]]);
+
+      $total_status = 2;
+      $total_missing_qty = 0;
+
+      foreach ($list_housekeeping as $key => $value) {
+        if($value["status"] != 2) {
+          $total_status = $value["status"];
+        }
+      }
+
+      foreach ($list_detail as $key => $value) {
+        $total_missing_qty += $value["qty"] - $value["actual_qty"];;
+      }
+
+      if($total_status == 2) {
+        if($total_missing_qty == 0) {
+          $this->TransactionCheckoutModel->update(["status" => '5'], $transaction["id"]);
+        } else {
+          $this->TransactionCheckoutModel->update(["status" => '3'], $transaction["id"]);
+        }
+      } else {
+        $this->TransactionCheckoutModel->update(["status" => '2'], $transaction["id"]);
+      }
+
 			return [
 				"data" => $missing_report
 			];
@@ -295,72 +322,3 @@ class Transaction_checkout_housekeeping extends MY_Controller {
 		return true;
 	}
 }
-
-//======================================================================
-// CONTOH
-//======================================================================
-// $this->relation = [
-//   [
-//     "name"  => "service_description",
-//     "model" => $this->ServiceDescriptionModel,
-//     "type"  => "many",
-//     "from"  => "service_id",
-//     "to"    => "id",
-//     "relation" => [],
-//     "cascade_delete" => false,
-//   ],
-//   [
-//     "name"  => "service_image",
-//     "model" => $this->ServiceImageModel,
-//     "type"  => "many",
-//     "from"  => "service_id",
-//     "to"    => "id",
-//     "relation" => [],
-//     "cascade_delete" => false,
-//   ],
-// ];
-
-// $this->params = [
-//   "list" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ],
-//   "create" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ],
-//   "update" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ],
-//   "detail" => [
-//     "code" => null,
-//     "name" => null,
-//     "content" => null,
-//     "dir_thumbnail" => null,
-//     "status" => null,
-//     "service_description" => null,
-//     "service_image" => null,
-//   ]
-// ];
-
-// $this->file = [
-//   "dir_image" => null
-// ];
-
-/* End of file Villa.php */
