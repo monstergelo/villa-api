@@ -196,6 +196,13 @@ class Villa extends MY_Controller {
   }
 
   public function _list($postData, $option) {
+    $bearer = $this->input->get_request_header('Authorization');
+    $token  = str_replace('Bearer ', '', $bearer);
+    $employee = $this->ApiToken->get_employee_info($token);
+    if(strtolower($employee["department"]) == 'customer_service'){
+      $postData["code"] = $employee["villa_code"];
+    }
+
     $today = date('Y-m-d H:i:s');
     $list = parent::_list($postData, $option);
     $availability = $this->VillaModel->isAvailable($today, $today);
