@@ -1,6 +1,8 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+require_once  "application/core/MY_Exception.php";
+
 class Inventory_mutation extends MY_Controller {
 	public function __construct()
 	{
@@ -63,7 +65,7 @@ class Inventory_mutation extends MY_Controller {
       ]
     ];
 	}
-
+//==============================================================================================================
   public function _list($postData, $option){
     $filter = $postData;
     if(!empty($filter["start_date"])) {
@@ -78,8 +80,10 @@ class Inventory_mutation extends MY_Controller {
     $list = parent::_list($filter, $option);
     return $list;
   }
-
+//==============================================================================================================
   public function _create($postData){
+    $err_msg = "";
+    $err_data = [];
     $sender = $this->VillaModel->getOne(["code" => $postData["sender_villa_code"]]);
     $receiver = $this->VillaModel->getOne(["code" => $postData["receiver_villa_code"]]);
     $log_detail = [];
@@ -105,18 +109,24 @@ class Inventory_mutation extends MY_Controller {
     }, $postData["inventory_mutation_detail"]);
 
     //check quantity
-    $villa = $this->VillaModel->getOne(["code" => $sender]);
+    $villa = $this->VillaModel->getOne(["code" => $sender["code"]]);
     $villa_id = empty($sender) ? '0' : $villa["id"];
     $old_log = $this->InventoryLogModel->getAll(["branch_id" => $villa_id]);
     $old_log = array_column($old_log, null, "product_code");
     foreach ($log_detail as $key => $value) {
       if(empty($old_log[$value["product_code"]])) {
-        throw new Exception("barang tidak ada di stok");
+        $err_msg = "barang tidak ada di stok";
+        $err_data[] = $value["product_code"];
+        // throw new Exception("barang ".$value["product_code"]." tidak ada di stok");
+      } else if ($old_log[$value["product_code"]]["qty"] < $value["qty"]) {
+        $err_msg = "barang tidak ada di stok";
+        $err_data[] = $value["product_code"];
+        // throw new Exception("Stok ".$old_log[$value["product_code"]]["product_name"]."(".$old_log[$value["product_code"]]["product_code"].") kurang: mutasi (".$value["qty"]."), tersedia (".$old_log[$value["product_code"]]["qty"].")");
       }
+    }
 
-      if($old_log[$value["product_code"]]["qty"] < $value["qty"]) {
-        throw new Exception("Stok ".$old_log[$value["product_code"]]["product_name"]."(".$old_log[$value["product_code"]]["product_code"].") kurang: mutasi (".$value["qty"]."), tersedia (".$old_log[$value["product_code"]]["qty"].")");
-      }
+    if(!empty($err_msg)) {
+      throw new MY_Exception($err_msg, $err_data);
     }
   
     $inserted_id = parent::_create($postData);
@@ -134,7 +144,7 @@ class Inventory_mutation extends MY_Controller {
     
     return $inserted_id;
   }
-
+//==============================================================================================================
   public function _update($postData){
     parent::_update($postData);
     
@@ -282,7 +292,7 @@ class Inventory_mutation extends MY_Controller {
 
     return 'update Success';
   }
-
+//==============================================================================================================
   public function deleteChild() {
 
 		if ($this->input->method() == 'post') {

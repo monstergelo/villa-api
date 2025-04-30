@@ -8,6 +8,7 @@ class Inventory_log extends MY_Controller {
 
     $this->load->helper('function_helper');
     $this->load->model('InventoryLogModel');
+    $this->load->model('MerchantProductModel');
     $this->model = $this->InventoryLogModel;
 
     $this->relation = [
@@ -30,7 +31,7 @@ class Inventory_log extends MY_Controller {
       ]
     ];
 	}
-
+//==============================================================================================================
   public function _list($postData, $option) {
     $list = parent::_list($postData, $option);
 
@@ -40,11 +41,58 @@ class Inventory_log extends MY_Controller {
 
     return $list;
   }
-
+//==============================================================================================================
   public function _detail($postData) {
     $detail = $this->model->getOne($postData);
 
     return $detail;
+  }
+//==============================================================================================================
+  public function _product_list($postData) {
+    if(!isset($postData["branch_id"])) {
+      throw new Exception("villa id kosong");
+    }
+
+    $list = parent::_list($postData, []);
+    $product_list = $this->MerchantProductModel->getAll(["status" => 1]);
+    $result = [];
+
+    foreach ($list as $key => &$value) {
+      unset($value["id"]);
+    }
+    $list = array_column($list, null, "product_code");
+
+    foreach ($product_list as $key => $value) {
+      if(empty($value["code"])) {
+        continue;
+      }
+
+      if(!empty($list[$value["code"]])) {
+        $result[] = $list[$value["code"]];
+      } else {
+        $result[] = [
+          "branch_id" => $postData["branch_id"],
+          "product_code" => $value["code"],
+          "product_name" => $value["name"],
+          "category" => $value["category"],
+          "subcategory" => $value["subcategory"],
+          "unit" => $value["unit"],
+          "qty" => 0,
+          "last_updated" => null,
+        ];
+      }
+    }
+
+    return $result;
+  }
+  public function product_list() {
+    $postData = !empty($_POST) ? $_POST : json_decode(file_get_contents('php://input'), true);
+    
+    $result = $this->FunctionWrapper(array($this, "_product_list"), [
+      "postData" => $postData
+    ]);
+
+    return $result;
   }
 }
 

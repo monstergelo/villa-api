@@ -243,7 +243,7 @@ class MY_Controller extends CI_Controller {
           }          
       
           return $this->output
-            ->set_status_header(202)
+            ->set_status_header(200)
             ->set_content_type('application/json')
             ->set_output(json_encode($res,JSON_UNESCAPED_SLASHES));
         } else {
@@ -252,7 +252,17 @@ class MY_Controller extends CI_Controller {
             "message" => "SESSION TELAH SELESAI, MOHON RELOGIN KEMBALI"
           )));
         }
-      } catch (Exception $e) {
+      } catch (MY_Exception $e) {
+        $error_message = !empty($this->db->error()["message"]) ? $this->db->error()["message"] : $e->getMessage();
+        $error_data = !empty($e->getData()) ? $e->getData() : [];
+				log_message('error', $e->getMessage());
+				return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
+					"status" => 0,
+					"message" => $error_message,
+					"data" => $error_data,
+          "errors" => $e->errors ?? ""
+				)));
+			} catch (Exception $e) {
         $error_message = !empty($this->db->error()["message"]) ? $this->db->error()["message"] : $e->getMessage();
 				log_message('error', $e->getMessage());
 				return $this->output->set_status_header(400)->set_content_type('application/json')->set_output(json_encode(array(
@@ -260,7 +270,7 @@ class MY_Controller extends CI_Controller {
 					"message" => $error_message,
           "errors" => $e->errors ?? ""
 				)));
-			}
+      }
 		} else {
 			return $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode(array(
 				"status" => 0,
