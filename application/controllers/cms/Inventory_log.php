@@ -33,13 +33,34 @@ class Inventory_log extends MY_Controller {
 	}
 //==============================================================================================================
   public function _list($postData, $option) {
+    $is_all = false;
+    if(strtoupper($postData["branch_id"]) == "ALL") {
+      $postData["branch_id <>"] = 0;
+      unset($postData["branch_id"]);
+      $is_all = true;
+    }
+
     $list = parent::_list($postData, $option);
 
     foreach ($list as $key => &$value) {
       unset($value["id"]);
     }
 
-    return $list;
+    if($is_all) {
+      $result = [];
+      foreach ($list as $key => $value) {
+        if(empty($result[$value["product_code"]])) {
+          $result[$value["product_code"]] = $value;
+          $result[$value["product_code"]]["branch_id"] = "ALL";
+        } else {
+          $result[$value["product_code"]]["qty"] += $value["qty"];
+        }
+      }
+
+      $list = $result;
+    }
+
+    return array_values($list);
   }
 //==============================================================================================================
   public function _detail($postData) {
