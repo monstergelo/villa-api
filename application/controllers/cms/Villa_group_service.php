@@ -402,6 +402,24 @@ class Villa_group_service extends MY_Controller {
 
 		return $result;
 	}
+//================================================================================================
+  public function _delete($postData)
+  {
+    $old_data = $this->VillaGroupServiceModel->getOne($postData);
+    if(empty($old_data)) {
+      throw new Exception("data not found");
+    }
+
+    $villa_id = $old_data["parent_id"];
+    $code = $old_data["group_service_code"];
+
+    parent::_delete($postData);
+
+    $this->VillaGroupServiceFaqModel->delete(["villa_id" => $villa_id, "group_service_code" => $code]);
+    $this->VillaGroupServiceDescriptionModel->delete(["villa_id" => $villa_id, "group_service_code" => $code]);
+    $this->VillaGroupServiceImageModel->delete(["villa_id" => $villa_id, "group_service_code" => $code]);
+    $this->VillaServiceModel->delete(["parent_id" => $villa_id, "group_service_code" => $code]);
+  }
 }
 
 //======================================================================
