@@ -365,7 +365,9 @@ public function _personal_list($postData) {
   $employee = $this->get_login_employee();
 	if(!empty($employee["villa_code"])) {
 		$postData["villa_code"] = $employee["villa_code"];
-	}
+	} else {
+    return [];
+  }
 
   $start_date = $postData["start_date"] ?? null;
   unset($postData["start_date"]);
