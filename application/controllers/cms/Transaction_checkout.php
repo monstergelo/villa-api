@@ -101,6 +101,9 @@ class Transaction_checkout extends MY_Controller {
     //housekeeping log
     $log = $this->TransactionCheckoutHousekeepingModel->getAll(["transaction_id" => $detail["transaction_no"]]);
     $log_detail = $this->TransactionCheckoutHousekeepingDetailModel->getAll(["transaction_id" => $detail["transaction_no"]]);
+    $log_detail = array_filter($log_detail, function($item) {
+      return $item["qty"] != $item["actual_qty"];
+    });
     $log_detail = array_compact($log_detail, "housekeeping_id");
 
     $employee_code_list = array_column($log, "receiver_employee_code");
