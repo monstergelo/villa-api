@@ -102,6 +102,31 @@ class Transaction_villa extends MY_Controller {
 
     return $result;
 	}
+
+  public function _detail($postData) {
+    $detail = parent::_detail($postData);
+    $checkout = $this->TransactionCheckoutModel->getOne(["transaction_no" => $postData["id"]]);
+
+    $status = '';
+    if(!empty($checkout)) {
+      $status = 'checked-out';
+    } else if (!empty($detail)){
+      $current_date = date("Y-m-d H:i:s");
+      if($detail["is_void"]) {
+        $status = 'voided';
+      } else if($current_date < $detail["check_in"]) {
+        $status = 'booked';
+      } else if($current_date > $detail["check_out"]) {
+        $status = 'checked-out';
+      } else {
+        $status = 'checked-in';
+      }
+    }
+
+    $detail["status"] = $status;
+
+    return $detail;
+  }
 }
 
 //======================================================================
