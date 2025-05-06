@@ -58,7 +58,7 @@ class Transaction_checkout extends MY_Controller {
       ]
     ];
 	}
-
+//=================================================================================================================
   public function _list($postData, $option){
     $list = parent::_list($postData, $option);
     $email_list = array_column($list, "guest_email");
@@ -73,7 +73,7 @@ class Transaction_checkout extends MY_Controller {
 
     return $list;
   }
-
+//=================================================================================================================
   public function _room_list($postData) {
     $inventory = $this->VillaInventoryModel->getAll(["villa_code" => $postData["villa_code"]]);
     $inventory_room = array_column($inventory, "room_name", "room_name");
@@ -88,7 +88,7 @@ class Transaction_checkout extends MY_Controller {
 
     return $result;
   }
-
+//=================================================================================================================
   public function _detail($postData){
     $detail = parent::_detail($postData);
     $email = $detail["guest_email"];
@@ -142,6 +142,23 @@ class Transaction_checkout extends MY_Controller {
     $detail["transaction_checkout_housekeeping"] = $log;
 
     return $detail;
+  }
+//=================================================================================================================
+  public function _update($postData){
+    $update = parent::_update($postData);
+
+    $newData = $this->_detail(["id" => $postData["id"]]);
+    if(!empty($newData)) {
+      $grand_total = 0;
+      foreach ($newData["transaction_checkout_detail"] as $key => $value) {
+        if(!empty($value["total_qty"]) AND !empty($value["price"])) {
+          $grand_total += $value["total_qty"] * $value["price"];
+        }
+      }
+      $this->TransactionCheckoutModel->update(["cost" => $grand_total], $postData["id"]);
+    }
+    
+    return true;
   }
 }
 
