@@ -49,7 +49,7 @@ class Transaction_villa extends MY_Controller {
 			"guest_email" 			=> $transaction["guest_email"],
 			"guest_name" 				=> $transaction["guest_name"],
 			"check_in" 					=> $transaction["check_in"],
-			"check_out" 				=> $transaction["check_out"],
+			"check_out" 				=> date("Y-m-d H:i:s"),
 			"cost" 							=> 0,
 			"deposit" 					=> 0,
 			"status" 						=> 0, //0: draft, 1: assigned, 2: on checking (mobile), 3: submited, 4: done, 9: cancel
