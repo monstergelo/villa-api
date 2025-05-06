@@ -109,17 +109,17 @@ class Transaction_villa extends MY_Controller {
 
     $status = '';
     if(!empty($checkout)) {
-      $status = 'checked-out';
+      $status = '2';
     } else if (!empty($detail)){
       $current_date = date("Y-m-d H:i:s");
       if($detail["is_void"]) {
-        $status = 'voided';
+        $status = '9';
       } else if($current_date < $detail["check_in"]) {
-        $status = 'booked';
+        $status = '0';
       } else if($current_date > $detail["check_out"]) {
-        $status = 'checked-out';
+        $status = '2';
       } else {
-        $status = 'checked-in';
+        $status = '1';
       }
     }
 
