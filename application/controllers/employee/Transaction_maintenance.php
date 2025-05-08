@@ -437,7 +437,7 @@ public function personal_monthly_list() {
 		$diff = date_diff($date1,$date2);
 		$duration = $diff->format("%H:%I:%S");
 
-    $detail["transaction_maintenance_image"] = array_merge($detail["transaction_maintenance_image"], $detail["transaction_maintenance_feedback_image"]);
+    // $detail["transaction_maintenance_image"] = array_merge($detail["transaction_maintenance_image"], $detail["transaction_maintenance_feedback_image"]);
     if(!empty($detail["transaction_maintenance_feedback"])) {
       foreach ($detail["transaction_maintenance_feedback"] as $key => $value) {
         if(!in_array($value["category"], array_column($detail["transaction_maintenance_to_do"], "category"))) {
