@@ -280,7 +280,6 @@ class Transaction_maintenance extends MY_Controller {
         "ref_table" => "transaction_maintenance",
         "ref_id" => $postData["id"],
       ];
-      $_POST = $postData;
     }
 
     if(!empty($postData["status"])) {
@@ -302,7 +301,20 @@ class Transaction_maintenance extends MY_Controller {
       ];
       $_POST = $postData;
     }
-  
+
+    $old_feedback = $this->TransactionMaintenanceFeedbackModel->getAll(["parent_id" => $postData["id"]]);
+    if(!empty($old_feedback)) {
+      $old_feedback = array_column($old_feedback, "id", "category");
+      
+      if(!empty($postData["transaction_maintenance_feedback"])) {
+        foreach ($postData["transaction_maintenance_feedback"] as $key => &$value) {
+          $value["id"] = !empty($old_feedback[$value["category"]]) ? $old_feedback[$value["category"]] : null;
+        }
+      }
+    }
+
+    $_POST = $postData;
+    
     return parent::update();
   }
 //======================================================================================
@@ -436,7 +448,7 @@ public function personal_monthly_list() {
 		$date2 = date_create($detail["check_out"]);
 		$diff = date_diff($date1,$date2);
 		$duration = $diff->format("%H:%I:%S");
-    $feedback_image = array_column($detail["transaction_maintenance_feedback_image"], "dir_image", "category");
+    $feedback_image = array_compact($detail["transaction_maintenance_feedback_image"], "category");
 
     // $detail["transaction_maintenance_image"] = array_merge($detail["transaction_maintenance_image"], $detail["transaction_maintenance_feedback_image"]);
     if(!empty($detail["transaction_maintenance_feedback"])) {
@@ -446,7 +458,7 @@ public function personal_monthly_list() {
             $detail["custom_feedback"] = [];
           }
           $custom_value = $value;
-          $custom_value["image"] = !empty($feedback_image[$value["category"]]) ? $feedback_image : "";
+          $custom_value["image"] = !empty($feedback_image[$value["category"]]) ? array_column($feedback_image[$value["category"]], "dir_image") : "";
           $detail["custom_feedback"][] = $custom_value;
         }
       }
