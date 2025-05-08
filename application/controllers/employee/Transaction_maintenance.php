@@ -436,20 +436,18 @@ public function personal_monthly_list() {
 		$date2 = date_create($detail["check_out"]);
 		$diff = date_diff($date1,$date2);
 		$duration = $diff->format("%H:%I:%S");
+    $feedback_image = array_column($detail["transaction_maintenance_feedback_image"], "dir_image", "category");
 
     // $detail["transaction_maintenance_image"] = array_merge($detail["transaction_maintenance_image"], $detail["transaction_maintenance_feedback_image"]);
     if(!empty($detail["transaction_maintenance_feedback"])) {
       foreach ($detail["transaction_maintenance_feedback"] as $key => $value) {
         if(!in_array($value["category"], array_column($detail["transaction_maintenance_to_do"], "category"))) {
-          $detail["transaction_maintenance_to_do"][] = [
-            "id" => null,
-            "parent_id" => $value["parent_id"],
-            "position" => 1 + count($detail["transaction_maintenance_to_do"]),
-            "category" => $value["category"],
-            "description" => "",
-            "feedback" => null,
-            "status" => 0,
-          ];
+          if(empty($detail["custom_feedback"])) {
+            $detail["custom_feedback"] = [];
+          }
+          $custom_value = $value;
+          $custom_value["image"] = !empty($feedback_image[$value["category"]]) ? $feedback_image : "";
+          $detail["custom_feedback"][] = $custom_value;
         }
       }
 
@@ -486,6 +484,7 @@ public function personal_monthly_list() {
       "status" => $this->mapping["status"][$detail["status"]] ?? '',
       "date_inserted" => $detail["date_inserted"],
       "repeat_type" => !empty($detail["repeat_type"]) ? $detail["repeat_type"] : "request",
+      "custom_feedback" => !empty($detail["custom_feedback"]) ? $detail["custom_feedback"] : [],
       "transaction_maintenance_to_do" => array_reduce($detail["transaction_maintenance_to_do"], function($result, $current) use($detail) {
         $key = $current["category"];
         $val = [
