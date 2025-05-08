@@ -103,6 +103,35 @@ class Transaction_villa extends MY_Controller {
     return $result;
 	}
 
+  public function _list($postData, $option) {
+    $list = parent::_list($postData, $option);
+    $transaction_ids = array_column($list, "id");
+
+    $checkout = $this->TransactionCheckoutModel->getAll(["transaction_no" => $transaction_ids]);
+    $checkout = array_column($checkout, null, "transaction_no");
+
+    foreach ($list as $key => &$value) {
+      $status = '';
+      if(!empty($checkout[$value["id"]])) {
+        $status = '2';
+      } else if (!empty($value)){
+        $current_date = date("Y-m-d H:i:s");
+        if($value["is_void"]) {
+          $status = '9';
+        } else if($current_date < $value["check_in"]) {
+          $status = '0';
+        } else if($current_date > $value["check_out"]) {
+          $status = '2';
+        } else {
+          $status = '1';
+        }
+      }
+      $value["status"] = $status;
+    }
+
+    return $list;
+  }
+
   public function _detail($postData) {
     $detail = parent::_detail($postData);
     $checkout = $this->TransactionCheckoutModel->getOne(["transaction_no" => $postData["id"]]);
