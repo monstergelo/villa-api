@@ -458,7 +458,7 @@ public function personal_monthly_list() {
             $detail["custom_feedback"] = [];
           }
           $custom_value = $value;
-          $custom_value["image"] = !empty($feedback_image[$value["category"]]) ? array_column($feedback_image[$value["category"]], "dir_image") : "";
+          $custom_value["image"] = !empty($feedback_image[$value["category"]]) ? $feedback_image[$value["category"]] : "";
           $detail["custom_feedback"][] = $custom_value;
         }
       }
