@@ -76,6 +76,16 @@ class Deposit extends MY_Controller {
   }
 //======================================================================
   public function _list($postData, $option) {
+    if(!empty($postData["date_start"])) {
+      $postData["deposit_date >="] = $postData["date_start"];
+      unset($postData["date_start"]);
+    }
+
+    if(!empty($postData["date_end"])) {
+      $postData["deposit_date <="] = $postData["date_end"];
+      unset($postData["date_end"]);
+    }
+
     $list = $this->model->getPerTransaction($postData, $option);
 
     return $list;
