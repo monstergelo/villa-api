@@ -76,6 +76,10 @@ class Deposit extends MY_Controller {
   }
 //======================================================================
   public function _list($postData, $option) {
+    if(isset($postData["status"]) AND $postData["status"] == "") {
+      unset($postData["status"]);
+    }
+
     if(!empty($postData["date_start"])) {
       $postData["deposit_date >="] = $postData["date_start"];
       unset($postData["date_start"]);
