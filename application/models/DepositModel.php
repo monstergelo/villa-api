@@ -53,17 +53,22 @@ class DepositModel extends MY_Model {
       $this->db->order_by($order_by, $order);
     }
 
-    $this->db->select("id");
-    $this->db->select("code");
-    $this->db->select("deposit_date");
-    $this->db->select("deposit_type");
-    $this->db->select("transaction_id");
-    $this->db->select("notes");
-    $this->db->select("SUM(amount) AS amount", FALSE);
-    $this->db->select("status");
-    $this->db->select("date_inserted");
-    $this->db->select("date_last_updated");
-    $this->db->select("pic");
+    $this->db->select("deposit.id");
+    $this->db->select("deposit.code");
+    $this->db->select("deposit.deposit_date");
+    $this->db->select("deposit.deposit_type");
+    $this->db->select("deposit.transaction_id");
+    $this->db->select("deposit.notes");
+    $this->db->select("ROUND(SUM(deposit.amount)) AS amount", FALSE);
+    $this->db->select("deposit.status");
+    $this->db->select("deposit.date_inserted");
+    $this->db->select("deposit.date_last_updated");
+    $this->db->select("deposit.pic");
+    $this->db->select("transaction_villa.villa_name");
+    $this->db->select("transaction_villa.check_in");
+    $this->db->select("transaction_villa.check_out");
+    $this->db->select("transaction_villa.guest_name");
+    $this->db->join("transaction_villa", "transaction_id = transaction_villa.id");
     $this->db->group_by("transaction_id");
 
     $result = $this->db->get($this->tablename)->result_array();
