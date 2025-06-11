@@ -107,6 +107,21 @@ class Deposit extends MY_Controller {
     $list = [];
     if(!empty($detail)) {
       $list = $this->model->getAll(["transaction_id" => $detail["transaction_id"]]);
+
+      usort($list, function($a, $b) {
+        return $a["deposit_date"] < $b["deposit_date"];
+      });
+
+      $deposit = 0;
+      foreach ($list as $key => &$value) {
+        $deposit += $value["amount"];
+        $value["amount"] = round($value["amount"]);
+        $value["deposit"] = round($deposit);
+      }
+
+      usort($list, function($a, $b) {
+        return $a["deposit_date"] > $b["deposit_date"];
+      });
     }
 
     $log = [];
